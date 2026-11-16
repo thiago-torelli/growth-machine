@@ -4,13 +4,37 @@ _Atualizado em 16/11/2026. Sessão anterior rodou no **Maestri**; daqui pra fren
 
 ## ▶ Começar aqui
 
-**Onde paramos:** o cabeçalho da página de projeto já foi explorado em 3 versões no Figma, o Thiago escolheu a dele (Versão A ajustada) e decidiu **passar para código**. Falta só escolher o caminho e criar o repositório.
+**Onde paramos (16/11/2026):** o protótipo está em `prototipo/` (React 19 + Vite + Chakra UI 3). Ele tem o shell (menu lateral e barra do topo) e o `ProjectHeader` da versão do Thiago (Figma `18:573`), com os dados reais do `mock-api/`. O Thiago está conferindo o visual.
 
-**Próximo passo (decisão do Thiago, ainda sem resposta):**
-1. **Caminho 1 (recomendado):** começar já um protótipo com a mesma stack (React 19 + Vite + Chakra UI 3), tema copiado do homolog e dados de `mock-api/`; o cabeçalho é feito como componente isolado (`ProjectHeader`) para depois ir para o app real.
-2. **Caminho 2:** esperar o código atual (branch do homolog) do dev e trabalhar direto nele.
+**Como rodar:** `cd prototipo && npm install && npm run dev` e abrir http://localhost:5180 no navegador do Orca. É preciso que a pasta `mock-api/` exista ao lado da `prototipo/`.
 
-Também está em aberto: **criar um repositório no GitHub** (privado, no usuário do Thiago, ex.: `growth-machine-redesign`) para sincronizar os dois computadores. `mock-api/` **nunca** entra no git (dados reais de cliente). E perguntar ao dev como a entrega chega no app oficial (PR no Bitbucket com branch `feature-<JiraID>` ou entrega do componente para ele juntar).
+**Regra decidida pelo Thiago: o código do homolog é a fonte da verdade.** Se um estilo já existe no homolog, usamos o mesmo.
+- O tema vem do bundle do homolog por meio de `npm run tema` (`prototipo/scripts/extrair-tema-homolog.mjs`). Ele traz tokens, semantic tokens, os 13 textStyles, layerStyles e as recipes de button, badge e table. **Não edite** `homolog-theme.generated.js`.
+- As partes que já existem no homolog (shell, trilha, título, subtítulo, abas, contador e etiqueta) copiam os estilos do código do homolog. Só os elementos novos (botão de analista, menu ⋯, seletor de análise e aba Histórico) seguem o Figma, sempre com tokens.
+
+**Decidido em 16/11/2026:** a trilha mostra o nome comercial, que é provisório porque não existe na API (ver a pergunta 6 para o PO). O subtítulo fica "Busca Cliente · Próxima análise 01/12/2026", vindo de `next_analysis_at`.
+
+**Menu de análises (Figma `15:181`), regra do Thiago:** o menu mostra **no máximo 5 análises**, da mais recente para a mais antiga. As mais antigas ficam só no Histórico, pelo link "Ver histórico completo →", que leva à aba Histórico. Cada item mostra o mês, a data de execução e a nota, com os rótulos e as cores de status do homolog, ou "sem nota".
+
+**Menu ⋯ e dropdown de analista (16/11/2026):** os dois usam o mesmo visual do menu de análises, com os estilos compartilhados em `prototipo/src/components/project/menuStyles.js`.
+- O ⋯ tem: **Editar URL** (no homolog o nome é "Alterar site"; o Thiago trocou para não deixar dúvida), Abrir o site, Gerar boletim para o cliente e Rodar análise de novo. "Copiar domínio" foi retirado. "Editar URL" abre um modal simples (`EditarUrlDialog.jsx`) com as regras e os textos do editor de site do homolog. No protótipo, o salvar é simulado. "Definir analista" não entra no ⋯, porque tem botão próprio.
+- O analista segue as regras do homolog: a lista vem de `GET /projects/:id/analistas-candidatos`, existe a opção "Sem analista responsável" e há um aviso quando a lista está vazia.
+- **Falta capturar** a resposta de `analistas-candidatos` do projeto 30 para o `mock-api/` (`projects_30_analistas_candidatos.json`). Enquanto ela não existe, o protótipo usa **10 nomes FICTÍCIOS de teste**, de `prototipo/src/data/analistas-teste.js`. Isso pode ser desligado com `USAR_ANALISTAS_DE_TESTE = false` em `mock.js`.
+- Para desmarcar o analista, a pessoa escolhe "Sem analista responsável" ou clica de novo no nome já marcado. A lista de nomes rola quando passa de cerca de 6 nomes.
+- No Figma, o estado "sem analistas" ficou registrado no frame `26:609` ("Menu de analista (aberto) · sem analistas").
+
+**Etiqueta de infraestrutura:** passou a usar "No ar", igual ao homolog (decidido em 16/11/2026).
+
+**Saúde técnica no cabeçalho: DESLIGADA por decisão do Thiago (16/11/2026).** Ele vai perguntar ao PO se vale mostrar, porque a nota pode confundir por estar ligada à análise. O código das variantes continua guardado. Para religar, veja o comentário em `App.jsx`.
+
+**Exploração (guardada):** O dado é `health_score` (0–100) e `health_score_partial` da análise escolhida no seletor. Há três variantes em `SaudeTecnica.jsx`, e um botão flutuante (`ComparadorVariantes.jsx`, ferramenta só do protótipo) alterna entre elas:
+- **B:** bloco de número à direita, no mesmo desenho do Prontuário;
+- **C:** dentro do seletor de análise;
+- **D:** no subtítulo.
+
+**Pendências do cabeçalho:** o contador da aba Conteúdo (não achamos a fonte do 51), o texto "Site no ar" × "No ar" do homolog, e o que acontece ao clicar em "Atribuir" e em "Alterar site".
+
+**Ainda em aberto:** perguntar ao dev como a entrega chega no app oficial (PR no Bitbucket com branch `feature-<JiraID>` ou entrega do componente para ele juntar).
 
 ---
 
@@ -92,13 +116,16 @@ Abas: **Prontuário**, **Fila de Ações (50)**, **Conteúdo (51)**, **Briefing 
 3. A nota MPI e a saúde do projeto são consultadas enquanto se trabalha na Fila de Ações e no Conteúdo?
 4. O app é usado em tablet ou celular, ou só em desktop?
 5. O ciclo escolhido deve valer para todas as abas, ou cada aba sempre mostra o mês vigente?
-6. De onde vem o nome comercial do cliente ("Bras Módulos") que o Thiago quer na trilha?
+6. **Nome comercial do cliente na trilha (decidido pelo Thiago em 16/11/2026: fica na trilha).** Esse dado **não existe na API**. Em `GET /projects/:id`, o campo `name` é o domínio ("www.brasmodulos.com.br") e `company.name` é "Busca Cliente". "Brasmódulos" só aparece no meio dos textos das análises. **Precisa ser puxado de algum lugar.** Uma pista é o MPI Plus (`mpi_plus_project_id` = 73). No protótipo, o nome está fixo e marcado como provisório em `prototipo/src/data/mock.js` (`nomeComercialProvisorio`).
+7. O que é "Busca Cliente" (`company.name`): é a empresa ou unidade do Grupo que atende o cliente? (Ligada à pergunta 2.)
+8. **Vale mostrar a saúde técnica no cabeçalho?** A nota é de cada análise e pode confundir. Há três variantes guardadas no protótipo: B (bloco à direita), C (no seletor de análise) e D (no subtítulo).
 
 **Para o dev:**
 1. Mandar a branch que roda no homolog (o zip veio antigo).
 2. Mandar `.claude/docs/` do repo da API (PRD, personas-screens, convenções de front e Chakra).
 3. Qual versão do `react-icons` / Lucide está no homolog.
 4. Como a entrega do Thiago chega no app oficial (PR no Bitbucket ou entrega para o dev juntar).
+5. O que define `health_score_partial = true` em `/projects/:id/analysis` e em `ciclos[]`? É "nem todas as dimensões 2–10 concluídas"? E por que `health_score` vem 0, em vez de `null`, quando a análise é parcial? Exemplo: no projeto 30, ciclo 1774, só as dimensões 1 e 2 rodaram.
 
 ## 7. Arquivos nesta pasta
 
@@ -106,7 +133,7 @@ Abas: **Prontuário**, **Fila de Ações (50)**, **Conteúdo (51)**, **Briefing 
 - `codigo-dev/…-1d75f772e10f/`: código antigo do front (somente leitura, não rodar).
 - `mock-api/`: respostas da API do projeto 30. **Contém dados reais do cliente** (telefones, e-mails, endereço). Nunca publicar nem commitar.
 - `referencias/tokens-chakra-homolog.json`: dump dos tokens do tema lidos do homolog. Reler do homolog se o tema mudar.
-- A pasta virou **repositório git** em 16/11/2026 (branch `main`, ainda sem commit e sem GitHub). O `.gitignore` deixa de fora `mock-api/` e `codigo-dev/`.
+- A pasta é um **repositório git** desde 16/11/2026, com a branch `main` sincronizada com o GitHub privado https://github.com/thiago-torelli/growth-machine. O `.gitignore` deixa de fora `mock-api/` e `codigo-dev/`; no outro computador, essas duas pastas precisam ser copiadas à mão.
 - A memória do Claude para este projeto fica em `~/.claude/projects/C--Users-thiago-torelli-Documents-Projetos-Growth-Machine/memory/` (`growth-machine-fontes.md`).
 
 ## 8. Como trabalhar com o Thiago
