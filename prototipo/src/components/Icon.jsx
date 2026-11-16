@@ -8,7 +8,9 @@ import {
   LuChevronRight,
   LuEllipsis,
   LuLayoutDashboard,
+  LuLayoutGrid,
   LuLayoutList,
+  LuList,
   LuListChecks,
   LuMenu,
   LuPlus,
@@ -41,6 +43,8 @@ const ICONS = {
   check: LuCheck,
   // novos (versão do Thiago)
   plus: LuPlus,
+  'layout-grid': LuLayoutGrid,
+  'list-plain': LuList,
   ellipsis: LuEllipsis,
 }
 

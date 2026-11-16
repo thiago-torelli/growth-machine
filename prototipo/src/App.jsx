@@ -1,18 +1,45 @@
 import { useState } from 'react'
 import { Box, Flex, Text } from '@chakra-ui/react'
+import { ComparadorVariantes } from './components/ComparadorVariantes.jsx'
 import { Sidebar } from './components/shell/Sidebar.jsx'
 import { Topbar } from './components/shell/Topbar.jsx'
 import { ProjectHeader, PROJECT_TABS } from './components/project/ProjectHeader.jsx'
-import { acoesPendentes, analistasCandidatos, ciclos, nomeComercialProvisorio, notificacoesTotal, project, user } from './data/mock.js'
+import { VisaoGeral } from './components/prontuario/VisaoGeral.jsx'
+import { Dimensoes, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
+import {
+  acoesPendentes,
+  analistasCandidatos,
+  analysis,
+  analysisExemplo,
+  ciclos,
+  dimensoesExemplo,
+  nomeComercialProvisorio,
+  ultimaExecucao,
+  notificacoesTotal,
+  project,
+  user,
+} from './data/mock.js'
 
-// Página de projeto (só o cabeçalho; o conteúdo das abas ainda não faz parte do protótipo).
+// Página de projeto: cabeçalho + aba Prontuário (em construção).
 // Figma: 18:573 — https://www.figma.com/design/gnnlz1np1u7j64ehYJd4Ku/APP---Growth-Machine?node-id=18-573
 export default function App() {
   // Decisão do Thiago: o projeto abre no Prontuário.
   const [aba, setAba] = useState('prontuario')
   // Saúde técnica no cabeçalho: DESLIGADA (Thiago, 16/11/2026) até o PO dizer se vale mostrar.
-  // Para voltar a comparar, troque para 'B', 'C' ou 'D' e reative o <ComparadorVariantes> abaixo.
+  // Para voltar a comparar, troque para 'B', 'C' ou 'D' e adicione um grupo no <ComparadorVariantes>.
   const saudeVariante = null
+
+  // Exploração da Visão geral do Prontuário (16/11/2026)
+  // Pedido do Thiago: começar com o EXEMPLO (fictício) para ver a tela cheia.
+  const [dados, setDados] = useState('exemplo') // 'reais' = nov/2026 do mock · 'exemplo' = FICTÍCIO preenchido
+
+  // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
+  const dimensoes = montarDimensoes({
+    dimensoesDoCiclo: dados === 'exemplo' ? dimensoesExemplo : analysis.dimensions,
+    ultimaExecucao: dados === 'exemplo' ? {} : ultimaExecucao,
+    refCiclo: analysis.reference_month,
+  })
+
   const rotulo = PROJECT_TABS.find((t) => t.to === aba)?.label
 
   return (
@@ -21,27 +48,43 @@ export default function App() {
       <Flex flex="1" direction="column" minW={0}>
         <Topbar user={user} notificacoes={notificacoesTotal} />
         <Box flex="1" overflowY="auto">
-          <ProjectHeader project={project} nomeComercial={nomeComercialProvisorio} ciclos={ciclos} candidatos={analistasCandidatos} acoesPendentes={acoesPendentes} abaAtiva={aba} onAbaChange={setAba} saudeVariante={saudeVariante} />
-          <Box p={{ base: '4', md: '6' }}>
-            <Flex h="200px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
+          <ProjectHeader
+            project={project}
+            nomeComercial={nomeComercialProvisorio}
+            ciclos={ciclos}
+            candidatos={analistasCandidatos}
+            acoesPendentes={acoesPendentes}
+            abaAtiva={aba}
+            onAbaChange={setAba}
+            saudeVariante={saudeVariante}
+          />
+          <Flex direction="column" gap="4" p={{ base: '4', md: '6' }}>
+            {aba === 'prontuario' && <VisaoGeral analysis={dados === 'exemplo' ? analysisExemplo : analysis} />}
+            {aba === 'prontuario' && <Dimensoes dimensoes={dimensoes} />}
+            <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
               <Text textStyle="body" color="fg.muted">
-                Conteúdo da aba {rotulo} (fora deste protótipo)
+                {aba === 'prontuario' ? 'Poda e detalhes técnicos (próximas etapas)' : `Conteúdo da aba ${rotulo} (fora deste protótipo)`}
               </Text>
             </Flex>
-          </Box>
+          </Flex>
         </Box>
       </Flex>
-      {/* Comparador de variantes (ferramenta do protótipo) — desligado enquanto não há exploração aberta.
-      <ComparadorVariantes
-        titulo="Saúde técnica:"
-        valor={saudeVariante}
-        onChange={setSaudeVariante}
-        opcoes={[
-          { valor: 'B', rotulo: 'B', descricao: 'Bloco de número à direita' },
-          { valor: 'C', rotulo: 'C', descricao: 'Dentro do seletor de análise' },
-          { valor: 'D', rotulo: 'D', descricao: 'No subtítulo' },
-        ]}
-      /> */}
+
+      {aba === 'prontuario' && (
+        <ComparadorVariantes
+          grupos={[
+            {
+              titulo: 'Dados:',
+              valor: dados,
+              onChange: setDados,
+              opcoes: [
+                { valor: 'reais', rotulo: 'Reais', descricao: 'Análise real de nov/2026 (quase vazia)' },
+                { valor: 'exemplo', rotulo: 'Exemplo', descricao: 'Valores FICTÍCIOS, só para avaliar a hierarquia' },
+              ],
+            },
+          ]}
+        />
+      )}
     </Flex>
   )
 }

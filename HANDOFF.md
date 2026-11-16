@@ -32,6 +32,17 @@ _Atualizado em 16/11/2026. Sessão anterior rodou no **Maestri**; daqui pra fren
 - **C:** dentro do seletor de análise;
 - **D:** no subtítulo.
 
+**Prontuário (começou em 16/11/2026):** o inventário da tela atual está em `docs/prontuario-inventario.md`. O plano tem 3 camadas: **"Como está"** (notas e real × esperado), **"O que fazer"** (dimensões priorizadas) e **"Como foi apurado"** (a parte técnica).
+- **Etapa 1 em andamento: a Visão geral** (`prototipo/src/components/prontuario/VisaoGeral.jsx`), com Índice MPI, Saúde técnica, Maturação e Real × esperado. **Escolhida: A com as notas em blocos, como na C, e os números grandes (`hero`).** B e C foram removidas do código. Há um interruptor de dados, que começa em "Exemplo": "Reais" (nov/2026, quase vazio) ou "Exemplo" (valores **FICTÍCIOS** em `mock.js`, `analysisExemplo`).
+- O seletor de ciclo do Prontuário do homolog **não** entra; o ciclo é escolhido no cabeçalho.
+- **Etapa 2 em andamento: Dimensões** (`prontuario/Dimensoes.jsx`). Pedido do Thiago: as 10 dimensões sempre à vista, a nota sempre presente e etiquetas de "Crítica" e "Causa raiz". **Decidido:** a visualização padrão é em **blocos** (grade 5 × 2), com um seletor **Blocos/Lista** no canto superior do painel. A lista mostra só o número da nota, sem barra; os blocos têm a barra. Só a causa raiz tem fundo, no tom mais claro de vermelho do tema (`intent.danger.surface`, red.50); as críticas não têm fundo. O Thiago acha o fundo dispensável, mas manteve porque pode agradar o PO. As etiquetas são:
+- **Causa raiz:** vermelho-escuro (`severe`). É decisão do Thiago; no homolog ela é amarela.
+- **Crítica:** vermelha.
+- **Atenção:** amarela. Foi adicionada a pedido do Thiago.
+- **Trava auditoria:** vermelha, igual ao homolog. Marca a D1 quando o estudo trava as outras dimensões; no futuro merece um aviso próprio.
+- **"OK":** não aparece. A ordem é **sempre numérica**, de 1 a 10, e o rótulo é **só o número** ("2", e não "D2"). As duas coisas foram decididas em 16/11/2026. **Proposta nova:** uma dimensão que não rodou no ciclo mostra a última nota conhecida, apagada e com o mês. O guia do que cada dimensão traz está em `docs/dimensoes-guia.md`.
+- Depende do PO: o que é cada nota e qual é a principal.
+
 **Pendências do cabeçalho:** o contador da aba Conteúdo (não achamos a fonte do 51), o texto "Site no ar" × "No ar" do homolog, e o que acontece ao clicar em "Atribuir" e em "Alterar site".
 
 **Ainda em aberto:** perguntar ao dev como a entrega chega no app oficial (PR no Bitbucket com branch `feature-<JiraID>` ou entrega do componente para ele juntar).
