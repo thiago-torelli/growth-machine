@@ -1,0 +1,22 @@
+# Dados reais de cliente (respostas da API do homolog) — NUNCA versionar
+mock-api/
+
+# Código antigo do dev (não é nosso; só referência local)
+codigo-dev/
+
+# Dependências e builds (para quando o protótipo existir)
+node_modules/
+dist/
+.vite/
+
+# Variáveis de ambiente / segredos
+.env
+.env.*
+!.env.example
+
+# Lixo de sistema e editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

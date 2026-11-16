@@ -1,0 +1,129 @@
+# HANDOFF — Growth Machine (redesign do front)
+
+_Atualizado em 16/11/2026. Sessão anterior rodou no **Maestri**; daqui pra frente o trabalho segue no **Orca**._
+
+## ▶ Começar aqui
+
+**Onde paramos:** o cabeçalho da página de projeto já foi explorado em 3 versões no Figma, o Thiago escolheu a dele (Versão A ajustada) e decidiu **passar para código**. Falta só escolher o caminho e criar o repositório.
+
+**Próximo passo (decisão do Thiago, ainda sem resposta):**
+1. **Caminho 1 (recomendado):** começar já um protótipo com a mesma stack (React 19 + Vite + Chakra UI 3), tema copiado do homolog e dados de `mock-api/`; o cabeçalho é feito como componente isolado (`ProjectHeader`) para depois ir para o app real.
+2. **Caminho 2:** esperar o código atual (branch do homolog) do dev e trabalhar direto nele.
+
+Também está em aberto: **criar um repositório no GitHub** (privado, no usuário do Thiago, ex.: `growth-machine-redesign`) para sincronizar os dois computadores. `mock-api/` **nunca** entra no git (dados reais de cliente). E perguntar ao dev como a entrega chega no app oficial (PR no Bitbucket com branch `feature-<JiraID>` ou entrega do componente para ele juntar).
+
+---
+
+## 1. O projeto
+
+- **Growth Machine (GM):** ferramenta **interna** do Grupo Ideal Trends para a equipe de Growth trabalhar o SEO dos clientes (método MPI). Fluxo de negócio: briefing → estudo de palavras-chave → trabalho de Growth.
+- **Backend e front já existem**, feitos só por devs, sem designer. O Thiago (designer UX/UI) entrou para **repaginar só os fluxos vitais**, construindo **em cima do que existe**, sem criar um design system robusto.
+- **PO:** Gabriel. **Projeto de referência no homolog:** Brasmódulos (`/projetos/30`), indicado pelo PO por ser o mais completo.
+- **Prioridade:** 1) página de projeto e suas abas (começando pelo **cabeçalho**, que aparece em todas); 2) depois o Painel de Carteira. Telas de **Administração ficam fora** por enquanto.
+
+## 2. Fontes de verdade (importante)
+
+| Para quê | Fonte |
+|---|---|
+| Visual, cores, tokens, comportamento atual | **Homolog:** https://homolog.growthmachine.idealtrends.io (o Thiago faz o login; nunca digitar a senha dele). API: `https://homolog-api.growthmachine.idealtrends.io/api` |
+| Regras de produto e convenções | `codigo-dev/idealtrends-growthmachine.idealtrends.io-1d75f772e10f/CLAUDE.md` e `README.md` (do dev) |
+| Dados reais para protótipo | `mock-api/` (28 respostas GET da API do projeto 30; índice em `mock-api/_index.json`) |
+| Tokens do tema Chakra (lidos do homolog) | `referencias/tokens-chakra-homolog.json` (665 variáveis CSS `--chakra-*`) |
+| Design | Figma `APP - Growth Machine`, página **Playground** (ver seção 5) |
+
+**O zip em `codigo-dev/` é uma versão ANTIGA** (commit `1d75f772e10f`, provavelmente a `main`). Provas: não tem as rotas `/historico` e `/evolucao`, a Fila de Ações está como "stub", o tema é outro (`gm.navy`, `gm.blue`...) e os dados vêm de `src/data/*.js` (mock fixo), não da API. **Usar só para regras e estrutura; nunca usar o tema dele.** Já foi pedida ao dev a branch que roda no homolog (sem resposta até agora). O dev disse que o código atual tem o backend atrelado e não roda no PC do Thiago; a sugestão do dev foi rodar o front com a API mockada.
+
+## 3. Stack e regras do código (do CLAUDE.md do dev)
+
+- React 19 + Vite + **Chakra UI 3**: o **único** sistema de UI (não introduzir outra biblioteca de componentes). `@tanstack/react-query`, `react-router-dom`, `axios` (só em `src/services/`), `@xyflow/react`, `react-icons`.
+- Ícones: **Lucide via `react-icons/lu`** (`src/data/icons.js` é um registro de nomes para `Lu*`; `components/common/Icon.jsx` tem fallback em SVG).
+- Breakpoints: os padrões do Chakra (480 / 768 / 1024 / 1280 / 1536). Ainda é preciso confirmar se alguém usa o app fora do desktop.
+- Regras de negócio que afetam a UI:
+  - **RN-73:** nunca mostrar custo de IA ou uso de token.
+  - **RN-104:** o cliente nunca acessa o GM; toda tela é interna. O fluxo do cliente é do MPI Plus.
+  - **RN-98:** telas de projeto só via seleção de cliente, nunca no menu principal.
+  - **Governança humana:** nada é gerado ou publicado sozinho; sempre com clique explícito do analista e etapas de revisão visíveis.
+  - **Fronteiras:** o GM diagnostica, o MPI Plus gera conteúdo, o Salesforce executa. A UI nunca sugere que o GM publica.
+- Git do repo oficial: Bitbucket, branch `feature-JiraID` / `fix-JiraID` a partir de `main`, merge com 1 aprovação + CI.
+- Documentação de produto (PRD, personas, convenções de Chakra) fica em `.claude/docs/` do **repo da API**. Ainda não recebemos; vale pedir.
+
+## 4. A página de projeto hoje (homolog)
+
+Abas: **Prontuário**, **Fila de Ações (50)**, **Conteúdo (51)**, **Briefing & Estudo**, **Evolução**. O projeto **abre em `/historico`**, que não aparece como aba.
+
+- **Cabeçalho atual:** trilha "Painel de Carteira ›" / domínio em 24px negrito navy / linha "Busca Cliente · www.brasmodulos.com.br [Alterar] · Sem analista responsável [Definir]" / abas.
+- **Problemas apontados:** domínio repetido; ações pequenas (12px) escondidas no texto; Histórico sem aba ativa; tamanhos de texto 11 e 13px fora da escala do tema; nota e saúde escondidas no Prontuário.
+- **Chamadas de API por aba:** registradas em `mock-api/_index.json`. Todas as abas pedem `/user`, `/notifications/summary`, `/projects/30`, `/projects/30/analysis` e `/projects/30/actions`. O Prontuário pede também `dimension-runs` e `premissas?dimension=N`; o Briefing pede `briefing/*`, `bonificacao*`, `estudo/geracao` e `/flows`; a Evolução pede `boletins`.
+- **Campos úteis de `/projects/30`:** `name` (domínio), `company.name` ("Busca Cliente"), `project_kind` ("service"), `analyst` (null), `published_at`, `next_analysis_at` (2026-12-01), `infra.state` ("no_ar"), `current_status`, `current_index`. Não existe campo com o nome comercial "Bras Módulos".
+
+## 5. Decisões tomadas
+
+**Cabeçalho do projeto:**
+1. O projeto passa a **abrir no Prontuário**, e não no Histórico. (O nome "Prontuário" é estranho para o Thiago, mas pode ser o termo da equipe; está perguntado ao PO.)
+2. **Tag/seletor da análise (ciclo)** visível no cabeçalho, por exemplo "nov/2026 · vigente".
+3. **"Alterar site" e "Definir analista"** são reorganizados e ganham mais destaque visual. "Alterar site" vai para o menu ⋯ (ação rara, que mexe na varredura).
+4. **Nota MPI no topo:** ainda em aberto; só sobe se fizer falta nas outras abas.
+5. **Versão escolhida:** a do Thiago no Figma, nó `18:573`, que é a Versão A ajustada. Ela tem trilha, domínio + etiqueta "Site no ar", subtítulo, botão de analista, ⋯, abas (com Histórico) e o seletor "Análise: nov/2026 · vigente" à direita das abas.
+   - O subtítulo hoje diz "Busca Cliente · Numero", mas **"Numero" foi esquecido e não significa nada**. O Thiago vai escolher outro dado. Opções vindas da API: Tipo (Serviço), "No ar desde 21/05/2026", Próxima análise 01/12/2026.
+   - A trilha mostra "Bras Modulos (Nome da empresa)". Esse dado **não existe na API**: precisa confirmar a fonte com o PO.
+
+**Figma** (arquivo `gnnlz1np1u7j64ehYJd4Ku`, página Playground `7:2`): https://www.figma.com/design/gnnlz1np1u7j64ehYJd4Ku/APP---Growth-Machine?node-id=18-573
+- **Coleção de variáveis `Cores`**, modo "Claro": **90 variáveis** com os valores exatos do homolog. Os grupos são `bg/*` (9), `fg/*` (8), `border/*` (4), `accent/*` (5), `status/{great,good,regular,bad,no-study,unrated}/{solid,fg,surface,border}` e `intent/{success,danger,warning,info,neutral,attention,diagnostic,commercial,special,severe}/*`. Os nomes espelham os tokens do Chakra (`bg.canvas` vira `bg/canvas`). O code syntax WEB é `var(--chakra-colors-…)` e cada variável tem uso restrito ao tipo certo de propriedade.
+- **Ainda sem variável:** espaçamento, raio (valores do homolog: 4/6/12px), estilos de texto e sombras. **Estilos de texto ficam para depois**, por decisão do Thiago, que primeiro estiliza e depois tiramos o mínimo de design system do que ele aprovar.
+- **Componentes locais** no frame "Componentes (rascunho)" (`12:2`):
+  - `Contador` (`12:8`)
+  - `Aba` (`12:17`; propriedades Rótulo, Contador e Estado)
+  - `Etiqueta` (`12:24`)
+  - `Botão ícone / Mais ações` (`12:25`)
+  - `Item de menu` (`12:34`; com troca de Ícone)
+  - `Shell / Menu lateral` (`12:35`) e `Shell / Barra do topo` (`12:56`), ambos **fiéis ao homolog**
+  - **21 ícones** `Ícone/<nome-lucide>` no frame `17:175`: 13 com o desenho copiado do homolog (o app usa uma versão antiga da Lucide; o `bell` difere da atual) e 8 do `lucide-static@0.469.0`.
+- **Frames:** Versão A (`13:13`), Versão B · barra de propriedades (`14:67`), Versão C · compacta com menu de análises (`15:123`) e a **versão do Thiago (`18:573`)**.
+- **Fonte:** Open Sans. No Figma não existe o peso 500 (Medium), que o app usa nas abas inativas; no Figma ficou Regular.
+- **Observações já passadas ao Thiago:** no homolog nenhum item do menu fica ativo dentro do projeto (em UX, "Painel de Carteira" deveria ficar marcado); o avatar e o nome do usuário usam o navy `#012F73`.
+
+**Rascunhos HTML anteriores** (exploração, já superados pelo Figma): https://claude.ai/artifact/JhshSrWiArSLT8Ve9fKxZf (privado).
+
+## 6. Perguntas em aberto
+
+**Para o PO (Gabriel; pedir o nome completo ao Thiago antes de usar em texto formal):**
+1. O nome "Prontuário" é usado pela equipe de Growth no dia a dia, ou podemos propor outro?
+2. O que é "Busca Cliente": a empresa, o tipo de cliente ou um texto provisório? (Na API é `company.name`.)
+3. A nota MPI e a saúde do projeto são consultadas enquanto se trabalha na Fila de Ações e no Conteúdo?
+4. O app é usado em tablet ou celular, ou só em desktop?
+5. O ciclo escolhido deve valer para todas as abas, ou cada aba sempre mostra o mês vigente?
+6. De onde vem o nome comercial do cliente ("Bras Módulos") que o Thiago quer na trilha?
+
+**Para o dev:**
+1. Mandar a branch que roda no homolog (o zip veio antigo).
+2. Mandar `.claude/docs/` do repo da API (PRD, personas-screens, convenções de front e Chakra).
+3. Qual versão do `react-icons` / Lucide está no homolog.
+4. Como a entrega do Thiago chega no app oficial (PR no Bitbucket ou entrega para o dev juntar).
+
+## 7. Arquivos nesta pasta
+
+- `HANDOFF.md`: este arquivo.
+- `codigo-dev/…-1d75f772e10f/`: código antigo do front (somente leitura, não rodar).
+- `mock-api/`: respostas da API do projeto 30. **Contém dados reais do cliente** (telefones, e-mails, endereço). Nunca publicar nem commitar.
+- `referencias/tokens-chakra-homolog.json`: dump dos tokens do tema lidos do homolog. Reler do homolog se o tema mudar.
+- A pasta virou **repositório git** em 16/11/2026 (branch `main`, ainda sem commit e sem GitHub). O `.gitignore` deixa de fora `mock-api/` e `codigo-dev/`.
+- A memória do Claude para este projeto fica em `~/.claude/projects/C--Users-thiago-torelli-Documents-Projetos-Growth-Machine/memory/` (`growth-machine-fontes.md`).
+
+## 8. Como trabalhar com o Thiago
+
+As regras completas estão em `~/.claude/CLAUDE.md` (não estão duplicadas aqui). Em resumo:
+- Português do Brasil, **modo ADHD** (skill `i-have-adhd`), um passo por vez e confirmar antes de cada movimento.
+- Ele decide o design; nada de valores inventados (tudo vem do homolog ou dos tokens).
+- O teste visual é dele (não ficar tirando print para conferir); no fim, mandar uma lista numerada do que ele deve olhar.
+- Commit e push só quando ele pedir; antes de apagar, mostrar a lista e esperar o ok.
+- **Navegador: só o embutido do Orca.** Nada externo (Jira, mensagens, publicar) sem confirmação a cada ação.
+- O homolog precisa de login dele: abrir no navegador do Orca e esperar ele logar.
+
+## 9. Skills sugeridas para a próxima sessão
+
+- `i-have-adhd:i-have-adhd`: no começo da sessão (formato obrigatório).
+- `orca-cli`: abrir o homolog e o protótipo no navegador embutido do Orca.
+- `figma:figma-use` + `figma:figma-generate-design`: para editar o Figma (sempre com as variáveis de `Cores` e os componentes locais).
+- `figma:figma-generate-library`: quando for criar estilos de texto e variáveis de espaçamento e raio.
+- `figma:figma-design-to-code`: para levar o nó `18:573` para código.
+- `mattpocock-skills:handoff`: no fim de cada etapa.
