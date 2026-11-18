@@ -18,10 +18,16 @@ const NAV = [
   { id: 'fluxos', icon: 'workflow', label: 'Fluxos de IA' },
 ]
 
-export function Sidebar({ activeId = null }) {
+// Responsivo igual ao homolog (EE + AE): de 1024px (lg) para cima o menu fica fixo e pode ser RECOLHIDO
+// para 60px (só ícones; a escolha fica salva em gm.navColapsada); abaixo de 1024px some e abre como gaveta.
+export const LARGURA_MENU = '236px'
+export const LARGURA_MENU_RECOLHIDO = '60px'
+
+export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
+  const c = colapsada
   return (
-    <Flex as="aside" direction="column" w="236px" h="100%" flexShrink={0} bg="bg.sidebar" color="fg.onSidebar" overflow="hidden">
-      <Flex h="56px" align="center" gap="2.5" px="4" flexShrink={0}>
+    <Flex as="aside" direction="column" w={c ? LARGURA_MENU_RECOLHIDO : LARGURA_MENU} h="100%" flexShrink={0} bg="bg.sidebar" color="fg.onSidebar" transitionProperty="width" transitionDuration="moderate" overflow="hidden">
+      <Flex h="56px" align="center" gap="2.5" px={c ? '0' : '4'} justify={c ? 'center' : 'flex-start'} flexShrink={0}>
         <Flex
           w="28px"
           h="28px"
@@ -37,6 +43,7 @@ export function Sidebar({ activeId = null }) {
         >
           GM
         </Flex>
+        {!c && (
         <Box minW={0}>
           <Text textStyle="cardTitle" color="fg.onSidebarStrong" lineHeight="1.2" truncate>
             Growth Machine
@@ -45,11 +52,14 @@ export function Sidebar({ activeId = null }) {
             Método MPI
           </Text>
         </Box>
+        )}
       </Flex>
 
       <Box as="nav" aria-label="Navegação principal" flex="1" overflowY="auto" px="2" pb="4">
         {NAV.map((item, i) => {
           if (item.group) {
+            // Recolhido: o título do grupo vira uma linha
+            if (c) return <Box key={`g${i}`} h="1px" bg="border.onSidebar" mx="2" my="3" />
             return (
               <Text key={`g${i}`} textStyle="micro" fontFamily="heading" fontWeight="600" color="fg.onSidebarMuted" px="2.5" pt="5" pb="1.5">
                 {item.group}
@@ -62,6 +72,9 @@ export function Sidebar({ activeId = null }) {
               key={item.id}
               as="a"
               href="#"
+              onClick={onNavigate}
+              title={c ? item.label : undefined}
+              justifyContent={c ? 'center' : 'flex-start'}
               align="center"
               gap="2.5"
               h="36px"
@@ -79,9 +92,11 @@ export function Sidebar({ activeId = null }) {
               _hover={{ bg: 'bg.sidebarHover', color: 'fg.onSidebarStrong' }}
             >
               <Icon name={item.icon} size={17} />
-              <Box as="span" flex="1" minW={0} truncate>
-                {item.label}
-              </Box>
+              {!c && (
+                <Box as="span" flex="1" minW={0} truncate>
+                  {item.label}
+                </Box>
+              )}
             </Flex>
           )
         })}

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Box, Flex, Text } from '@chakra-ui/react'
+import { useEffect, useRef, useState } from 'react'
+import { Box, Drawer, Flex, Portal, Text } from '@chakra-ui/react'
 import { ComparadorVariantes } from './components/ComparadorVariantes.jsx'
 import { Sidebar } from './components/shell/Sidebar.jsx'
 import { Topbar } from './components/shell/Topbar.jsx'
@@ -73,13 +73,42 @@ export default function App() {
   // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
   const dimensoes = montarDimensoes(fonte)
 
+  // Menu lateral igual ao homolog (AE): recolhido é lembrado (gm.navColapsada); abaixo de 1024px vira gaveta.
+  const [navColapsada, setNavColapsada] = useState(() => {
+    try {
+      return localStorage.getItem('gm.navColapsada') === '1'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem('gm.navColapsada', navColapsada ? '1' : '0')
+    } catch {
+      // sem armazenamento: só não lembra
+    }
+  }, [navColapsada])
+  const [navGaveta, setNavGaveta] = useState(false)
+
   const rotulo = PROJECT_TABS.find((t) => t.to === aba)?.label
 
   return (
     <Flex h="100dvh" w="100%" overflow="hidden" bg="bg.canvas">
-      <Sidebar />
+      <Box display={{ base: 'none', lg: 'block' }} h="100%">
+        <Sidebar colapsada={navColapsada} />
+      </Box>
+      <Drawer.Root open={navGaveta} onOpenChange={(e) => setNavGaveta(e.open)} placement="start" size="xs">
+        <Portal>
+          <Drawer.Backdrop />
+          <Drawer.Positioner>
+            <Drawer.Content bg="bg.sidebar">
+              <Sidebar onNavigate={() => setNavGaveta(false)} />
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
       <Flex flex="1" direction="column" minW={0}>
-        <Topbar user={user} notificacoes={notificacoesTotal} />
+        <Topbar user={user} notificacoes={notificacoesTotal} navColapsada={navColapsada} onToggleNav={() => setNavColapsada((v) => !v)} onOpenNav={() => setNavGaveta(true)} />
         <Box ref={rolagem} flex="1" overflowY="auto">
           <ProjectHeader
             project={project}

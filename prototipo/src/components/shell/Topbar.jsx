@@ -22,10 +22,14 @@ const squareButton = {
   _hover: { bg: 'bg.subtle', color: 'fg.heading' },
 }
 
-export function Topbar({ user, notificacoes = 0 }) {
+export function Topbar({ user, notificacoes = 0, navColapsada = false, onToggleNav, onOpenNav }) {
   return (
     <Flex as="header" h="56px" flexShrink={0} bg="bg.topbar" align="center" gap="2" px={{ base: '3', md: '4' }} borderBottomWidth="1px" borderColor="border">
-      <Box {...squareButton} aria-label="Recolher menu" title="Recolher menu">
+      {/* Igual ao homolog: de 1024px para cima recolhe/expande o menu; abaixo, abre o menu em gaveta */}
+      <Box {...squareButton} display={{ base: 'none', lg: 'flex' }} onClick={onToggleNav} aria-label={navColapsada ? 'Expandir menu' : 'Recolher menu'} title={navColapsada ? 'Expandir menu' : 'Recolher menu'}>
+        <Icon name="menu" size={17} />
+      </Box>
+      <Box {...squareButton} display={{ base: 'flex', lg: 'none' }} onClick={onOpenNav} aria-label="Abrir menu">
         <Icon name="menu" size={17} />
       </Box>
 
