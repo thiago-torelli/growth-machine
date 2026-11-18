@@ -3,6 +3,7 @@ import { Box, Flex, Grid, IconButton, Text, useBreakpointValue } from '@chakra-u
 import { Icon } from '../Icon.jsx'
 import { Tag, toneTokens } from '../Tag.jsx'
 import { DimensaoAberta } from './DimensaoAberta.jsx'
+import { SEM_NOTA, naoAvaliada } from './etapas.js'
 
 // Prontuário · 2ª camada "O que fazer": as 10 dimensões sempre à vista.
 // Pedido do Thiago (16/11/2026): nota sempre presente + etiquetas quando a dimensão está crítica
@@ -44,15 +45,22 @@ const faixa = (n) => (n >= 80 ? 'great' : n >= 60 ? 'good' : n >= 40 ? 'regular'
 const arred = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? null : Math.round(Number(v)))
 
 // Junta as dimensões do ciclo com as 10 fixas e com a última execução de cada uma.
-export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, refCiclo }) {
+// estudoTravado (RN-88): a D1 crítica trava a auditoria das dimensões 2 a 10.
+export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, refCiclo, estudoTravado = false }) {
   return NOMES_DIMENSOES.map((nome, i) => {
     const n = i + 1
     const d = dimensoesDoCiclo.find((x) => Number(x.dimension) === n)
     const run = ultimaExecucao[n]
     const notaCiclo = arred(d?.score)
     const notaAnterior = notaCiclo == null && run?.reference_month !== refCiclo ? arred(run?.resultado?.score) : null
+    // Estados novos (guia de 18/11/2026): sem nota por natureza (8, 9, 10), não avaliada, bloqueada pelo estudo.
+    const semNota = SEM_NOTA.has(n) && !!d
+    const bloqueada = estudoTravado && n >= 2 && !d
+    const naoAval = naoAvaliada(d)
     let situacao = null
-    if (notaCiclo == null) {
+    if (bloqueada) situacao = 'Bloqueada pelo estudo (dimensão 1 crítica)'
+    else if (semNota) situacao = null
+    else if (notaCiclo == null) {
       if (!run) situacao = 'Nunca executada'
       else if (run.reference_month !== refCiclo) situacao = `Não rodou neste ciclo · última em ${mesCurto(run.reference_month)}`
       else situacao = 'Sem nota neste ciclo'
@@ -62,8 +70,12 @@ export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, re
       nome,
       nota: notaCiclo ?? notaAnterior,
       notaDoCiclo: notaCiclo != null,
-      critica: d?.severity === 'critical',
-      atencao: d?.severity === 'warning',
+      // Com 'não avaliada', a severidade não vale (ex.: D5 pulada vem como warning; D9 sem dado vem como ok)
+      critica: !naoAval && d?.severity === 'critical',
+      atencao: !naoAval && d?.severity === 'warning',
+      naoAvaliada: naoAval,
+      semNota,
+      bloqueada,
       causaRaiz: !!d?.is_root_cause,
       travaAuditoria: !!d?.blocks_audit,
       situacao,
@@ -78,19 +90,29 @@ export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, re
 // "OK" existe no homolog, mas fica de fora para não poluir (decisão do Thiago, 16/11/2026).
 function Etiquetas({ d, semCausaRaiz = false }) {
   const raiz = d.causaRaiz && !semCausaRaiz
-  if (!raiz && !d.critica && !d.atencao && !d.travaAuditoria) return null
+  if (!raiz && !d.critica && !d.atencao && !d.travaAuditoria && !d.naoAvaliada) return null
   return (
     <Flex gap="1.5" flexWrap="wrap">
       {raiz && <Tag tone="severe" variant="solid" bg="red.700" label="Causa raiz" size="sm" peso="600" />}
       {d.critica && <Tag tone="danger" label="Crítica" dot size="sm" peso="600" />}
       {d.atencao && <Tag tone="warning" label="Atenção" dot size="sm" peso="600" />}
       {d.travaAuditoria && <Tag tone="danger" label="Trava auditoria" size="sm" peso="600" />}
+      {/* Novo (18/11): rodou mas não conseguiu avaliar — não é "OK" */}
+      {d.naoAvaliada && <Tag tone="neutral" label="Não apurado" size="sm" />}
     </Flex>
   )
 }
 
 function Nota({ d, tamanho = 'metric' }) {
   const apagada = !d.notaDoCiclo
+  // Dimensões 8, 9 e 10 não têm nota (são julgadas pelos achados) — mostra "Sem nota" em vez de "—".
+  if (d.semNota) {
+    return (
+      <Text textStyle="caption" color="fg.muted" title="Esta dimensão não tem nota: ela é julgada pelos achados.">
+        Sem nota
+      </Text>
+    )
+  }
   return (
     <Text
       textStyle={tamanho}
@@ -104,6 +126,8 @@ function Nota({ d, tamanho = 'metric' }) {
 }
 
 function Barra({ d }) {
+  // Sem nota (8, 9, 10): a barra vira só um espaço, para os blocos manterem a mesma altura
+  if (d.semNota) return <Box h="4px" />
   return (
     <Box h="4px" bg="bg.muted" borderRadius="full" overflow="hidden">
       {d.nota != null && (
@@ -156,7 +180,9 @@ function SeletorVisualizacao({ valor, onChange }) {
 function Cabecalho({ dims, visualizacao, onVisualizacao }) {
   const criticas = dims.filter((d) => d.critica).length
   const raiz = dims.find((d) => d.causaRaiz)
-  const comNota = dims.filter((d) => d.notaDoCiclo).length
+  // Dimensões 8–10 não têm nota: conta quantas RODARAM no ciclo (com nota ou sem nota por natureza)
+  const comNota = dims.filter((d) => d.notaDoCiclo || d.semNota).length
+  const bloqueadas = dims.filter((d) => d.bloqueada).length
   return (
     <Flex align="center" justify="space-between" gap="3" flexWrap="wrap" mb="4">
       <Box>
@@ -164,7 +190,8 @@ function Cabecalho({ dims, visualizacao, onVisualizacao }) {
           Dimensões
         </Text>
         <Text textStyle="caption" color="fg.muted">
-          {comNota} de 10 com nota neste ciclo
+          {comNota} de 10 rodaram neste ciclo
+          {bloqueadas > 0 && ` · ${bloqueadas} bloqueadas pelo estudo`}
           {criticas > 0 && ` · ${criticas} ${criticas === 1 ? 'crítica' : 'críticas'}`}
           {raiz && ` · causa raiz: dimensão ${raiz.n}`}
         </Text>
@@ -222,7 +249,7 @@ function NotaLista({ d, variante, historico = [] }) {
       // ESCOLHIDA (Thiago, 18/11/2026): barra + número maior + /100. Barra mais larga (40 → 56px).
       // Espaçamento: o de antes (10px + número alinhado à direita numa caixa de 72px) — testado 6px, ficou colado.
       <Flex align="center" gap="2.5" justify="flex-end">
-        {variante === 'barraLegenda' && (
+        {variante === 'barraLegenda' && !d.semNota && (
           <Box w="56px" h="4px" bg="bg.muted" borderRadius="full" overflow="hidden" display={{ base: 'none', sm: 'block' }}>
             {d.nota != null && (
               <Box h="100%" w={Math.max(0, Math.min(100, d.nota)) + '%'} bg={d.notaDoCiclo ? toneTokens(faixa(d.nota)).solid : 'border.emphasized'} borderRadius="full" />
@@ -328,22 +355,45 @@ function Lista({ dims, extras }) {
               </Box>
               <Icon name="chevron-down" size={16} color="fg.subtle" transform={aberta ? 'rotate(180deg)' : undefined} transition="transform 0.15s" />
             </Grid>
-            {aberta && (
-              // Recuo de 64px = alinha com a coluna do nome (16px de margem + 32px do número + 16px de espaço)
-              <Box id={'dimensao-' + d.n} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" pl={{ base: '4', md: '16' }} pr="4" pt="4" pb="5">
-                <DimensaoAberta
-                  d={d}
-                  detalhe={extras.detalhes?.[d.n]}
-                  execucoes={extras.execucoes?.[d.n] ?? []}
-                  acoes={extras.acoes?.[d.n] ?? 0}
-                  onVerAcoes={extras.onVerAcoes}
-                />
-              </Box>
-            )}
+            <GavetaLista d={d} aberta={aberta} extras={extras} />
           </Box>
         )
       })}
     </Flex>
+  )
+}
+
+// Conteúdo da linha aberta, com a MESMA animação da faixa da grade (pedido do Thiago, 18/11/2026):
+// grid-template-rows 0fr ↔ 1fr + opacidade, 0,45s, suave. Depois de aberta uma vez, o conteúdo
+// continua montado para não sumir no meio da animação de fechar.
+function GavetaLista({ d, aberta, extras }) {
+  const [jaAbriu, setJaAbriu] = useState(aberta)
+  if (aberta && !jaAbriu) setJaAbriu(true)
+  return (
+    <Box
+      display="grid"
+      gridTemplateRows={aberta ? '1fr' : '0fr'}
+      opacity={aberta ? 1 : 0}
+      transition="grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease-in-out"
+      _motionReduce={{ transition: 'none' }}
+      aria-hidden={!aberta}
+      inert={!aberta ? true : undefined}
+    >
+      <Box minH="0" overflow="hidden">
+        {jaAbriu && (
+          // Recuo de 64px = alinha com a coluna do nome (16px de margem + 32px do número + 16px de espaço)
+          <Box id={'dimensao-' + d.n} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" pl={{ base: '4', md: '16' }} pr="4" pt="4" pb="5">
+            <DimensaoAberta
+              d={d}
+              detalhe={extras.detalhes?.[d.n]}
+              execucoes={extras.execucoes?.[d.n] ?? []}
+              acoes={extras.acoes?.[d.n] ?? 0}
+              onVerAcoes={extras.onVerAcoes}
+            />
+          </Box>
+        )}
+      </Box>
+    </Box>
   )
 }
 

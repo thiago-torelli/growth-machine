@@ -87,3 +87,42 @@ export const analistasCandidatos = candidatosRes?.data ?? (USAR_ANALISTAS_DE_TES
 
 const u = userRes.data ?? userRes
 export const user = { name: u.name, roleLabel: u.roles?.[0]?.name ?? 'Sem papel atribuído' }
+
+// ── Dados reais de OUTROS projetos (coleta de 18/11/2026, mock-api/coleta — NÃO versionado) ──
+// Servem para mostrar as 10 dimensões abertas com dado real (o projeto 30 só tem a D1 e a D2 em nov).
+// Cada fonte: um projeto + uma análise. O cabeçalho da página continua sendo o do projeto 30.
+const coletas = import.meta.glob('@mock/coleta/projeto_*.json', { eager: true, import: 'default' })
+const coleta = (p) => Object.entries(coletas).find(([k]) => k.endsWith(`projeto_${p}.json`))?.[1]
+
+function montarFonte(p, analysisId) {
+  const c = coleta(p)
+  if (!c) return null
+  const an = c.analises?.[analysisId]
+  const runs = Array.isArray(c.runs) ? c.runs : c.runs?.data ?? []
+  const ordenadas = [...runs].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
+  const ultima = {}
+  const execucoes = {}
+  for (const r of ordenadas) {
+    if (!ultima[r.dimension]) ultima[r.dimension] = r
+    ;(execucoes[r.dimension] ??= []).push(r)
+  }
+  const acoes = {}
+  for (const s of c.acoes?.secoes ?? []) acoes[s.dimensao] = (s.blocos ?? []).reduce((t, b) => t + (b.acoes?.length ?? 0), 0)
+  return {
+    dimensoesDoCiclo: an?.dimensions ?? [],
+    detalhes: Object.fromEntries((an?.dimensions ?? []).map((d) => [Number(d.dimension), d])),
+    ultimaExecucao: ultima,
+    execucoes,
+    acoes,
+    refCiclo: an?.reference_month,
+    estudoTravado: !!an?.study_locked,
+  }
+}
+
+// Fontes oferecidas no comparador (só as que existem na máquina)
+export const FONTES_DIMENSOES = [
+  { valor: 'p16', rotulo: 'Proj. 16', descricao: 'Projeto 16, nov/2026 — as 10 dimensões rodadas', fonte: () => montarFonte(16, '1773') },
+  { valor: 'p2380', rotulo: 'Proj. 2380', descricao: 'Projeto 2380, nov/2026 — D5 com páginas abaixo da régua', fonte: () => montarFonte(2380, '1777') },
+  { valor: 'p1722', rotulo: 'Proj. 1722', descricao: 'Projeto 1722, out/2026 — D7 tudo certo (100)', fonte: () => montarFonte(1722, '1770') },
+  { valor: 'p829', rotulo: 'Trava', descricao: 'Projeto 829, set/2026 — estudo crítico travando a auditoria (RN-88)', fonte: () => montarFonte(829, '696') },
+].filter((f) => f.fonte())

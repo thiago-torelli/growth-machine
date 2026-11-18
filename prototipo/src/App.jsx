@@ -15,6 +15,7 @@ import {
   ciclos,
   detalhePorDimensao,
   dimensoesExemplo,
+  FONTES_DIMENSOES,
   execucoesPorDimensao,
   nomeComercialProvisorio,
   ultimaExecucao,
@@ -57,12 +58,20 @@ export default function App() {
     setPaginaDimensaoEstado(null)
   }
 
-  // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
-  const dimensoes = montarDimensoes({
+  // De onde vêm os dados das DIMENSÕES (Thiago, 18/11/2026: mostrar as 10 com dado real para os devs).
+  // 'p30' = projeto 30 (o do cabeçalho; só D1 e D2 em nov). As outras são projetos coletados do homolog.
+  const [fonteDim, setFonteDim] = useState(FONTES_DIMENSOES[0]?.valor ?? 'p30')
+  const fonte = FONTES_DIMENSOES.find((f) => f.valor === fonteDim)?.fonte() ?? {
     dimensoesDoCiclo: dados === 'exemplo' ? dimensoesExemplo : analysis.dimensions,
     ultimaExecucao: dados === 'exemplo' ? {} : ultimaExecucao,
     refCiclo: analysis.reference_month,
-  })
+    detalhes: detalhePorDimensao,
+    execucoes: execucoesPorDimensao,
+    acoes: acoesPorDimensao,
+  }
+
+  // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
+  const dimensoes = montarDimensoes(fonte)
 
   const rotulo = PROJECT_TABS.find((t) => t.to === aba)?.label
 
@@ -87,9 +96,9 @@ export default function App() {
               <PaginaDimensao
                 dimensoes={dimensoes}
                 n={paginaDimensao}
-                detalhes={detalhePorDimensao}
-                execucoes={execucoesPorDimensao}
-                acoes={acoesPorDimensao}
+                detalhes={fonte.detalhes}
+                execucoes={fonte.execucoes}
+                acoes={fonte.acoes}
                 onVerAcoes={() => trocarAba('acoes')}
                 onIr={setPaginaDimensao}
                 onVoltar={() => setPaginaDimensao(null)}
@@ -98,9 +107,9 @@ export default function App() {
             {aba === 'prontuario' && paginaDimensao == null && <VisaoGeral analysis={dados === 'exemplo' ? analysisExemplo : analysis} />}
             {aba === 'prontuario' && paginaDimensao == null && <Dimensoes
                 dimensoes={dimensoes}
-                detalhes={detalhePorDimensao}
-                execucoes={execucoesPorDimensao}
-                acoes={acoesPorDimensao}
+                detalhes={fonte.detalhes}
+                execucoes={fonte.execucoes}
+                acoes={fonte.acoes}
                 onVerAcoes={() => trocarAba('acoes')}
                 notaVariante={notaVariante}
                 aberturaBlocos={aberturaBlocos}
@@ -119,7 +128,16 @@ export default function App() {
         <ComparadorVariantes
           grupos={[
             {
-              titulo: 'Dados:',
+              titulo: 'Dimensões:',
+              valor: fonteDim,
+              onChange: setFonteDim,
+              opcoes: [
+                ...FONTES_DIMENSOES.map(({ valor, rotulo, descricao }) => ({ valor, rotulo, descricao })),
+                { valor: 'p30', rotulo: 'Proj. 30', descricao: 'Projeto 30 (o do cabeçalho), nov/2026 — só D1 e D2' },
+              ],
+            },
+            {
+              titulo: 'Visão geral:',
               valor: dados,
               onChange: setDados,
               opcoes: [

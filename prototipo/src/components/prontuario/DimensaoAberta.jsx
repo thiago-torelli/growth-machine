@@ -3,6 +3,7 @@ import { Box, Button, Flex, Grid, Menu, Portal, Text } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
 import { menuContent, menuItem } from '../project/menuStyles.js'
+import { ETAPAS } from './etapas.js'
 
 // Prontuário · dimensão aberta (acordeão da LISTA) — pedido do Thiago (18/11/2026).
 // Esqueleto igual para as 10 dimensões; o recheio de "O que encontramos" muda por dimensão.
@@ -37,90 +38,16 @@ const DECISAO = {
   reconcile: 'Reconciliar',
   send_cs: 'Enviar ao CS',
   rebuild: 'Refazer',
+  remove_markup: 'Remover marcação sem correspondência',
+  fix_template: 'Corrigir no template',
+  fix_pages: 'Corrigir páginas pontuais',
+  // Fora do $T do homolog (lá aparecem em inglês) — tradução do protótipo, a confirmar com o PO/dev:
+  generate: 'Gerar conteúdo novo',
+  create_linking_package: 'Criar pacote de linkagem',
+  adjust_menu: 'Ajustar o menu',
 }
 
 const SEVERIDADE = { critical: 'Crítica', warning: 'Atenção', ok: 'OK' }
-
-// ── Etapas da auditoria por dimensão (títulos = zL do homolog) ─────────────
-// Padrão pedido pelo Thiago (18/11/2026):
-//   esquerda → título + TOTAL avaliado (`total`)
-//   direita  → "N com problema" (`problemas`) + DETALHE dos erros, alinhado à direita (`detalhe`)
-// `o` = output da dimensão (ex.: paginas_auditadas), para etapas que não trazem o próprio total.
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
-const juntar = (partes) => partes.filter(([n]) => n > 0).map(([n, um, varios]) => plural(n, um, varios)).join(' · ') || null
-const contarPor = (lista, chave) => (lista ?? []).reduce((acc, x) => ({ ...acc, [x[chave]]: (acc[x[chave]] ?? 0) + 1 }), {})
-const legivel = (txt) => String(txt ?? '').toLowerCase().replace(/_/g, ' ')
-
-// Tipos de lacuna conhecidos (dados do projeto 30); outros caem no texto da API.
-const TIPO_LACUNA = { CLUSTER_FORA_DO_BRIEFING: ['cluster fora do briefing', 'clusters fora do briefing'] }
-
-const ETAPAS_AUDITORIA = {
-  1: [
-    {
-      chave: 'etapa1_presenca',
-      titulo: 'Palavra-chave no H1 e no title',
-      total: (d) => plural(d.palavras_avaliadas ?? 0, 'palavra avaliada', 'palavras avaliadas'),
-      problemas: (d) => d.achados?.length ?? 0,
-      detalhe: (d) => {
-        const a = d.achados ?? []
-        const conta = (h1, title) => a.filter((x) => !!x.presente_no_h1 === h1 && !!x.presente_no_title === title).length
-        return juntar([
-          [conta(false, true), 'sem a palavra no H1', 'sem a palavra no H1'],
-          [conta(true, false), 'sem a palavra no title', 'sem a palavra no title'],
-          [conta(false, false), 'sem a palavra no H1 e no title', 'sem a palavra no H1 e no title'],
-        ])
-      },
-    },
-    {
-      chave: 'etapa2_clusters',
-      titulo: 'Títulos e H1 duplicados',
-      total: (d, o) => (o?.paginas_auditadas != null ? plural(o.paginas_auditadas, 'página auditada', 'páginas auditadas') : null),
-      problemas: (d) => d.clusters?.length ?? 0,
-      detalhe: (d) =>
-        juntar([
-          [d.grupos_por_h1 ?? 0, 'grupo com H1 repetido', 'grupos com H1 repetido'],
-          [d.grupos_por_title ?? 0, 'grupo com title repetido', 'grupos com title repetido'],
-        ]),
-    },
-    {
-      chave: 'etapa3_canibalizacao',
-      titulo: 'Canibalização julgada por IA',
-      total: (d) => plural(d.paginas_avaliadas ?? 0, 'página avaliada', 'páginas avaliadas'),
-      problemas: (d) => d.achados?.length ?? 0,
-      // A IA diz o que fazer com cada par de páginas (ex.: definir_canonical)
-      detalhe: (d) =>
-        Object.entries(contarPor(d.achados, 'acao'))
-          .map(([acao, n]) => `${n} para ${legivel(acao)}`)
-          .join(' · ') || null,
-    },
-    {
-      chave: 'etapa2b_fora_estudo',
-      titulo: 'Páginas fora do estudo',
-      total: (d, o) => (o?.paginas_auditadas != null ? plural(o.paginas_auditadas, 'página auditada', 'páginas auditadas') : null),
-      problemas: (d) => d.urls?.length ?? 0,
-      // A API só traz a lista de endereços (sem tipo de erro); o que existe é quantas institucionais foram ignoradas.
-      detalhe: (d) => (d.institucionais_ignoradas ? plural(d.institucionais_ignoradas, 'institucional ignorada', 'institucionais ignoradas') : null),
-    },
-    {
-      chave: 'etapa4_pacote',
-      titulo: 'Estudo × pacote contratado',
-      total: (d) => `${plural(d.total_no_estudo ?? 0, 'palavra', 'palavras')} no estudo · pacote de ${d.pacote} · bônus até ${d.limite_de_bonus}`,
-      // Checagem de sim/não: o problema é passar do pacote (violacao); o detalhe é o excedente.
-      problemas: (d) => (d.violacao ? Math.max(1, d.excedente ?? 0) : 0),
-      detalhe: (d) => (d.violacao ? d.motivo ?? plural(d.excedente ?? 0, 'palavra acima do limite', 'palavras acima do limite') : null),
-    },
-    {
-      chave: 'etapa5_aderencia',
-      titulo: 'Aderência ao briefing',
-      total: (d) => plural(d.categorias_avaliadas ?? 0, 'categoria do briefing avaliada', 'categorias do briefing avaliadas'),
-      problemas: (d) => d.achados?.length ?? 0,
-      detalhe: (d) =>
-        Object.entries(contarPor(d.achados, 'tipo_lacuna'))
-          .map(([tipo, n]) => (TIPO_LACUNA[tipo] ? plural(n, ...TIPO_LACUNA[tipo]) : `${n} · ${legivel(tipo)}`))
-          .join(' · ') || null,
-    },
-  ],
-}
 
 // ── peças ───────────────────────────────────────────────────────────────────
 function TituloSecao({ children }) {
@@ -165,7 +92,9 @@ function Tendencia({ atual, anterior }) {
 function Resumo({ d, execucoes, detalhe, acoes = 0, onVerAcoes }) {
   // Análise anterior = a execução concluída mais recente ANTES da última (pula as que falharam)
   const anterior = execucoes.slice(1).find((e) => e.status === 'completed' && e.resultado?.score != null)
-  const decisao = DECISAO[detalhe?.detail?.recommended_decision]
+  const rd = detalhe?.detail?.recommended_decision
+  // D9 traz a decisão já em texto (output.decisao_recomendada)
+  const decisao = rd ? DECISAO[rd] ?? String(rd).replace(/_/g, ' ') : detalhe?.output?.decisao_recomendada ?? null
   return (
     <Flex gap="5" flexWrap="wrap" align="center">
       {anterior && (
@@ -199,71 +128,67 @@ function Resumo({ d, execucoes, detalhe, acoes = 0, onVerAcoes }) {
   )
 }
 
-// 2 · O que foi encontrado
-function OQueEncontramos({ n, detalhe }) {
-  const etapas = ETAPAS_AUDITORIA[n]
-  const dados = detalhe?.detail?.details
-  if (!etapas) {
-    // PROTÓTIPO: só a D1 foi desenhada até agora (decisão do Thiago: D1 primeiro, depois as outras).
+// 2 · O que foi encontrado — as linhas vêm de ./etapas.js (as 10 dimensões).
+// Etiquetas (decisões do Thiago, 18/11/2026; semibold 600, tamanho sm):
+//   vermelha "N com problema" (ou "Com problema" quando não há contagem) · verde "Sem problemas"
+//   cinza "Não apurado" (rodou mas não conseguiu apurar — NÃO é "sem problemas"; termo do homolog, D7)
+//   cinza "Não julgada" (medida, mas sem régua) · cinza "Informativo" (medição, não gera problema)
+// A linha do detalhe existe sempre; sem detalhe, "—" guarda o lugar.
+function EtiquetaLinha({ l }) {
+  if (l.estado === 'nao_avaliada') return <Tag tone="neutral" label="Não apurado" size="sm" />
+  if (l.estado === 'nao_julgada') return <Tag tone="neutral" label="Não julgada" size="sm" />
+  if (l.estado === 'info') return <Tag tone="neutral" label="Informativo" size="sm" />
+  if (l.problemas === true) return <Tag tone="danger" label="Com problema" size="sm" />
+  if (l.problemas > 0) return <Tag tone="danger" label={`${l.problemas.toLocaleString('pt-BR')} com problema`} size="sm" />
+  return <Tag tone="success" label="Sem problemas" size="sm" />
+}
+
+function OQueEncontramos({ n, detalhe, bloqueada }) {
+  if (bloqueada) {
     return (
-      <Text textStyle="caption" color="fg.subtle">
-        Achados desta dimensão: próxima etapa do protótipo.
-      </Text>
+      <Flex gap="2" align="flex-start" px="3" py="2.5" bg="bg.panel" borderWidth="1px" borderColor="border.subtle" borderRadius="l2">
+        <Icon name="warning" size={16} color="intent.danger.fg" mt="1px" />
+        <Text textStyle="bodySm" color="fg.heading">
+          <Text as="span" fontWeight="700">
+            Bloqueada pelo estudo.
+          </Text>{' '}
+          A Dimensão 1 está crítica e trava a auditoria das outras dimensões até o estudo ser refeito no MPI Plus (RN-88).
+        </Text>
+      </Flex>
     )
   }
-  if (!dados) {
+  const etapas = ETAPAS[n] ?? []
+  const linhas = detalhe ? etapas.map((e) => ({ e, l: e.ler(detalhe) })).filter((x) => x.l) : []
+  if (!linhas.length) {
     return (
       <Text textStyle="caption" color="fg.subtle">
-        Sem achados neste ciclo.
+        Sem achados neste ciclo: a dimensão não rodou nesta análise.
       </Text>
     )
   }
   return (
     <Box borderWidth="1px" borderColor="border.subtle" borderRadius="l2" bg="bg.panel">
-      {etapas
-        .filter((e) => dados[e.chave])
-        .map((e, i) => {
-          const d = dados[e.chave]
-          const qtd = e.problemas(d)
-          const total = e.total(d, detalhe?.output)
-          const det = qtd > 0 ? e.detalhe(d) : null
-          return (
-            <Grid
-              key={e.chave}
-              templateColumns="minmax(0, 1fr) auto"
-              alignItems="start"
-              gap="4"
-              px="3"
-              py="2.5"
-              borderTopWidth={i === 0 ? '0' : '1px'}
-              borderColor="border.subtle"
-            >
-              <Box minW={0}>
-                <Text textStyle="bodySm" color="fg.heading">
-                  {e.titulo}
-                </Text>
-                {total && (
-                  <Text textStyle="caption" color="fg.muted">
-                    {total}
-                  </Text>
-                )}
-              </Box>
-              {/* Pedidos do Thiago (18/11/2026): os dois casos no MESMO formato de etiqueta
-                  (amarela "N com problema" / verde "Sem problemas"); a linha do detalhe existe sempre —
-                  sem detalhe, mostra "—" para guardar o lugar e manter a etiqueta alinhada. */}
-              <Flex direction="column" align="flex-end" gap="0.5" textAlign="end">
-                {qtd > 0 ? (
-                  <Tag tone="danger" label={`${qtd} com problema`} size="sm" peso="600" />
-                ) : (
-                  <Tag tone="success" label="Sem problemas" size="sm" peso="600" />
-                )}
-                <Text textStyle="caption" color={det ? 'fg.muted' : 'fg.subtle'}>
-                  {det ?? '—'}
-                </Text>
-              </Flex>
-            </Grid>
-          )
-        })}
+      {linhas.map(({ e, l }, i) => {
+        const textoDireita = l.estado === 'nao_avaliada' || l.estado === 'nao_julgada' ? l.motivo : l.problemas || l.estado === 'info' ? l.detalhe : null
+        return (
+          <Grid key={e.chave} templateColumns="minmax(0, 1fr) auto" alignItems="start" gap="4" px="3" py="2.5" borderTopWidth={i === 0 ? '0' : '1px'} borderColor="border.subtle">
+            <Box minW={0}>
+              <Text textStyle="bodySm" color="fg.heading">
+                {e.titulo}
+              </Text>
+              <Text textStyle="caption" color="fg.muted">
+                {l.total ?? '—'}
+              </Text>
+            </Box>
+            <Flex direction="column" align="flex-end" gap="0.5" textAlign="end" maxW={{ base: '200px', md: '360px' }}>
+              <EtiquetaLinha l={l} />
+              <Text textStyle="caption" color={textoDireita ? 'fg.muted' : 'fg.subtle'}>
+                {textoDireita ?? '—'}
+              </Text>
+            </Flex>
+          </Grid>
+        )
+      })}
     </Box>
   )
 }
@@ -519,7 +444,7 @@ export function DimensaoAberta({ d, detalhe, execucoes = [], acoes = 0, onVerAco
       <Resumo d={d} execucoes={execucoes} detalhe={detalhe} acoes={acoes} onVerAcoes={onVerAcoes} />
       <Box>
         <TituloSecao>O que foi encontrado</TituloSecao>
-        <OQueEncontramos n={d.n} detalhe={detalhe} />
+        <OQueEncontramos n={d.n} detalhe={detalhe} bloqueada={d.bloqueada} />
       </Box>
       <Box borderTopWidth="1px" borderColor="border.subtle" pt="4">
         <TituloSecao>Execução</TituloSecao>

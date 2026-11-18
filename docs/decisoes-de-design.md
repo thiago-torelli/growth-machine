@@ -80,7 +80,7 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 |---|---|---|
 | **Análise anterior** | Nota da execução **concluída** mais recente antes da atual (pula as que falharam), com o mês em cinza mais claro que a nota. | "Mês anterior" seria errado quando um mês falhou (ex.: D1 em out/2026 falhou → a anterior é set/2026). A data é secundária à nota. |
 | **Indicador de tendência** | Só o ícone: subiu (verde), caiu (vermelho), igual (cinza). O número de pontos fica só no `title`/`aria-label`. | Leitura rápida da direção; o número exato não é necessário ali. |
-| **Decisão sugerida** | Rótulos do homolog (`$T`): Manter, Bonificar, Complementar, Reconciliar, Enviar ao CS, Refazer. | Vem da "régua de decisão" do estudo (PRD RF-04 / RN-04). **Pendente com o PO:** as faixas da régua e a origem de "Bonificar" e "Enviar ao CS". |
+| **Decisão sugerida** | Rótulos do homolog (`$T`): Manter, Bonificar, Complementar, Reconciliar, Enviar ao CS, Refazer. | RN-112 (D1): a saída da auditoria do estudo é uma decisão — manter, sugerir bonificação, complementar, reconciliar cadastro e páginas, enviar ao CS ou refazer no MPI Plus. **Pendente com o PO:** as faixas (pesos, travas e limites são parametrizados na Tela 8). Obs.: no PRD, "RN-04" aparece ao lado da régua, mas no levantamento de RNs a RN-04 é o alerta de 28 dias. |
 | **Ações geradas** | Só a contagem + link "Ver na Fila de Ações". | É informação de topo (o que essa dimensão gerou de trabalho), mas a lista fica na Fila (ver 2.3). A API já agrupa as ações por dimensão (`GET /projects/:id/actions` → `data.secoes[].dimensao`). |
 
 ### 2.5 "O que foi encontrado"
@@ -97,6 +97,24 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
   - "Estudo × pacote contratado": checagem de sim/não; o detalhe só aparece quando há violação (palavras acima do limite).
   - "Títulos e H1 duplicados" e "Páginas fora do estudo" não trazem total próprio; usam `output.paginas_auditadas` da dimensão.
 
+### 2.5b "O que foi encontrado" nas 10 dimensões (18/11/2026)
+- **Código:** `prototipo/src/components/prontuario/etapas.js` (uma lista de etapas por dimensão, sem visual; cada etapa lê a dimensão da análise e devolve total, problemas, detalhe e estado). Fonte de cada campo: `docs/dimensoes-dados-reais.md`.
+- **É um mockup para os devs:** os campos e textos são a melhor leitura dos dados de hoje. A precisão de cada etapa (o que conta como problema, os textos) fica com os devs. Dimensões sem dado real no homolog (ex.: D9 com noites medidas) usam o que o código do homolog prevê.
+- **Etiquetas por linha:** vermelha "N com problema" (ou "Com problema" quando não há contagem, ex.: itens de pontos da D7), verde "Sem problemas" e **três cinzas novas**:
+  - **"Não apurado"** (termo do homolog, usado na D7; escolhido pelo designer entre "Sem dado", "Não apurado" e "Não verificado"): a checagem rodou, mas não conseguiu avaliar (ex.: D8 Backlinks adiada; D9 com 0 noites medidas; D1 aderência com briefing sem categorias). **Motivo:** no homolog esses casos aparecem como "sem problemas" ou OK, o que engana.
+  - **"Não julgada"**: medida, mas sem régua (D3 profundidade, RN-122).
+  - **"Informativo"**: medição que não gera problema (D3 mapa de links; achados "só exibidos" da D4 e D6; formulários e WhatsApp da D10).
+- **Etapas corrigidas em relação ao homolog** (o homolog mostra "sem problemas" porque só conta certas listas): D3 "Ligadas só por menu ou rodapé" e "Profundidade"; D1 "Estudo × pacote" com violação.
+- **D1, etapa 1:** o detalhe agora separa "sem a palavra no H1/title", "só no endereço da página" e "sem página" (antes, "só no endereço" era contado como "sem a palavra no H1 e no title").
+- **D2:** linha nova "Conteúdo × padrão da SERP" (o centro da RN-113, que no homolog só aparece nos detalhes técnicos).
+
+### 2.5c Estados da dimensão inteira (18/11/2026)
+- **Sem nota (D8, D9, D10):** a API manda nota nula por natureza. A lista e o bloco mostram "Sem nota" (sem barra e sem "/100") em vez de "—". O resumo do painel conta "N de 10 rodaram neste ciclo".
+- **Não apurado (a dimensão toda):** etiqueta cinza "Não apurado" na linha/bloco quando a dimensão foi pulada (`status: skipped`, ex.: D5 sem medição) ou a D9 está "sem dado". A severidade (Atenção/OK) é escondida nesse caso, porque não vale.
+- **Bloqueada pelo estudo (RN-88):** com `study_locked`, as dimensões 2 a 10 que não rodaram mostram "Bloqueada pelo estudo (dimensão 1 crítica)" e, abertas, um aviso no lugar dos achados. **Motivo:** no homolog só aparece "Faltam premissas".
+- **Decisão sugerida:** traduzidas no protótipo as decisões que o homolog mostra em inglês: `generate` "Gerar conteúdo novo", `create_linking_package` "Criar pacote de linkagem", `adjust_menu` "Ajustar o menu" (**a confirmar com o PO/dev**). Na D9, usa a frase de `output.decisao_recomendada`.
+- **Dados no protótipo:** botão "Dimensões:" alterna entre projetos reais coletados do homolog (16 com as 10 dimensões; 2380; 1722; 829 com a trava) e o projeto 30.
+
 ### 2.6 Execução
 | Item | Decisão | Motivo |
 |---|---|---|
@@ -106,7 +124,7 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 | **Linha do tempo das etapas** | Cópia do homolog: "Etapa N de M", barra segmentada (verde concluída / vermelha falhou / azul rodando) e uma etapa por linha com bolinha de status ligada por um traço vertical. | Deixa visível em qual etapa a execução parou ou deu erro. |
 | **Execuções anteriores** | Só uma linha por execução (situação, mês, data, quem, duração, nota ou onde parou). **Sem** linha do tempo nem detalhe. | Para ver o detalhe de uma execução passada, o analista troca a análise no cabeçalho da página. |
 | **Colunas fixas** | "Etapas desta execução" e "Execuções anteriores" em duas colunas de largura fixa (empilham no celular). | Abrir as etapas não pode empurrar a outra coluna. |
-| **Sem custo de IA** | O custo (US$) das etapas de IA **não aparece**. | PRD RF-42: nunca expor custo por token na interface. O homolog mostra hoje ("Detalhes técnicos: como foi apurado"). |
+| **Sem custo de IA** | O custo (US$) das etapas de IA **não aparece**. | RN-73 / PRD RF-42: proibido mostrar custo por token ou preço de APIs na interface. O homolog mostra hoje ("Detalhes técnicos: como foi apurado"). |
 
 ---
 
@@ -119,6 +137,6 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 4. **Dimensões ausentes:** no estado "Primeira análise", as dimensões 4, 7, 9 e 10 não aparecem na lista do homolog.
 
 **Para o PO:**
-1. **Catálogo de Regras de Negócio:** o PRD só cita os números das RNs; precisamos do texto (ex.: RN-04, régua de decisão; RN-88).
-2. **RN-88:** o PRD chama de RN-88 a trava da auditoria (Estudo < 50%); o homolog usa RN-88 no "Portão de URLs (limite de 2000)".
+1. **Catálogo de Regras de Negócio:** o PO mandou o levantamento das RN-01 a 122 (18/11/2026); ainda falta o texto das RN-EST e RN-SGA (catálogo de 146).
+2. **RN-88:** confirmado pelo levantamento de RNs do PO (18/11/2026): RN-88 é a trava da auditoria pelo Estudo. O homolog usa "RN-88" no "Portão de URLs (limite de 2000)" — rótulo errado no homolog (pergunta para o dev: qual RN rege o limite de URLs?).
 3. **Régua de decisão (RN-04):** faixas de aderência para cada decisão; origem de "Bonificar" e "Enviar ao CS".

@@ -4,7 +4,8 @@ _Atualizado em 18/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 
 ## ▶ Começar aqui
 
-**Onde paramos (18/11/2026):** a **dimensão aberta** foi desenhada no modo **Lista** (acordeão), com a D1 como modelo (`prototipo/src/components/prontuario/DimensaoAberta.jsx`). **Próximo passo:** decidir como a dimensão abre no modo **Blocos**. As opções a montar com o comparador são painel lateral, página da dimensão (com trilha e setas anterior/próxima) e bloco que expande na grade. Depois, desenhar o "O que foi encontrado" das outras 9 dimensões.
+**Onde paramos (18/11/2026, fim do dia):** as **10 dimensões abertas** estão no protótipo com dados reais (`etapas.js`), nas duas formas de abrir (acordeão na Lista, faixa abaixo da fileira nos Blocos), com os estados "Sem nota" (D8–D10), "Não apurado", "Não julgada", "Informativo" e "Bloqueada pelo estudo". **Próximo passo: responsividade da aba Prontuário; depois, a aba Fila de Ações.**
+- Dados reais de 7 projetos do homolog estão em `mock-api/coleta/` (NÃO versionado — fica só neste computador; no outro, o botão "Dimensões:" mostra só o projeto 30). O que cada dimensão traz: `docs/dimensoes-dados-reais.md`.
 - **Todas as decisões e os motivos** (para os devs e as IAs deles): `docs/decisoes-de-design.md`. **Leia antes de mexer** no Prontuário.
 - **PRD V1** (enviado pelo PO, parte desatualizada): `C:\Users\thiago.torelli\Downloads\PRD - V1 (3).md`. O Catálogo de RNs **não** está nele (só os números das regras). Perguntas para o PO e o dev estão na seção 3 do `decisoes-de-design.md`.
 - **Decididos em 18/11/2026:**
