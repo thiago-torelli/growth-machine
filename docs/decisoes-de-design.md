@@ -1,0 +1,118 @@
+# Decisões de design — redesenho da página de projeto (Growth Machine)
+
+_Registro das decisões tomadas por Thiago Torelli (UX/UI) no protótipo, com o motivo de cada uma. Escrito para ser lido por devs e pelas IAs deles: cada item diz **o que mudou em relação ao homolog**, **por quê** e **onde está no código do protótipo**. Atualizado em 18/11/2026._
+
+## Como ler
+
+- **Fonte da verdade visual:** o homolog (`homolog.growthmachine.idealtrends.io`). Tokens, `textStyles`, `layerStyles` e componentes do protótipo foram extraídos do bundle do homolog (`prototipo/scripts/extrair-tema-homolog.mjs`). Valor novo só entra quando o homolog não tem equivalente.
+- **Fonte das regras:** o código do homolog e o PRD V1 (enviado pelo PO; parte dele está desatualizada). O Catálogo de Regras de Negócio (RNs) **não está** no PRD — só os números das regras.
+- **Protótipo:** `prototipo/` (React 19 + Vite + Chakra UI 3). Dados reais do projeto 30 vêm de `mock-api/` (respostas capturadas da API do homolog; **não versionado**, contém dados de cliente).
+- Cada decisão tem: **Decisão** · **Motivo** · **Código**. Quando o motivo é uma restrição de dado ou de regra, a fonte é citada.
+
+---
+
+## 1. Aba Prontuário · Dimensões (lista e blocos)
+
+Código: `prototipo/src/components/prontuario/Dimensoes.jsx`
+
+### 1.1 Duas visualizações: Blocos (padrão) e Lista
+- **Decisão:** seletor Blocos/Lista no canto do painel; Blocos é o padrão.
+- **Motivo:** os blocos dão a leitura rápida das 10 notas; a lista serve para quem quer abrir e comparar dimensões em sequência. O seletor reusa o desenho do filtro segmentado do homolog.
+
+### 1.2 A visualização escolhida é lembrada
+- **Decisão:** a última escolha (Blocos/Lista) fica salva; sair do Prontuário e voltar mantém a escolha.
+- **Motivo:** o analista que prefere a lista não deve ter que trocar toda vez que volta à aba.
+- **Código:** `localStorage`, chave `gm.prontuario.dimensoes.visualizacao`. No app oficial, cabe ao dev decidir se fica no navegador ou na preferência do usuário (servidor).
+
+### 1.3 Ordem sempre numérica (1 a 10), rótulo só com o número
+- **Motivo:** posição fixa ajuda a memorizar onde cada dimensão está; o "D" antes do número não acrescentava informação.
+
+### 1.4 Etiquetas
+| Etiqueta | Tom | Observação |
+|---|---|---|
+| Causa raiz | `severe` (vermelho-escuro) | **Diverge do homolog** (lá é `warning`). Decisão do designer: a causa raiz é o ponto mais grave do ciclo e precisa se destacar das críticas. |
+| Crítica | `danger` | Igual ao homolog. |
+| Atenção | `warning` | Igual ao homolog. |
+| Trava auditoria | `danger` | Igual ao homolog. PRD: o Estudo (D1) abaixo de 50% trava as outras dimensões (RF-15). |
+| OK | — | **Não aparece**, para não poluir: a ausência de etiqueta já indica que está bem. |
+
+- **Peso do texto das etiquetas: semibold (600).** O componente de etiqueta do homolog declara `fontWeight: 600`, mas o `textStyle` (`micro`/`caption`, peso 400) anula esse valor — medido no navegador, aqui e no homolog, em 18/11/2026: as etiquetas saem com peso 400. No protótipo, o `Tag` ganhou a prop `peso`, que aplica o peso num `span` interno. O padrão é 600 em **todas** as etiquetas do protótipo (decisão do designer).
+
+### 1.5 Nota na Lista: barra + número + "/100"
+- **Decisão:** na Lista, a nota aparece com a barrinha colorida pela régua (56px, mais larga que os 40px do homolog), o número em `metric` (22px) e "/100" pequeno em cinza.
+- **Motivo:** só o número parecia "um número solto", sem escala. O "/100" dá a escala e a barra dá a leitura rápida da faixa (cor). O conjunto "número /100" fica numa caixa de 72px alinhada à direita, a 10px da barra (6px ficou colado demais).
+
+### 1.6 Só a causa raiz tem fundo destacado
+- **Decisão:** fundo `intent.danger.surface` + borda `status.bad.border` apenas na causa raiz; as críticas não têm fundo.
+- **Motivo:** destaque reservado para um único item, para não perder força. (O designer considera o fundo dispensável; foi mantido a pedido do PO.)
+
+---
+
+## 2. Dimensão aberta (acordeão da Lista)
+
+Código: `prototipo/src/components/prontuario/DimensaoAberta.jsx` · dados em `prototipo/src/data/mock.js` (`detalhePorDimensao`, `execucoesPorDimensao`, `acoesPorDimensao`).
+
+### 2.1 Na Lista, a dimensão abre como acordeão
+- **Decisão:** clicar na linha abre o conteúdo logo abaixo dela; várias podem ficar abertas (como no homolog). Nos Blocos, o jeito de abrir **ainda não foi decidido** (o acordeão quebraria a grade).
+- **Motivo:** na lista, abrir no lugar mantém o contexto das outras dimensões.
+- **Visual:** a área aberta usa fundo `bg.subtle` (o mesmo do `layerStyle inset`) e os cartões internos ficam em `bg.panel`, para mostrar que o conteúdo está "dentro" da dimensão.
+
+### 2.2 Esqueleto igual para as 10 dimensões
+A ordem é pensada pelo que o analista quer saber primeiro: **como está → o que foi encontrado → como rodou.**
+1. **Cabeçalho** (análise anterior, decisão sugerida, ações geradas)
+2. **O que foi encontrado** (as etapas da auditoria)
+3. **Execução** (situação, botão Rodar/Reprocessar, etapas, execuções anteriores)
+
+- **Motivo:** no homolog a D1 aberta mostra quase só a execução ("como rodou"), sem dizer o que está errado. O PRD define o Prontuário como diagnóstico da auditoria (Fase 3): cada dimensão gera nota e achados, que viram ações (RF-26). Só o recheio da parte 2 muda por dimensão.
+
+### 2.3 O Prontuário não repete o que outras abas já mostram
+- **Decisão:** a dimensão aberta **não lista as ações** nem mostra a **evolução completa**.
+- **Motivo:** as abas **Fila de Ações** e **Evolução** existem para isso. O Prontuário mostra só o resumo e aponta para elas.
+
+### 2.4 Cabeçalho da dimensão aberta
+| Item | Decisão | Motivo |
+|---|---|---|
+| **Análise anterior** | Nota da execução **concluída** mais recente antes da atual (pula as que falharam), com o mês em cinza mais claro que a nota. | "Mês anterior" seria errado quando um mês falhou (ex.: D1 em out/2026 falhou → a anterior é set/2026). A data é secundária à nota. |
+| **Indicador de tendência** | Só o ícone: subiu (verde), caiu (vermelho), igual (cinza). O número de pontos fica só no `title`/`aria-label`. | Leitura rápida da direção; o número exato não é necessário ali. |
+| **Decisão sugerida** | Rótulos do homolog (`$T`): Manter, Bonificar, Complementar, Reconciliar, Enviar ao CS, Refazer. | Vem da "régua de decisão" do estudo (PRD RF-04 / RN-04). **Pendente com o PO:** as faixas da régua e a origem de "Bonificar" e "Enviar ao CS". |
+| **Ações geradas** | Só a contagem + link "Ver na Fila de Ações". | É informação de topo (o que essa dimensão gerou de trabalho), mas a lista fica na Fila (ver 2.3). A API já agrupa as ações por dimensão (`GET /projects/:id/actions` → `data.secoes[].dimensao`). |
+
+### 2.5 "O que foi encontrado"
+- **Título:** "O que foi encontrado" (e não "O que encontramos").
+- **Uma linha por etapa da auditoria**, com os títulos do homolog (`zL`).
+- **Padrão de cada linha:**
+  - **esquerda:** título da etapa + **total avaliado** (ex.: "40 palavras avaliadas");
+  - **direita:** **"N com problema"** + **detalhe do erro** logo abaixo, alinhado à direita (ex.: "25 sem a palavra no H1 · 1 sem a palavra no H1 e no title").
+- **Motivo:** o homolog mostra "26 achados" ao lado de "Palavra-chave no H1 e no title", o que dá a entender que 26 é algo bom (26 palavras presentes). Separar **total** de **problema** e dizer **qual** é o problema elimina a ambiguidade.
+- **Os dois casos são etiquetas no mesmo formato:** "N com problema" (`Tag tone="danger"`, vermelha) e "Sem problemas" (`Tag tone="success"`, verde), no tamanho pequeno (`sm`) e em semibold (600), para o positivo ser lido como positivo e as linhas ficarem visualmente iguais.
+- **A linha do detalhe existe sempre:** sem detalhe, mostra "—". Assim a etiqueta fica na mesma altura em todas as linhas.
+- **Limitações de dado (D1):**
+  - "Páginas fora do estudo": a API só manda a lista de URLs, sem o motivo de cada uma; o detalhe mostrado é "N institucionais ignoradas" (contexto, não erro).
+  - "Estudo × pacote contratado": checagem de sim/não; o detalhe só aparece quando há violação (palavras acima do limite).
+  - "Títulos e H1 duplicados" e "Páginas fora do estudo" não trazem total próprio; usam `output.paginas_auditadas` da dimensão.
+
+### 2.6 Execução
+| Item | Decisão | Motivo |
+|---|---|---|
+| **Linha da execução** | Etiqueta de situação + "mês · data, hora · por quem · duração", em `fg.support`. | Mais contraste que `fg.muted` (pedido do designer). |
+| **Botão Rodar/Reprocessar** | Botão com borda (`variant="outline"`), em vez do botão fantasma pequeno do homolog. Na D1, abre um menu com "Reavaliar sem varredura" e "Rodar com nova varredura (cobrada pelo DataForSEO)". | No homolog a ação fica pouco visível. As duas formas de rodar a D1 vêm do homolog. |
+| **"Etapas desta execução"** | Renomeado de "Etapas da última execução". | Continua correto quando o analista escolhe uma análise passada no cabeçalho da página. |
+| **Linha do tempo das etapas** | Cópia do homolog: "Etapa N de M", barra segmentada (verde concluída / vermelha falhou / azul rodando) e uma etapa por linha com bolinha de status ligada por um traço vertical. | Deixa visível em qual etapa a execução parou ou deu erro. |
+| **Execuções anteriores** | Só uma linha por execução (situação, mês, data, quem, duração, nota ou onde parou). **Sem** linha do tempo nem detalhe. | Para ver o detalhe de uma execução passada, o analista troca a análise no cabeçalho da página. |
+| **Colunas fixas** | "Etapas desta execução" e "Execuções anteriores" em duas colunas de largura fixa (empilham no celular). | Abrir as etapas não pode empurrar a outra coluna. |
+| **Sem custo de IA** | O custo (US$) das etapas de IA **não aparece**. | PRD RF-42: nunca expor custo por token na interface. O homolog mostra hoje ("Detalhes técnicos: como foi apurado"). |
+
+---
+
+## 3. Divergências com o homolog e perguntas em aberto
+
+**Para o dev:**
+1. **Horário da execução:** o homolog mostra 16:57 no cabeçalho da execução (`started_at`) e 16:45 no histórico (`created_at`) para a mesma execução. O protótipo usa `started_at ?? created_at` nos dois lugares. Qual é o certo?
+2. **Nota "—" na D1:** no estado "Primeira análise", o homolog mostra a nota da D1 como "—", embora a execução diga "Aderência 55%".
+3. **"As 7 etapas da Dimensão 1":** a nota da etapa de auditoria fala em 7 etapas; o front (`zL`) e os dados (`detail.details`) têm 6.
+4. **Dimensões ausentes:** no estado "Primeira análise", as dimensões 4, 7, 9 e 10 não aparecem na lista do homolog.
+
+**Para o PO:**
+1. **Catálogo de Regras de Negócio:** o PRD só cita os números das RNs; precisamos do texto (ex.: RN-04, régua de decisão; RN-88).
+2. **RN-88:** o PRD chama de RN-88 a trava da auditoria (Estudo < 50%); o homolog usa RN-88 no "Portão de URLs (limite de 2000)".
+3. **Régua de decisão (RN-04):** faixas de aderência para cada decisão; origem de "Bonificar" e "Enviar ao CS".

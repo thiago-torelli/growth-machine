@@ -24,6 +24,21 @@ export const ultimaExecucao = {}
 for (const r of [...runs].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))) {
   if (!ultimaExecucao[r.dimension]) ultimaExecucao[r.dimension] = r
 }
+// Todas as execuções de cada dimensão, da mais nova para a mais antiga (para "Execuções anteriores").
+export const execucoesPorDimensao = {}
+for (const r of [...runs].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))) {
+  ;(execucoesPorDimensao[r.dimension] ??= []).push(r)
+}
+
+// Ações geradas por dimensão (GET /projects/30/actions → data.secoes[].dimensao) — só a contagem,
+// a lista fica na aba Fila de Ações (pedido do Thiago, 18/11/2026).
+export const acoesPorDimensao = {}
+for (const s of actionsRes.data?.secoes ?? []) {
+  acoesPorDimensao[s.dimensao] = (s.blocos ?? []).reduce((t, b) => t + (b.acoes?.length ?? 0), 0)
+}
+
+// Resultado detalhado de cada dimensão no ciclo (analysis.dimensions[].detail / output).
+export const detalhePorDimensao = Object.fromEntries((analysisRes.data?.dimensions ?? []).map((d) => [Number(d.dimension), d]))
 
 // ⚠️ EXEMPLO — NOTAS FICTÍCIAS das 10 dimensões, só para avaliar a lista cheia.
 export const dimensoesExemplo = [

@@ -8,11 +8,14 @@ import { VisaoGeral } from './components/prontuario/VisaoGeral.jsx'
 import { Dimensoes, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
 import {
   acoesPendentes,
+  acoesPorDimensao,
   analistasCandidatos,
   analysis,
   analysisExemplo,
   ciclos,
+  detalhePorDimensao,
   dimensoesExemplo,
+  execucoesPorDimensao,
   nomeComercialProvisorio,
   ultimaExecucao,
   notificacoesTotal,
@@ -31,6 +34,8 @@ export default function App() {
 
   // Exploração da Visão geral do Prontuário (16/11/2026)
   // Pedido do Thiago: começar com o EXEMPLO (fictício) para ver a tela cheia.
+  // Nota na LISTA de dimensões — variantes em teste (Thiago, 18/11/2026: a nota parece um número solto)
+  const notaVariante = 'barraLegenda' // decidido: barra + /100 (outras variantes seguem no Dimensoes.jsx)
   const [dados, setDados] = useState('exemplo') // 'reais' = nov/2026 do mock · 'exemplo' = FICTÍCIO preenchido
 
   // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
@@ -60,7 +65,14 @@ export default function App() {
           />
           <Flex direction="column" gap="4" p={{ base: '4', md: '6' }}>
             {aba === 'prontuario' && <VisaoGeral analysis={dados === 'exemplo' ? analysisExemplo : analysis} />}
-            {aba === 'prontuario' && <Dimensoes dimensoes={dimensoes} />}
+            {aba === 'prontuario' && <Dimensoes
+                dimensoes={dimensoes}
+                detalhes={detalhePorDimensao}
+                execucoes={execucoesPorDimensao}
+                acoes={acoesPorDimensao}
+                onVerAcoes={() => setAba('acoes')}
+                notaVariante={notaVariante}
+              />}
             <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
               <Text textStyle="body" color="fg.muted">
                 {aba === 'prontuario' ? 'Poda e detalhes técnicos (próximas etapas)' : `Conteúdo da aba ${rotulo} (fora deste protótipo)`}

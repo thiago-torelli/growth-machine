@@ -1,10 +1,20 @@
 # HANDOFF — Growth Machine (redesign do front)
 
-_Atualizado em 16/11/2026. Sessão anterior rodou no **Maestri**; daqui pra frente o trabalho segue no **Orca**._
+_Atualizado em 18/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra frente o trabalho segue no **Orca**._
 
 ## ▶ Começar aqui
 
-**Onde paramos (16/11/2026):** o protótipo está em `prototipo/` (React 19 + Vite + Chakra UI 3). Ele tem o shell (menu lateral e barra do topo) e o `ProjectHeader` da versão do Thiago (Figma `18:573`), com os dados reais do `mock-api/`. O Thiago está conferindo o visual.
+**Onde paramos (18/11/2026):** a **dimensão aberta** foi desenhada no modo **Lista** (acordeão), com a D1 como modelo (`prototipo/src/components/prontuario/DimensaoAberta.jsx`). **Próximo passo:** decidir como a dimensão abre no modo **Blocos**. As opções a montar com o comparador são painel lateral, página da dimensão (com trilha e setas anterior/próxima) e bloco que expande na grade. Depois, desenhar o "O que foi encontrado" das outras 9 dimensões.
+- **Todas as decisões e os motivos** (para os devs e as IAs deles): `docs/decisoes-de-design.md`. **Leia antes de mexer** no Prontuário.
+- **PRD V1** (enviado pelo PO, parte desatualizada): `C:\Users\thiago.torelli\Downloads\PRD - V1 (3).md`. O Catálogo de RNs **não** está nele (só os números das regras). Perguntas para o PO e o dev estão na seção 3 do `decisoes-de-design.md`.
+- **Decididos em 18/11/2026:**
+  - a visualização Blocos/Lista é lembrada (`localStorage`);
+  - na Lista, a nota tem barra (56px) + número `metric` + "/100";
+  - **toda etiqueta sai em semibold (600)**: o `Tag` tem `peso = '600'` por padrão, porque o `textStyle` anula o `fontWeight` (no homolog também);
+  - sem custo de IA na tela (PRD RF-42).
+- **Pendente com o Thiago:** confirmar 3 motivos que eu deduzi no `decisoes-de-design.md` (causa raiz vermelho-escuro, blocos e lista, ordem numérica). Ainda está em aberto a decisão sobre a "nota do mês passado" (dimensão que não rodou no ciclo).
+
+**Antes (16/11/2026):** o protótipo está em `prototipo/` (React 19 + Vite + Chakra UI 3). Ele tem o shell (menu lateral e barra do topo) e o `ProjectHeader` da versão do Thiago (Figma `18:573`), com os dados reais do `mock-api/`. O Thiago está conferindo o visual.
 
 **Como rodar:** `cd prototipo && npm install && npm run dev` e abrir http://localhost:5180 no navegador do Orca. É preciso que a pasta `mock-api/` exista ao lado da `prototipo/`.
 

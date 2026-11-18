@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Box, Flex, Grid, Text } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag, toneTokens } from '../Tag.jsx'
+import { DimensaoAberta } from './DimensaoAberta.jsx'
 
 // Prontuário · 2ª camada "O que fazer": as 10 dimensões sempre à vista.
 // Pedido do Thiago (16/11/2026): nota sempre presente + etiquetas quando a dimensão está crítica
@@ -11,7 +12,7 @@ import { Tag, toneTokens } from '../Tag.jsx'
 // Proposta nova: quando a dimensão não rodou no ciclo, mostra a ÚLTIMA nota conhecida (de outro mês),
 // apagada e com o mês — no homolog essas linhas ficam vazias.
 // Decisões do Thiago (16/11/2026): visualização em BLOCOS por padrão, com opção de LISTA no canto
-// superior do bloco; na lista, só o número da nota (sem barra); destaque da causa raiz mais claro.
+// superior do bloco; destaque da causa raiz mais claro. Na lista (18/11): barra + número + /100.
 
 // Destaque da pior dimensão (causa raiz) — o tom mais claro de vermelho do tema: red.50 (#FEF2F2).
 // Histórico: red.200 → red.100 → red.50 (pedidos do Thiago). Só a causa raiz tem fundo; as críticas não.
@@ -75,10 +76,10 @@ function Etiquetas({ d }) {
   if (!d.causaRaiz && !d.critica && !d.atencao && !d.travaAuditoria) return null
   return (
     <Flex gap="1.5" flexWrap="wrap">
-      {d.causaRaiz && <Tag tone="severe" label="Causa raiz" size="sm" />}
-      {d.critica && <Tag tone="danger" label="Crítica" dot size="sm" />}
-      {d.atencao && <Tag tone="warning" label="Atenção" dot size="sm" />}
-      {d.travaAuditoria && <Tag tone="danger" label="Trava auditoria" size="sm" />}
+      {d.causaRaiz && <Tag tone="severe" label="Causa raiz" size="sm" peso="600" />}
+      {d.critica && <Tag tone="danger" label="Crítica" dot size="sm" peso="600" />}
+      {d.atencao && <Tag tone="warning" label="Atenção" dot size="sm" peso="600" />}
+      {d.travaAuditoria && <Tag tone="danger" label="Trava auditoria" size="sm" peso="600" />}
     </Flex>
   )
 }
@@ -168,51 +169,171 @@ function Cabecalho({ dims, visualizacao, onVisualizacao }) {
   )
 }
 
-// ── A · Lista: uma linha por dimensão ───────────────────────────────────────
-function Lista({ dims }) {
+// ── Nota na LISTA: variantes em teste (pedido do Thiago, 18/11/2026: "parece um número solto") ──
+// numero   = só o número (versão atual)
+// barra    = barrinha 40×4 + número — igual ao homolog (qL)
+// legenda  = número + "/100"
+// tendencia = minigráfico de linha com as notas das execuções concluídas (mais antiga → mais nova)
+function Minigrafico({ pontos, cor }) {
+  const L = 48
+  const A = 18
+  const min = Math.min(...pontos, 0)
+  const max = Math.max(...pontos, 100)
+  const xy = pontos.map((v, i) => [
+    pontos.length === 1 ? L / 2 : 2 + (i * (L - 4)) / (pontos.length - 1),
+    A - 2 - ((v - min) / (max - min || 1)) * (A - 4),
+  ])
+  const [ux, uy] = xy[xy.length - 1]
   return (
-    <Flex direction="column" borderWidth="1px" borderColor="border" borderRadius="l2" overflow="hidden">
-      {dims.map((d, i) => (
-        <Grid
-          key={d.n}
-          as="button"
-          type="button"
-          templateColumns="32px minmax(0, 1fr) auto 40px 20px"
-          alignItems="center"
-          gap="4"
-          px="4"
-          py="3"
-          textAlign="left"
-          bg={d.causaRaiz ? DESTAQUE.bg : 'bg.panel'}
-          borderTopWidth={i === 0 ? '0' : '1px'}
-          borderColor="border.subtle"
-          _hover={{ bg: d.causaRaiz ? DESTAQUE.bg : 'bg.subtle' }}
-        >
-          <Text textStyle="numeric" color="fg.muted">
-            {d.n}
-          </Text>
-          <Box minW={0}>
-            <Text textStyle="itemName" color="fg.heading" truncate>
-              {d.nome}
-            </Text>
-            {d.situacao && (
-              <Text textStyle="caption" color="fg.muted">
-                {d.situacao}
-              </Text>
+    <Box as="svg" w={L + 'px'} h={A + 'px'} viewBox={'0 0 ' + L + ' ' + A} flexShrink={0} aria-hidden="true" color={cor}>
+      <polyline points={xy.map((p) => p.join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={ux} cy={uy} r="2.5" fill="currentColor" />
+    </Box>
+  )
+}
+
+// Largura FIXA da coluna da nota (cada linha é um Grid próprio; com "auto" as linhas desalinham).
+const LARGURA_NOTA = { numero: "40px", barra: "80px", legenda: "76px", barraLegenda: "140px", tendencia: "92px" }
+
+function NotaLista({ d, variante, historico = [] }) {
+  if (variante === 'barra') {
+    return (
+      <Flex align="center" gap="2" justify="flex-end" minW="72px">
+        <Box w="40px" h="4px" bg="bg.muted" borderRadius="full" overflow="hidden" display={{ base: 'none', sm: 'block' }}>
+          {d.nota != null && (
+            <Box h="100%" w={Math.max(0, Math.min(100, d.nota)) + '%'} bg={d.notaDoCiclo ? toneTokens(faixa(d.nota)).solid : 'border.emphasized'} borderRadius="full" />
+          )}
+        </Box>
+        <Box minW="28px" textAlign="end">
+          <Nota d={d} tamanho="sectionTitle" />
+        </Box>
+      </Flex>
+    )
+  }
+  // Pedido do Thiago (18/11/2026): número maior (sectionTitle 16px → metric 22px) + "/100".
+  // 'barraLegenda' = a mesma coisa com a barrinha do homolog na frente, para decidir se a barra entra.
+  if (variante === 'legenda' || variante === 'barraLegenda') {
+    return (
+      // ESCOLHIDA (Thiago, 18/11/2026): barra + número maior + /100. Barra mais larga (40 → 56px).
+      // Espaçamento: o de antes (10px + número alinhado à direita numa caixa de 72px) — testado 6px, ficou colado.
+      <Flex align="center" gap="2.5" justify="flex-end">
+        {variante === 'barraLegenda' && (
+          <Box w="56px" h="4px" bg="bg.muted" borderRadius="full" overflow="hidden" display={{ base: 'none', sm: 'block' }}>
+            {d.nota != null && (
+              <Box h="100%" w={Math.max(0, Math.min(100, d.nota)) + '%'} bg={d.notaDoCiclo ? toneTokens(faixa(d.nota)).solid : 'border.emphasized'} borderRadius="full" />
             )}
           </Box>
-          {/* A célula das etiquetas existe SEMPRE (mesmo vazia): senão a nota e o chevron
-              escorregam uma coluna para a esquerda nas linhas sem etiqueta. */}
-          <Flex justify="flex-end">
-            <Etiquetas d={d} />
-          </Flex>
-          {/* Na lista, só o número da nota (sem barra) — pedido do Thiago */}
-          <Box textAlign="end">
-            <Nota d={d} tamanho="sectionTitle" />
+        )}
+        <Flex align="baseline" gap="0.5" justify="flex-end" minW="72px">
+          <Nota d={d} tamanho="metric" />
+          {d.nota != null && (
+            <Text textStyle="caption" color="fg.muted">
+              /100
+            </Text>
+          )}
+        </Flex>
+      </Flex>
+    )
+  }
+  if (variante === 'tendencia') {
+    // Notas das execuções concluídas, da mais antiga para a mais nova (no máx. 6)
+    const pontos = historico
+      .filter((e) => e.status === 'completed' && e.resultado?.score != null)
+      .map((e) => Math.round(e.resultado.score))
+      .slice(0, 6)
+      .reverse()
+    return (
+      <Flex align="center" gap="2" justify="flex-end" minW="84px">
+        {pontos.length >= 2 ? (
+          <Minigrafico pontos={pontos} cor={d.nota != null && d.notaDoCiclo ? toneTokens(faixa(d.nota)).solid : 'border.emphasized'} />
+        ) : (
+          <Box w="48px" display={{ base: 'none', sm: 'block' }} />
+        )}
+        <Box minW="28px" textAlign="end">
+          <Nota d={d} tamanho="sectionTitle" />
+        </Box>
+      </Flex>
+    )
+  }
+  return (
+    <Box minW="40px" textAlign="end">
+      <Nota d={d} tamanho="sectionTitle" />
+    </Box>
+  )
+}
+
+// ── A · Lista: uma linha por dimensão, que abre como ACORDEÃO ───────────────
+// Pedido do Thiago (18/11/2026): na lista, a dimensão abre no lugar (como no homolog).
+// Várias podem ficar abertas ao mesmo tempo (igual ao homolog).
+function Lista({ dims, extras }) {
+  const [abertas, setAbertas] = useState(() => new Set())
+  const alternar = (n) =>
+    setAbertas((atual) => {
+      const novo = new Set(atual)
+      novo.has(n) ? novo.delete(n) : novo.add(n)
+      return novo
+    })
+  return (
+    <Flex direction="column" borderWidth="1px" borderColor="border" borderRadius="l2" overflow="hidden">
+      {dims.map((d, i) => {
+        const aberta = abertas.has(d.n)
+        const fundo = d.causaRaiz ? DESTAQUE.bg : 'bg.panel'
+        return (
+          <Box key={d.n} bg={fundo} borderTopWidth={i === 0 ? '0' : '1px'} borderColor="border.subtle">
+            <Grid
+              as="button"
+              type="button"
+              onClick={() => alternar(d.n)}
+              aria-expanded={aberta}
+              aria-controls={'dimensao-' + d.n}
+              w="100%"
+              templateColumns={`32px minmax(0, 1fr) auto ${LARGURA_NOTA[extras.notaVariante] ?? LARGURA_NOTA.numero} 20px`}
+              alignItems="center"
+              gap="4"
+              px="4"
+              py="3"
+              textAlign="left"
+              _hover={{ bg: d.causaRaiz ? DESTAQUE.bg : 'bg.subtle' }}
+            >
+              <Text textStyle="numeric" color="fg.muted">
+                {d.n}
+              </Text>
+              <Box minW={0}>
+                <Text textStyle="itemName" color="fg.heading" truncate>
+                  {d.nome}
+                </Text>
+                {d.situacao && (
+                  <Text textStyle="caption" color="fg.muted">
+                    {d.situacao}
+                  </Text>
+                )}
+              </Box>
+              {/* A célula das etiquetas existe SEMPRE (mesmo vazia): senão a nota e o chevron
+                  escorregam uma coluna para a esquerda nas linhas sem etiqueta. */}
+              <Flex justify="flex-end">
+                <Etiquetas d={d} />
+              </Flex>
+              {/* Nota na lista: barra + número + /100 (decisão do Thiago, 18/11/2026) */}
+              <Box textAlign="end">
+                <NotaLista d={d} variante={extras.notaVariante} historico={extras.execucoes?.[d.n]} />
+              </Box>
+              <Icon name="chevron-down" size={16} color="fg.subtle" transform={aberta ? 'rotate(180deg)' : undefined} transition="transform 0.15s" />
+            </Grid>
+            {aberta && (
+              // Recuo de 64px = alinha com a coluna do nome (16px de margem + 32px do número + 16px de espaço)
+              <Box id={'dimensao-' + d.n} bg="bg.subtle" borderTopWidth="1px" borderColor="border.subtle" pl={{ base: '4', md: '16' }} pr="4" pt="4" pb="5">
+                <DimensaoAberta
+                  d={d}
+                  detalhe={extras.detalhes?.[d.n]}
+                  execucoes={extras.execucoes?.[d.n] ?? []}
+                  acoes={extras.acoes?.[d.n] ?? 0}
+                  onVerAcoes={extras.onVerAcoes}
+                />
+              </Box>
+            )}
           </Box>
-          <Icon name="chevron-right" size={16} color="fg.subtle" />
-        </Grid>
-      ))}
+        )
+      })}
     </Flex>
   )
 }
@@ -266,14 +387,34 @@ function Grade({ dims }) {
   )
 }
 
+// Lembra a última visualização (Blocos/Lista) escolhida — pedido do Thiago (18/11/2026):
+// sair do Prontuário e voltar mantém a escolha. Guardada no navegador (localStorage), por usuário/máquina.
+const CHAVE_VISUALIZACAO = 'gm.prontuario.dimensoes.visualizacao'
+const lerVisualizacao = () => {
+  try {
+    const v = localStorage.getItem(CHAVE_VISUALIZACAO)
+    return VISUALIZACOES.some((o) => o.id === v) ? v : 'blocos'
+  } catch {
+    return 'blocos'
+  }
+}
+
 // Sempre na ordem numérica, de 1 a 10 (decisão do Thiago, 16/11/2026).
-export function Dimensoes({ dimensoes }) {
-  const [visualizacao, setVisualizacao] = useState('blocos')
+export function Dimensoes({ dimensoes, detalhes, execucoes, acoes, onVerAcoes, notaVariante = 'numero' }) {
+  const [visualizacao, setVisualizacaoEstado] = useState(lerVisualizacao)
+  const setVisualizacao = (v) => {
+    setVisualizacaoEstado(v)
+    try {
+      localStorage.setItem(CHAVE_VISUALIZACAO, v)
+    } catch {
+      // navegador sem armazenamento: só não lembra
+    }
+  }
   const dims = dimensoes
   return (
     <Box layerStyle="panel" p={{ base: '4', md: '6' }}>
       <Cabecalho dims={dimensoes} visualizacao={visualizacao} onVisualizacao={setVisualizacao} />
-      {visualizacao === 'lista' ? <Lista dims={dims} /> : <Grade dims={dims} />}
+      {visualizacao === 'lista' ? <Lista dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes, notaVariante }} /> : <Grade dims={dims} />}
     </Box>
   )
 }

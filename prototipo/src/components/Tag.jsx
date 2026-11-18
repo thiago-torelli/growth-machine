@@ -28,7 +28,9 @@ export function toneTokens(tone) {
   return { solid: `${t}.solid`, surface: `${t}.surface`, border: `${t}.border`, fg: `${t}.fg` }
 }
 
-export function Tag({ tone = 'neutral', label, dot, icon, size = 'md', variant = 'subtle', ...rest }) {
+// `peso`: peso REAL do texto. O fontWeight 600 abaixo é anulado pelo textStyle (micro/caption = 400) —
+// no homolog também (medido em 18/11/2026). Por isso o peso vai num span interno. Padrão 600 em TODAS as etiquetas (decisão do Thiago, 18/11/2026).
+export function Tag({ tone = 'neutral', label, dot, icon, size = 'md', variant = 'subtle', peso = '600', ...rest }) {
   const c = toneTokens(tone)
   const sm = size === 'sm'
   const plain = variant === 'plain'
@@ -54,7 +56,13 @@ export function Tag({ tone = 'neutral', label, dot, icon, size = 'md', variant =
         <Box as="span" w="6px" h="6px" borderRadius="full" bg={c.solid} flexShrink={0} aria-hidden="true" />
       )}
       {icon && <Icon name={icon} size={sm ? 11 : 12} />}
-      {label}
+      {peso ? (
+        <Box as="span" fontWeight={peso}>
+          {label}
+        </Box>
+      ) : (
+        label
+      )}
     </Flex>
   )
 }

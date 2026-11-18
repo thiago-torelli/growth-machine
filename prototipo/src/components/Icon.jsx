@@ -1,11 +1,13 @@
 import { chakra } from '@chakra-ui/react'
 import {
+  LuArrowRight,
   LuBadgeCheck,
   LuBell,
   LuBrainCircuit,
   LuCheck,
   LuChevronDown,
   LuChevronRight,
+  LuClock,
   LuEllipsis,
   LuLayoutDashboard,
   LuLayoutGrid,
@@ -13,12 +15,18 @@ import {
   LuList,
   LuListChecks,
   LuMenu,
+  LuMinus,
+  LuMoveRight,
+  LuPlay,
   LuPlus,
   LuSearch,
   LuSettings,
+  LuTrendingDown,
+  LuTrendingUp,
   LuTriangleAlert,
   LuUsers,
   LuWorkflow,
+  LuX,
 } from 'react-icons/lu'
 
 // Espelha o <Icon name size color> do homolog: nome curto → ícone Lucide (react-icons/lu).
@@ -46,6 +54,16 @@ const ICONS = {
   'layout-grid': LuLayoutGrid,
   'list-plain': LuList,
   ellipsis: LuEllipsis,
+  // dimensão aberta (nomes iguais aos do homolog: play, x, minus, clock)
+  play: LuPlay,
+  x: LuX,
+  minus: LuMinus,
+  clock: LuClock,
+  'arrow-right': LuArrowRight,
+  // tendência da nota (subiu / desceu / igual)
+  'trend-up': LuTrendingUp,
+  'trend-down': LuTrendingDown,
+  'trend-flat': LuMoveRight,
 }
 
 export function Icon({ name, size = 16, color = 'currentColor', ...rest }) {
