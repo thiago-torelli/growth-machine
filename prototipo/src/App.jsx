@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Box, Flex, Text } from '@chakra-ui/react'
 import { ComparadorVariantes } from './components/ComparadorVariantes.jsx'
 import { Sidebar } from './components/shell/Sidebar.jsx'
 import { Topbar } from './components/shell/Topbar.jsx'
 import { ProjectHeader, PROJECT_TABS } from './components/project/ProjectHeader.jsx'
 import { VisaoGeral } from './components/prontuario/VisaoGeral.jsx'
-import { Dimensoes, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
+import { Dimensoes, PaginaDimensao, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
 import {
   acoesPendentes,
   acoesPorDimensao,
@@ -38,6 +38,25 @@ export default function App() {
   const notaVariante = 'barraLegenda' // decidido: barra + /100 (outras variantes seguem no Dimensoes.jsx)
   const [dados, setDados] = useState('exemplo') // 'reais' = nov/2026 do mock · 'exemplo' = FICTÍCIO preenchido
 
+  // Como o BLOCO da dimensão abre — decidido (Thiago, 18/11/2026): 'grade' (faixa abaixo da fileira).
+  // O painel lateral foi apagado; a 'pagina' saiu do comparador (o código segue em Dimensoes.jsx).
+  const [aberturaBlocos, setAberturaBlocosEstado] = useState('grade')
+  // Variante 'pagina': número da dimensão aberta (null = Prontuário normal)
+  const [paginaDimensao, setPaginaDimensaoEstado] = useState(null)
+  const rolagem = useRef(null)
+  const setPaginaDimensao = (n) => {
+    setPaginaDimensaoEstado(n)
+    rolagem.current?.scrollTo({ top: 0 })
+  }
+  const setAberturaBlocos = (v) => {
+    setAberturaBlocosEstado(v)
+    setPaginaDimensaoEstado(null)
+  }
+  const trocarAba = (a) => {
+    setAba(a)
+    setPaginaDimensaoEstado(null)
+  }
+
   // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
   const dimensoes = montarDimensoes({
     dimensoesDoCiclo: dados === 'exemplo' ? dimensoesExemplo : analysis.dimensions,
@@ -52,7 +71,7 @@ export default function App() {
       <Sidebar />
       <Flex flex="1" direction="column" minW={0}>
         <Topbar user={user} notificacoes={notificacoesTotal} />
-        <Box flex="1" overflowY="auto">
+        <Box ref={rolagem} flex="1" overflowY="auto">
           <ProjectHeader
             project={project}
             nomeComercial={nomeComercialProvisorio}
@@ -60,24 +79,38 @@ export default function App() {
             candidatos={analistasCandidatos}
             acoesPendentes={acoesPendentes}
             abaAtiva={aba}
-            onAbaChange={setAba}
+            onAbaChange={trocarAba}
             saudeVariante={saudeVariante}
           />
           <Flex direction="column" gap="4" p={{ base: '4', md: '6' }}>
-            {aba === 'prontuario' && <VisaoGeral analysis={dados === 'exemplo' ? analysisExemplo : analysis} />}
-            {aba === 'prontuario' && <Dimensoes
+            {aba === 'prontuario' && paginaDimensao != null && (
+              <PaginaDimensao
+                dimensoes={dimensoes}
+                n={paginaDimensao}
+                detalhes={detalhePorDimensao}
+                execucoes={execucoesPorDimensao}
+                acoes={acoesPorDimensao}
+                onVerAcoes={() => trocarAba('acoes')}
+                onIr={setPaginaDimensao}
+                onVoltar={() => setPaginaDimensao(null)}
+              />
+            )}
+            {aba === 'prontuario' && paginaDimensao == null && <VisaoGeral analysis={dados === 'exemplo' ? analysisExemplo : analysis} />}
+            {aba === 'prontuario' && paginaDimensao == null && <Dimensoes
                 dimensoes={dimensoes}
                 detalhes={detalhePorDimensao}
                 execucoes={execucoesPorDimensao}
                 acoes={acoesPorDimensao}
-                onVerAcoes={() => setAba('acoes')}
+                onVerAcoes={() => trocarAba('acoes')}
                 notaVariante={notaVariante}
+                aberturaBlocos={aberturaBlocos}
+                onAbrirPagina={setPaginaDimensao}
               />}
-            <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
+            {paginaDimensao == null && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
               <Text textStyle="body" color="fg.muted">
                 {aba === 'prontuario' ? 'Poda e detalhes técnicos (próximas etapas)' : `Conteúdo da aba ${rotulo} (fora deste protótipo)`}
               </Text>
-            </Flex>
+            </Flex>}
           </Flex>
         </Box>
       </Flex>

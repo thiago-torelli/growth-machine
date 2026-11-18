@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Box, Flex, Grid, Text } from '@chakra-ui/react'
+import { Fragment, useState } from 'react'
+import { Box, Flex, Grid, IconButton, Text, useBreakpointValue } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag, toneTokens } from '../Tag.jsx'
 import { DimensaoAberta } from './DimensaoAberta.jsx'
@@ -17,6 +17,10 @@ import { DimensaoAberta } from './DimensaoAberta.jsx'
 // Destaque da pior dimensão (causa raiz) — o tom mais claro de vermelho do tema: red.50 (#FEF2F2).
 // Histórico: red.200 → red.100 → red.50 (pedidos do Thiago). Só a causa raiz tem fundo; as críticas não.
 const DESTAQUE = { bg: 'intent.danger.surface', border: 'status.bad.border' }
+// DESLIGADO (Thiago, 18/11/2026): o fundo vermelho da causa raiz chamava atenção demais.
+// A causa raiz passa a se destacar pela etiqueta cheia (variant="solid"). Para religar: true.
+const USAR_FUNDO_CAUSA_RAIZ = false
+const destacar = (d) => USAR_FUNDO_CAUSA_RAIZ && d.causaRaiz
 
 export const NOMES_DIMENSOES = [
   'Estudo / Auditoria MPI',
@@ -72,11 +76,12 @@ export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, re
 // "Trava auditoria" vermelha confirmada pelo Thiago em 16/11/2026).
 // Causa raiz = SEVERE (vermelho-escuro) — decisão do Thiago (16/11/2026); no homolog ela é warning.
 // "OK" existe no homolog, mas fica de fora para não poluir (decisão do Thiago, 16/11/2026).
-function Etiquetas({ d }) {
-  if (!d.causaRaiz && !d.critica && !d.atencao && !d.travaAuditoria) return null
+function Etiquetas({ d, semCausaRaiz = false }) {
+  const raiz = d.causaRaiz && !semCausaRaiz
+  if (!raiz && !d.critica && !d.atencao && !d.travaAuditoria) return null
   return (
     <Flex gap="1.5" flexWrap="wrap">
-      {d.causaRaiz && <Tag tone="severe" label="Causa raiz" size="sm" peso="600" />}
+      {raiz && <Tag tone="severe" variant="solid" bg="red.700" label="Causa raiz" size="sm" peso="600" />}
       {d.critica && <Tag tone="danger" label="Crítica" dot size="sm" peso="600" />}
       {d.atencao && <Tag tone="warning" label="Atenção" dot size="sm" peso="600" />}
       {d.travaAuditoria && <Tag tone="danger" label="Trava auditoria" size="sm" peso="600" />}
@@ -277,7 +282,7 @@ function Lista({ dims, extras }) {
     <Flex direction="column" borderWidth="1px" borderColor="border" borderRadius="l2" overflow="hidden">
       {dims.map((d, i) => {
         const aberta = abertas.has(d.n)
-        const fundo = d.causaRaiz ? DESTAQUE.bg : 'bg.panel'
+        const fundo = destacar(d) ? DESTAQUE.bg : 'bg.panel'
         return (
           <Box key={d.n} bg={fundo} borderTopWidth={i === 0 ? '0' : '1px'} borderColor="border.subtle">
             <Grid
@@ -293,15 +298,19 @@ function Lista({ dims, extras }) {
               px="4"
               py="3"
               textAlign="left"
-              _hover={{ bg: d.causaRaiz ? DESTAQUE.bg : 'bg.subtle' }}
+              _hover={{ bg: destacar(d) ? DESTAQUE.bg : 'bg.subtle' }}
             >
               <Text textStyle="numeric" color="fg.muted">
                 {d.n}
               </Text>
               <Box minW={0}>
-                <Text textStyle="itemName" color="fg.heading" truncate>
-                  {d.nome}
-                </Text>
+                {/* Causa raiz ao lado do título (pedido do Thiago, 18/11/2026); sai da célula de etiquetas. */}
+                <Flex align="center" gap="2" minW={0}>
+                  <Text textStyle="itemName" color="fg.heading" truncate>
+                    {d.nome}
+                  </Text>
+                  {d.causaRaiz && <Tag tone="severe" variant="solid" bg="red.700" label="Causa raiz" size="sm" flexShrink={0} />}
+                </Flex>
                 {d.situacao && (
                   <Text textStyle="caption" color="fg.muted">
                     {d.situacao}
@@ -311,7 +320,7 @@ function Lista({ dims, extras }) {
               {/* A célula das etiquetas existe SEMPRE (mesmo vazia): senão a nota e o chevron
                   escorregam uma coluna para a esquerda nas linhas sem etiqueta. */}
               <Flex justify="flex-end">
-                <Etiquetas d={d} />
+                <Etiquetas d={d} semCausaRaiz />
               </Flex>
               {/* Nota na lista: barra + número + /100 (decisão do Thiago, 18/11/2026) */}
               <Box textAlign="end">
@@ -339,40 +348,82 @@ function Lista({ dims, extras }) {
 }
 
 // ── B · Grade: um cartão por dimensão (5 × 2) ───────────────────────────────
-function Grade({ dims }) {
+// Como o bloco ABRE — 3 variantes em teste (pedido do Thiago, 18/11/2026), alternadas no comparador:
+//   pagina = página da dimensão dentro do Prontuário (trilha + anterior/próxima) — controlada pelo App
+//   grade  = o bloco abre numa faixa da largura toda, logo abaixo da fileira clicada
+function Bloco({ d, selecionado, apagado, onClick }) {
+  const borda = selecionado ? 'accent.500' : destacar(d) ? DESTAQUE.border : 'border'
   return (
-    <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)', xl: 'repeat(5, 1fr)' }} gap="3">
-      {dims.map((d) => (
-        <Flex
-          key={d.n}
-          as="button"
-          type="button"
-          direction="column"
-          gap="2"
-          p="4"
-          textAlign="left"
-          borderWidth="1px"
-          borderColor={d.causaRaiz ? DESTAQUE.border : 'border'}
-          bg={d.causaRaiz ? DESTAQUE.bg : 'bg.panel'}
-          borderRadius="l2"
-          _hover={{ borderColor: d.causaRaiz ? DESTAQUE.border : 'border.emphasized' }}
-        >
-          <Text textStyle="numeric" color="fg.muted">
-            {d.n}
+    <Flex
+      as="button"
+      type="button"
+      onClick={onClick}
+      aria-expanded={selecionado}
+      direction="column"
+      gap="2"
+      p="4"
+      textAlign="left"
+      borderWidth="1px"
+      borderColor={borda}
+      boxShadow={selecionado ? '0 0 0 1px var(--chakra-colors-accent-500)' : undefined}
+      bg={destacar(d) ? DESTAQUE.bg : 'bg.panel'}
+      borderRadius="l2"
+      // Pedido do Thiago (18/11/2026): com um bloco aberto, os OUTROS ficam apagados (opacidade),
+      // para o aberto se destacar mesmo quando é a causa raiz (fundo vermelho). Passar o mouse reacende.
+      opacity={apagado ? 0.35 : 1}
+      transition="opacity 0.2s ease, border-color 0.2s ease"
+      _motionReduce={{ transition: 'none' }}
+      _hover={{ opacity: 1, borderColor: selecionado ? 'accent.500' : destacar(d) ? DESTAQUE.border : 'border.emphasized' }}
+    >
+      {/* Decisão do Thiago (18/11/2026): só a CAUSA RAIZ fica no topo, ao lado do número, em etiqueta
+          cheia (sem o fundo vermelho no bloco). As outras etiquetas voltaram para baixo da barra.
+          A linha tem altura mínima da etiqueta para os títulos alinharem entre os blocos. */}
+      {/* Causa raiz no canto superior direito do bloco (pedido do Thiago, 18/11/2026). */}
+      <Flex align="center" justify="space-between" gap="2" minH="20px">
+        <Text textStyle="numeric" color="fg.muted">
+          {d.n}
+        </Text>
+        {d.causaRaiz && <Tag tone="severe" variant="solid" bg="red.700" label="Causa raiz" size="sm" />}
+      </Flex>
+      <Text textStyle="cardTitle" color="fg.heading" lineClamp={2} minH="38px">
+        {d.nome}
+      </Text>
+      <Flex align="baseline" gap="1.5">
+        <Nota d={d} />
+        {d.nota != null && (
+          <Text textStyle="caption" color="fg.muted">
+            de 100
           </Text>
-          <Text textStyle="cardTitle" color="fg.heading" lineClamp={2} minH="38px">
-            {d.nome}
+        )}
+      </Flex>
+      <Barra d={d} />
+      <Box minH="20px">
+        {d.situacao ? (
+          <Text textStyle="caption" color="fg.muted">
+            {d.situacao}
           </Text>
-          <Flex align="baseline" gap="1.5">
-            <Nota d={d} />
-            {d.nota != null && (
-              <Text textStyle="caption" color="fg.muted">
-                de 100
-              </Text>
-            )}
-          </Flex>
-          <Barra d={d} />
-          <Box minH="20px">
+        ) : (
+          <Etiquetas d={d} semCausaRaiz />
+        )}
+      </Box>
+    </Flex>
+  )
+}
+
+// Cabeçalho da dimensão aberta FORA da lista (painel e página): número, nome, etiquetas e nota.
+// Na lista isso já está na própria linha; aqui precisa ser repetido.
+export function CabecalhoDimensaoAberta({ d, extras, titulo = 'sectionTitle', acoes }) {
+  return (
+    <Flex align="flex-start" justify="space-between" gap="4" flexWrap="wrap">
+      <Box minW={0}>
+        <Text textStyle="numeric" color="fg.muted" mb="1">
+          Dimensão {d.n}
+        </Text>
+        <Text as="h2" textStyle={titulo} color="fg.heading">
+          {d.nome}
+        </Text>
+        {(d.situacao || d.causaRaiz || d.critica || d.atencao || d.travaAuditoria) && (
+          <Box mt="2">
             {d.situacao ? (
               <Text textStyle="caption" color="fg.muted">
                 {d.situacao}
@@ -381,9 +432,175 @@ function Grade({ dims }) {
               <Etiquetas d={d} />
             )}
           </Box>
+        )}
+      </Box>
+      <Flex align="center" gap="3">
+        <NotaLista d={d} variante="barraLegenda" historico={extras.execucoes?.[d.n]} />
+        {acoes}
+      </Flex>
+    </Flex>
+  )
+}
+
+function ConteudoAberto({ d, extras }) {
+  return (
+    <DimensaoAberta
+      d={d}
+      detalhe={extras.detalhes?.[d.n]}
+      execucoes={extras.execucoes?.[d.n] ?? []}
+      acoes={extras.acoes?.[d.n] ?? 0}
+      onVerAcoes={extras.onVerAcoes}
+    />
+  )
+}
+
+// Quantas colunas a grade tem agora (muda com a largura da tela).
+const COLUNAS_GRADE = { base: 1, sm: 2, lg: 3, xl: 5 }
+
+// Uma "vaga" de faixa depois de CADA fileira; só a da fileira clicada fica aberta.
+// Animação (pedido do Thiago, 18/11/2026): a vaga cresce/encolhe com grid-template-rows 0fr ↔ 1fr
+// (altura automática, 220ms). Ao trocar de fileira, a antiga fecha enquanto a nova abre. Ao trocar de
+// bloco na MESMA fileira, a faixa fica aberta e só o conteúdo troca, com um fade.
+function FaixaNaGrade({ d, extras, onFechar }) {
+  // Guarda a última dimensão mostrada para o conteúdo não sumir no meio da animação de fechar.
+  const [ultima, setUltima] = useState(d)
+  if (d && d !== ultima) setUltima(d)
+  const mostrada = d ?? ultima
+  const aberta = !!d
+  return (
+    <Box
+      gridColumn="1 / -1"
+      display="grid"
+      gridTemplateRows={aberta ? '1fr' : '0fr'}
+      opacity={aberta ? 1 : 0}
+      // Abrir e fechar no MESMO tempo (0,45s), suave — pedidos do Thiago (18/11/2026).
+      transition="grid-template-rows 0.45s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease-in-out"
+      _motionReduce={{ transition: 'none' }}
+      aria-hidden={!aberta}
+      inert={!aberta ? true : undefined}
+    >
+      <Box minH="0" overflow="hidden">
+        {mostrada && (
+          // mb="3" = o espaço entre fileiras (a grade não tem gap vertical; ver Grade)
+          <Box mb="3" bg="bg.subtle" borderWidth="1px" borderColor="border" borderRadius="l2" px={{ base: '4', md: '6' }} py="5" position="relative">
+            <IconButton variant="ghost" size="sm" aria-label="Fechar" position="absolute" top="3" right="3" onClick={onFechar}>
+              <Icon name="x" size={16} />
+            </IconButton>
+            <Box key={mostrada.n} animation="fade-in 0.2s ease-out" _motionReduce={{ animation: 'none' }}>
+              <Text textStyle="label" color="fg.muted" mb="3" pr="10">
+                {mostrada.n} · {mostrada.nome}
+              </Text>
+              <ConteudoAberto d={mostrada} extras={extras} />
+            </Box>
+          </Box>
+        )}
+      </Box>
+    </Box>
+  )
+}
+
+function Grade({ dims, extras, abertura, onAbrirPagina }) {
+  const [aberta, setAberta] = useState(null)
+  const colunas = useBreakpointValue(COLUNAS_GRADE) ?? 1
+  const alternar = (n) => setAberta((atual) => (atual === n ? null : n))
+  const clicar = (n) => (abertura === 'pagina' ? onAbrirPagina?.(n) : alternar(n))
+  const dAberta = dims.find((d) => d.n === aberta) ?? null
+  const idx = dims.findIndex((d) => d.n === aberta)
+  const fileiraAberta = idx < 0 ? -1 : Math.floor(idx / colunas)
+  const naGrade = abertura === 'grade'
+
+  return (
+    <>
+      {/* Na variante "grade", sem gap vertical: cada bloco tem mb="3" e a vaga fechada fica com 0px
+          (com gap, cada vaga fechada somaria 12px entre as fileiras). */}
+      <Grid
+        templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)', xl: 'repeat(5, 1fr)' }}
+        columnGap="3"
+        rowGap={naGrade ? '0' : '3'}
+        mb={naGrade ? '-3' : '0'}
+      >
+        {dims.map((d, i) => {
+          const fimDaFileira = (i + 1) % colunas === 0 || i === dims.length - 1
+          const fileira = Math.floor(i / colunas)
+          return (
+            <Fragment key={d.n}>
+              <Box mb={naGrade ? '3' : '0'} display="flex">
+                <Box flex="1" display="flex" flexDirection="column" css={{ '& > button': { flex: 1 } }}>
+                  <Bloco
+                    d={d}
+                    selecionado={abertura !== 'pagina' && aberta === d.n}
+                    apagado={naGrade && aberta != null && aberta !== d.n}
+                    onClick={() => clicar(d.n)}
+                  />
+                </Box>
+              </Box>
+              {naGrade && fimDaFileira && (
+                <FaixaNaGrade d={fileira === fileiraAberta ? dAberta : null} extras={extras} onFechar={() => setAberta(null)} />
+              )}
+            </Fragment>
+          )
+        })}
+      </Grid>
+    </>
+  )
+}
+
+// Variante "pagina": a dimensão ocupa o lugar do Prontuário (o App troca o conteúdo).
+// Trilha para voltar + setas para a dimensão anterior e a próxima (dá a volta: 10 → 1).
+export function PaginaDimensao({ dimensoes, n, detalhes, execucoes, acoes, onVerAcoes, onIr, onVoltar }) {
+  const i = dimensoes.findIndex((x) => x.n === n)
+  const d = dimensoes[i]
+  const ant = dimensoes[(i - 1 + dimensoes.length) % dimensoes.length]
+  const prox = dimensoes[(i + 1) % dimensoes.length]
+  const extras = { detalhes, execucoes, acoes, onVerAcoes }
+  const Seta = ({ alvo, dir }) => (
+    <Flex
+      as="button"
+      type="button"
+      onClick={() => onIr(alvo.n)}
+      align="center"
+      gap="1.5"
+      px="2.5"
+      h="32px"
+      borderWidth="1px"
+      borderColor="border"
+      borderRadius="l2"
+      bg="bg.panel"
+      textStyle="caption"
+      fontWeight="600"
+      color="fg.heading"
+      _hover={{ borderColor: 'border.emphasized' }}
+      title={`${alvo.n} · ${alvo.nome}`}
+    >
+      {dir === 'ant' && <Icon name="chevron-right" size={14} transform="rotate(180deg)" />}
+      {dir === 'ant' ? `Anterior · ${alvo.n}` : `Próxima · ${alvo.n}`}
+      {dir === 'prox' && <Icon name="chevron-right" size={14} />}
+    </Flex>
+  )
+  return (
+    <Box layerStyle="panel" overflow="hidden">
+      <Flex align="center" justify="space-between" gap="3" flexWrap="wrap" px={{ base: '4', md: '6' }} py="3" borderBottomWidth="1px" borderColor="border.subtle">
+        <Flex as="nav" aria-label="Trilha" align="center" gap="1.5" textStyle="caption">
+          <Box as="button" type="button" onClick={onVoltar} color="fg.link" fontWeight="600" _hover={{ textDecoration: 'underline' }}>
+            Dimensões
+          </Box>
+          <Icon name="chevron-right" size={12} color="fg.subtle" />
+          <Text as="span" color="fg.muted">
+            {d.n} · {d.nome}
+          </Text>
         </Flex>
-      ))}
-    </Grid>
+        <Flex gap="2">
+          <Seta alvo={ant} dir="ant" />
+          <Seta alvo={prox} dir="prox" />
+        </Flex>
+      </Flex>
+      <Box px={{ base: '4', md: '6' }} py="5" borderBottomWidth="1px" borderColor="border.subtle">
+        <CabecalhoDimensaoAberta d={d} extras={extras} titulo="pageTitle" />
+      </Box>
+      <Box px={{ base: '4', md: '6' }} py="5" bg="bg.subtle">
+        <ConteudoAberto d={d} extras={extras} />
+      </Box>
+    </Box>
   )
 }
 
@@ -400,7 +617,7 @@ const lerVisualizacao = () => {
 }
 
 // Sempre na ordem numérica, de 1 a 10 (decisão do Thiago, 16/11/2026).
-export function Dimensoes({ dimensoes, detalhes, execucoes, acoes, onVerAcoes, notaVariante = 'numero' }) {
+export function Dimensoes({ dimensoes, detalhes, execucoes, acoes, onVerAcoes, notaVariante = 'numero', aberturaBlocos = 'grade', onAbrirPagina }) {
   const [visualizacao, setVisualizacaoEstado] = useState(lerVisualizacao)
   const setVisualizacao = (v) => {
     setVisualizacaoEstado(v)
@@ -414,7 +631,7 @@ export function Dimensoes({ dimensoes, detalhes, execucoes, acoes, onVerAcoes, n
   return (
     <Box layerStyle="panel" p={{ base: '4', md: '6' }}>
       <Cabecalho dims={dimensoes} visualizacao={visualizacao} onVisualizacao={setVisualizacao} />
-      {visualizacao === 'lista' ? <Lista dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes, notaVariante }} /> : <Grade dims={dims} />}
+      {visualizacao === 'lista' ? <Lista dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes, notaVariante }} /> : <Grade dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes }} abertura={aberturaBlocos} onAbrirPagina={onAbrirPagina} />}
     </Box>
   )
 }

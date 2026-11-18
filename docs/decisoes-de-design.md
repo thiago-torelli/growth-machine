@@ -30,7 +30,7 @@ Código: `prototipo/src/components/prontuario/Dimensoes.jsx`
 ### 1.4 Etiquetas
 | Etiqueta | Tom | Observação |
 |---|---|---|
-| Causa raiz | `severe` (vermelho-escuro) | **Diverge do homolog** (lá é `warning`). Decisão do designer: a causa raiz é o ponto mais grave do ciclo e precisa se destacar das críticas. |
+| Causa raiz | `severe` (vermelho-escuro), **etiqueta cheia** (`variant="solid"`, fundo `red.700` #B91C1C, texto branco; o `red.800` do `severe` ficou pesado demais) | **Diverge do homolog** (lá é `warning`, clara). Decisão do designer: a causa raiz é o ponto mais grave do ciclo e precisa se destacar das críticas. Desde 18/11/2026 ela substitui o fundo vermelho do bloco (ver 1.6). Nos Blocos, fica no canto superior direito (as outras etiquetas ficam embaixo da barra); na Lista, ao lado do título (as outras ficam à direita). |
 | Crítica | `danger` | Igual ao homolog. |
 | Atenção | `warning` | Igual ao homolog. |
 | Trava auditoria | `danger` | Igual ao homolog. PRD: o Estudo (D1) abaixo de 50% trava as outras dimensões (RF-15). |
@@ -42,9 +42,9 @@ Código: `prototipo/src/components/prontuario/Dimensoes.jsx`
 - **Decisão:** na Lista, a nota aparece com a barrinha colorida pela régua (56px, mais larga que os 40px do homolog), o número em `metric` (22px) e "/100" pequeno em cinza.
 - **Motivo:** só o número parecia "um número solto", sem escala. O "/100" dá a escala e a barra dá a leitura rápida da faixa (cor). O conjunto "número /100" fica numa caixa de 72px alinhada à direita, a 10px da barra (6px ficou colado demais).
 
-### 1.6 Só a causa raiz tem fundo destacado
-- **Decisão:** fundo `intent.danger.surface` + borda `status.bad.border` apenas na causa raiz; as críticas não têm fundo.
-- **Motivo:** destaque reservado para um único item, para não perder força. (O designer considera o fundo dispensável; foi mantido a pedido do PO.)
+### 1.6 Nenhum bloco ou linha tem fundo colorido
+- **Decisão (18/11/2026):** o fundo vermelho da causa raiz (`intent.danger.surface` + borda `status.bad.border`) foi **desligado** (`USAR_FUNDO_CAUSA_RAIZ = false` em `Dimensoes.jsx`). Antes, ele tinha sido mantido a pedido do PO.
+- **Motivo:** o fundo chamava atenção demais e competia com o bloco aberto. O destaque da causa raiz passou para a etiqueta cheia (ver 1.4).
 
 ---
 
@@ -53,9 +53,15 @@ Código: `prototipo/src/components/prontuario/Dimensoes.jsx`
 Código: `prototipo/src/components/prontuario/DimensaoAberta.jsx` · dados em `prototipo/src/data/mock.js` (`detalhePorDimensao`, `execucoesPorDimensao`, `acoesPorDimensao`).
 
 ### 2.1 Na Lista, a dimensão abre como acordeão
-- **Decisão:** clicar na linha abre o conteúdo logo abaixo dela; várias podem ficar abertas (como no homolog). Nos Blocos, o jeito de abrir **ainda não foi decidido** (o acordeão quebraria a grade).
+- **Decisão:** clicar na linha abre o conteúdo logo abaixo dela; várias podem ficar abertas (como no homolog). Nos Blocos, ver 2.1b.
 - **Motivo:** na lista, abrir no lugar mantém o contexto das outras dimensões.
 - **Visual:** a área aberta usa fundo `bg.subtle` (o mesmo do `layerStyle inset`) e os cartões internos ficam em `bg.panel`, para mostrar que o conteúdo está "dentro" da dimensão.
+
+### 2.1b Nos Blocos, a dimensão abre numa faixa abaixo da fileira
+- **Decisão (18/11/2026):** clicar num bloco abre uma faixa da largura toda **logo abaixo da fileira** do bloco, com o mesmo conteúdo do acordeão da Lista. Só uma aberta por vez. Os **outros blocos ficam apagados** (opacidade 35%; passar o mouse reacende) e o aberto ganha borda azul (`accent.500`).
+- **Animação:** a faixa cresce e encolhe (`grid-template-rows` 0fr ↔ 1fr), **0,45s para abrir e para fechar**, curva `cubic-bezier(0.4, 0, 0.2, 1)`. Trocar de bloco na mesma fileira só troca o conteúdo (fade); trocar de fileira fecha uma faixa enquanto abre a outra. Respeita "reduzir movimento".
+- **Descartados:** **painel lateral** (bonito, mas pede muito conteúdo e fica vazio em dimensões com pouca informação — código apagado) e **página da dimensão** (código guardado em `Dimensoes.jsx`, fora do comparador).
+- **Motivo da opacidade:** só a borda azul não bastava para mostrar qual bloco está aberto.
 
 ### 2.2 Esqueleto igual para as 10 dimensões
 A ordem é pensada pelo que o analista quer saber primeiro: **como está → o que foi encontrado → como rodou.**

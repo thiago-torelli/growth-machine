@@ -34,6 +34,8 @@ export function Tag({ tone = 'neutral', label, dot, icon, size = 'md', variant =
   const c = toneTokens(tone)
   const sm = size === 'sm'
   const plain = variant === 'plain'
+  // 'solid' = fundo cheio + texto branco (fg.inverted). Usada na Causa raiz (pedido do Thiago, 18/11/2026).
+  const solid = variant === 'solid'
   return (
     <Flex
       as="span"
@@ -43,8 +45,8 @@ export function Tag({ tone = 'neutral', label, dot, icon, size = 'md', variant =
       h={sm ? '20px' : '22px'}
       px={plain ? '0' : sm ? '1.5' : '2'}
       borderRadius="l1"
-      bg={plain ? 'transparent' : c.surface}
-      color={plain ? 'fg' : c.fg}
+      bg={plain ? 'transparent' : solid ? c.solid : c.surface}
+      color={plain ? 'fg' : solid ? 'fg.inverted' : c.fg}
       fontFamily="heading"
       fontWeight="600"
       textStyle={sm ? 'micro' : 'caption'}
