@@ -4,7 +4,17 @@ _Atualizado em 23/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 
 ## ▶ Começar aqui
 
-**Onde paramos (23/11/2026):** o protótipo agora mostra uma **empresa fictícia, "Modular Containers"**, gerada dos dados reais do Brasmódulos (projeto 30), cuja análise de nov/2026 foi reprocessada no homolog em 19/11 com as 10 dimensões. O botão **"Visão:"** (canto inferior direito) troca a **situação**: Típico, Com problema, Tudo certo, Travado, Não apurado e Execução. Tudo está explicado em `docs/projeto-ficticio.md`.
+**Onde paramos (23/11/2026, fim do dia):**
+- **Prontuário:**
+  - entrou o bloco **Peso morto**, o último da Visão geral, que leva à Poda;
+  - entrou a seção **Poda**, recolhível e fechada no início, com tabela de 25 linhas e paginação copiada do homolog (`components/Paginacao.jsx`).
+- **Fila de Ações** (`components/acoes/`): o Thiago escolheu a **variação B · Leitura**, com a lista à esquerda e o painel de detalhe ao lado, e ela já abre por padrão.
+  - **Próximo passo:** o Thiago escolhe uma das 3 versões do cabeçalho das dimensões no botão **"Cabeçalho:"** (1 · Quadrado, 2 · Sobretítulo, 3 · Barra) e continua os ajustes da Fila.
+  - Decisões e motivos: `docs/decisoes-de-design.md` 2c e 2d. Inventário do homolog: `docs/fila-de-acoes-inventario.md`.
+  - **Pergunta 5 para o PO:** para onde vai a ação aprovada.
+- Ainda é um espaço reservado: "Detalhes técnicos: rastreamento do site", no Prontuário.
+
+**Antes (23/11/2026):** o protótipo agora mostra uma **empresa fictícia, "Modular Containers"**, gerada dos dados reais do Brasmódulos (projeto 30), cuja análise de nov/2026 foi reprocessada no homolog em 19/11 com as 10 dimensões. O botão **"Visão:"** (canto inferior direito) troca a **situação**: Típico, Com problema, Tudo certo, Travado, Não apurado e Execução. Tudo está explicado em `docs/projeto-ficticio.md`.
 - **Próximo passo: a aba Fila de Ações.** A responsividade do Prontuário foi conferida em 23/11 (foco ≥ 1024px, combinado com o PO; ver `decisoes-de-design.md` 2b).
 - Os dados fictícios ficam em `prototipo/src/data/ficticio/` (versionados) e funcionam nos dois computadores. Para atualizar a partir do homolog: baixe a API do projeto 30 para `mock-api/` e rode `npm run ficticio`.
 - **Ao falar de algo fora da visão "Típico", diga sempre em qual visão está** (pedido do Thiago).

@@ -26,6 +26,17 @@ O protótipo é a referência para os devs. Por isso o botão não troca de **pr
 | **Não apurado** | D5 pulada; D8 sem acesso ao Google; D9 sem noites e sem resposta das páginas; D10 fora do Score; linhas soltas sem dado (aderência da D1, title/meta da D2, briefing da D6) | Ajustes inventados, mas cada um segue um caso real do homolog ou um texto do código do homolog |
 | **Execução** | D1 processando, D2 na fila, D3 falhou ("Tempo total esgotado (6h)"), D4 interrompida, D5 faltam premissas, D6 nunca executada | Execuções novas inventadas. "Falhou" e "interrompida" existem de verdade no homolog |
 
+## Poda em cada visão
+
+| Visão | Poda | Peso morto |
+|---|---|---|
+| Típico | **Real**: 12 fracas de 57 (2 remover, 10 melhorar) | 21,1% |
+| Com problema | 62 fracas de 120 (as 12 reais repetidas com outro endereço, para a paginação aparecer), com as três recomendações, quase-duplicatas, cobertura parcial do Search Console e páginas fora da avaliação | 51,7% |
+| Tudo certo | Nenhuma página fraca nas 57 avaliadas | 0,0% |
+| Travado | Indisponível: estudo travado | não avaliado |
+| Não apurado | Processada, mas nenhuma página avaliada (novas ou sem HTML) | não avaliado |
+| Execução | Processando agora (mostra os números da execução anterior) | em andamento |
+
 ## Estados de execução desenhados em 23/11/2026 (visão "Execução")
 
 - **Processando · etapa X de Y** e **Na fila** (etiquetas azuis): aparecem na linha e no bloco da dimensão. Os textos vêm do homolog, que escreve "Rodando"; o designer trocou por "Processando" para casar com o botão "Processar". Enquanto há execução em andamento, o botão fica desabilitado.

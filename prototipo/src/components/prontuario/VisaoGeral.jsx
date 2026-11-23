@@ -1,11 +1,16 @@
 import { Box, Flex, Grid, Text } from '@chakra-ui/react'
 import { Tag, toneTokens } from '../Tag.jsx'
+import { Icon } from '../Icon.jsx'
+import { lerPesoMorto } from './Poda.jsx'
 
 // Prontuário · 1ª camada "Como está": as 3 notas + Real × esperado.
 // Substitui, no redesenho, o bloco de resumo (kL) e o painel "Real × esperado" (fL + LL) do homolog.
 // Mesmos dados e regras do homolog:
 // - Índice MPI = analysis.index_final (2 casas, vírgula), tom pelo status da análise.
 // - Saúde técnica = health_score 0–100, régua ≥80/≥60/≥40; parcial = sem cor + "parcial".
+// - Peso morto = analysis.peso_morto (páginas fracas ÷ avaliadas na Poda). Sem cor, some quando a poda nunca
+//   rodou, e o clique abre a Poda e desce até ela. Fica por ÚLTIMO (Thiago, 23/11/2026; no homolog vem antes
+//   da Maturação).
 // - Maturação = maturity_final em %.
 // - Real × esperado = metrics.{positioning,traffic,leads}.{real,expected} + index_* (fração do esperado).
 //   Posicionamento vem em fração (0,42 → 42,0%); tráfego e leads em número inteiro.
@@ -40,6 +45,7 @@ export function lerVisaoGeral(a) {
   const index = num(a.index_final)
   const saude = num(a.health_score)
   const maturacao = num(a.maturity_final)
+  const peso = lerPesoMorto(a.peso_morto)
   const resultado = (titulo, m, indice, formato) => {
     const pct = num(indice) == null ? null : Math.round(num(indice) * 100)
     return { titulo, real: fmt(m?.real, formato), esperado: fmt(m?.expected, formato), pct, tone: pct == null ? null : faixa(pct) }
@@ -79,7 +85,17 @@ export function lerVisaoGeral(a) {
         cor: 'fg.heading',
         apoio: maturacao == null ? 'Ainda sem maturação neste ciclo' : null,
       },
-    ],
+      peso && {
+        chave: 'peso',
+        rotulo: 'Peso morto',
+        valor: peso.valor,
+        semNumero: peso.semNumero,
+        cor: 'fg.heading',
+        apoio: peso.fracas != null ? `${Number(peso.fracas).toLocaleString('pt-BR')} de ${Number(peso.avaliadas).toLocaleString('pt-BR')} páginas fracas` : null,
+        ajuda: peso.ajuda,
+        irParaPoda: true,
+      },
+    ].filter(Boolean),
     resultados,
     semResultados: resultados.every((r) => r.real === '—' && r.esperado === '—'),
   }
@@ -107,7 +123,7 @@ function Nota({ n, grande = true }) {
         {n.rotulo}
       </Text>
       <Flex align="baseline" gap="2" flexWrap="wrap">
-        <Text textStyle={grande ? 'hero' : 'metric'} color={n.cor}>
+        <Text textStyle={grande && !n.semNumero ? 'hero' : 'metric'} color={n.cor}>
           {n.valor}
         </Text>
         {n.sufixo && (
@@ -121,6 +137,12 @@ function Nota({ n, grande = true }) {
         <Text textStyle="caption" color="fg.muted" mt="1">
           {n.apoio}
         </Text>
+      )}
+      {n.irParaPoda && (
+        <Flex align="center" gap="0.5" mt="1" textStyle="caption" fontWeight="600" color="fg.link">
+          Ver na Poda
+          <Icon name="arrow-right" size={12} transform="rotate(90deg)" />
+        </Flex>
       )}
     </Box>
   )
@@ -178,16 +200,34 @@ function Resultado({ r }) {
 
 // ── Layout: duas faixas (notas em cima, resultados embaixo) ─────────────────
 // ESCOLHIDA pelo Thiago (16/11/2026), com as notas em blocos (como na C) e números grandes (`hero`).
-function Layout({ v }) {
+function Layout({ v, onIrParaPoda }) {
   return (
     <Box layerStyle="panel" p={{ base: '4', md: '6' }}>
       <Titulo v={v} />
-      <Grid templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }} gap="3">
-        {v.notas.map((n) => (
-          <Box key={n.chave} layerStyle="inset" p="5">
-            <Nota n={n} />
-          </Box>
-        ))}
+      <Grid templateColumns={{ base: '1fr', md: `repeat(${v.notas.length}, 1fr)` }} gap="3">
+        {v.notas.map((n) =>
+          n.irParaPoda ? (
+            // O bloco inteiro leva à Poda (no homolog, abre o bloco Poda)
+            <Box
+              key={n.chave}
+              as="button"
+              type="button"
+              textAlign="left"
+              layerStyle="inset"
+              p="5"
+              title={n.ajuda}
+              aria-label={`Peso morto: ${n.valor}. Ir para a Poda.`}
+              onClick={onIrParaPoda}
+              _hover={{ borderColor: 'border.emphasized' }}
+            >
+              <Nota n={n} />
+            </Box>
+          ) : (
+            <Box key={n.chave} layerStyle="inset" p="5">
+              <Nota n={n} />
+            </Box>
+          ),
+        )}
       </Grid>
       <Box h="1px" bg="border.subtle" my="6" />
       {/* TESTE pedido pelo Thiago: título no mesmo estilo de H2 do "Visão geral" (`sectionTitle`, 16px negrito).
@@ -209,7 +249,7 @@ function Layout({ v }) {
   )
 }
 
-export function VisaoGeral({ analysis }) {
+export function VisaoGeral({ analysis, onIrParaPoda }) {
   const v = lerVisaoGeral(analysis)
-  return <Layout v={v} />
+  return <Layout v={v} onIrParaPoda={onIrParaPoda} />
 }

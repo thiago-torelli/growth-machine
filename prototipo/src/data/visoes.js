@@ -26,10 +26,11 @@ function contarAcoes(secoes) {
   return acoes
 }
 
-function montar({ analysis, runs, secoesDeAcoes, premissas = {} }) {
+function montar({ analysis, runs, secoesDeAcoes, premissas = {}, poda }) {
   const { ultima, execucoes } = porDimensao(runs)
   return {
     analysis,
+    poda, // GET /projects/:id/achados-de-poda (seção Poda) — o Peso morto da Visão geral vem de analysis.peso_morto
     dimensoesDoCiclo: analysis.dimensions ?? [],
     detalhes: Object.fromEntries((analysis.dimensions ?? []).map((d) => [Number(d.dimension), d])),
     ultimaExecucao: ultima,
@@ -340,11 +341,64 @@ const execucao = () => {
   return montar({ ...base, runs, analysis, premissas })
 }
 
+// ── Poda por visão ───────────────────────────────────────────────────────────
+// Típico: REAL (poda de 19/11/2026: 12 fracas de 57, 21,1%). Nas outras, ⚠️ FICTÍCIO em cima do real.
+// Cada função devolve [achados-de-poda, analysis.peso_morto].
+const podaReal = base.poda
+const pesoDe = (p) => ({ pct: p.totais?.peso_morto_pct ?? null, fracas: p.totais?.fracas ?? null, avaliadas: p.totais?.avaliadas ?? null, status: p.status })
+
+const PODA = {
+  tipico: () => [podaReal, base.analysis.peso_morto],
+  // Mais páginas fracas, com as três recomendações, quase-duplicatas e páginas fora da avaliação
+  problema: () => {
+    const p = clonar(podaReal)
+    const dest = (c) => p.paginas.find((x) => x.decisao === 'melhorar' && x !== c)?.url
+    p.paginas.forEach((x, i) => {
+      if (i >= 2 && i < 5) Object.assign(x, { decisao: 'consolidar', consolidar_em: dest(x), quase_duplicata_de: dest(x), similaridade: 0.91 - i * 0.02 })
+      if (i === 5 || i === 6) Object.assign(x, { decisao: 'remover', exige_confirmacao_cs: true })
+    })
+    // 62 páginas fracas (o real tem 12): cópias das reais com outro endereço, para a paginação aparecer (25 por página)
+    const reais = p.paginas
+    for (let k = 1; p.paginas.length < 62; k++) for (const x of reais) if (p.paginas.length < 62) p.paginas.push({ ...x, url: `${x.url}-${k + 1}`, acao: x.acao && { ...x.acao, id: x.acao.id * 100 + k } })
+    const conta = (dec) => p.paginas.filter((x) => x.decisao === dec).length
+    Object.assign(p.totais, { avaliadas: 120, fracas: 62, remover: conta('remover'), consolidar: conta('consolidar'), melhorar: conta('melhorar'), peso_morto_pct: 51.67, nao_avaliadas: { nova: 3, sem_html: 2, sem_texto: 0, fora_da_propriedade: 0 } })
+    p.fontes.gsc_cobertura = 'parcial'
+    return [p, pesoDe(p)]
+  },
+  // Nenhuma página fraca
+  certo: () => {
+    const p = clonar(podaReal)
+    p.paginas = []
+    Object.assign(p.totais, { fracas: 0, remover: 0, consolidar: 0, melhorar: 0, peso_morto_pct: 0 })
+    return [p, pesoDe(p)]
+  },
+  // Estudo travado: a poda fica bloqueada (motivo e texto do homolog: "estudo-travado")
+  travado: () => {
+    const p = { status: 'unavailable', motivo: 'estudo-travado', paginas: [], totais: null }
+    return [p, { status: 'unavailable' }]
+  },
+  // Rodou, mas nenhuma página pôde ser avaliada
+  naoApurado: () => {
+    const p = clonar(podaReal)
+    p.paginas = []
+    Object.assign(p.totais, { avaliadas: 0, fracas: 0, remover: 0, consolidar: 0, melhorar: 0, peso_morto_pct: null, nao_avaliadas: { nova: 6, sem_html: 51, sem_texto: 0, fora_da_propriedade: 0 } })
+    return [p, { status: 'done', pct: null }]
+  },
+  // Processando agora (mostra os números da execução anterior)
+  execucao: () => [{ ...podaReal, status: 'running' }, { status: 'running' }],
+}
+
+const comPoda = (chave, montarVisao) => () => {
+  const r = montarVisao()
+  const [poda, peso] = PODA[chave]()
+  return { ...r, poda, analysis: { ...r.analysis, peso_morto: peso } }
+}
+
 export const VISOES = [
-  { valor: 'tipico', rotulo: 'Típico', descricao: 'Projeto típico: mistura de críticas, atenção e OK (dados reais + Visão geral fictícia)', montar: tipico },
-  { valor: 'problema', rotulo: 'Com problema', descricao: 'Todas as dimensões com problema em todas as linhas (FICTÍCIO)', montar: tudoComProblema },
-  { valor: 'certo', rotulo: 'Tudo certo', descricao: 'Todas as dimensões saudáveis, sem problemas (FICTÍCIO)', montar: tudoCerto },
-  { valor: 'travado', rotulo: 'Travado', descricao: 'Estudo crítico trava a auditoria das dimensões 2 a 10 (RN-88)', montar: estudoTravado },
-  { valor: 'naoApurado', rotulo: 'Não apurado', descricao: 'Dimensões e linhas que rodaram mas não conseguiram medir', montar: naoApurado },
-  { valor: 'execucao', rotulo: 'Execução', descricao: 'Processando, na fila, falhou, interrompida, faltam premissas e nunca executada', montar: execucao },
+  { valor: 'tipico', rotulo: 'Típico', descricao: 'Projeto típico: mistura de críticas, atenção e OK (dados reais + Visão geral fictícia)', montar: comPoda('tipico', tipico) },
+  { valor: 'problema', rotulo: 'Com problema', descricao: 'Todas as dimensões com problema em todas as linhas (FICTÍCIO)', montar: comPoda('problema', tudoComProblema) },
+  { valor: 'certo', rotulo: 'Tudo certo', descricao: 'Todas as dimensões saudáveis, sem problemas (FICTÍCIO)', montar: comPoda('certo', tudoCerto) },
+  { valor: 'travado', rotulo: 'Travado', descricao: 'Estudo crítico trava a auditoria das dimensões 2 a 10 (RN-88)', montar: comPoda('travado', estudoTravado) },
+  { valor: 'naoApurado', rotulo: 'Não apurado', descricao: 'Dimensões e linhas que rodaram mas não conseguiram medir', montar: comPoda('naoApurado', naoApurado) },
+  { valor: 'execucao', rotulo: 'Execução', descricao: 'Processando, na fila, falhou, interrompida, faltam premissas e nunca executada', montar: comPoda('execucao', execucao) },
 ]

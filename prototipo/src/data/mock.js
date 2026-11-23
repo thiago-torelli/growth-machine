@@ -10,6 +10,7 @@ import actionsRes from './ficticio/actions.json'
 import runsRes from './ficticio/dimension-runs.json'
 import userRes from './ficticio/user.json'
 import notificationsRes from './ficticio/notifications-summary.json'
+import podaRes from './ficticio/achados-de-poda.json'
 import { ANALISTAS_TESTE } from './analistas-teste.js'
 
 export const project = projectRes.data
@@ -24,6 +25,7 @@ export const base = {
   analysis: analysisRes.data,
   runs: Array.isArray(runsRes) ? runsRes : runsRes.data ?? [],
   secoesDeAcoes: actionsRes.data?.secoes ?? [],
+  poda: podaRes.data ?? podaRes, // GET /projects/:id/achados-de-poda
 }
 
 // Analistas candidatos: a resposta real do homolog veio vazia → lista FICTÍCIA de teste.
@@ -33,4 +35,6 @@ const u = userRes.data ?? userRes
 export const user = { name: u.name, roleLabel: u.roles?.[0]?.name ?? 'Sem papel atribuído' }
 
 export const acoesPendentes = actionsRes.data?.resumo?.pendentes ?? 0
+// Fila de Ações: GET /projects/:id/actions (filtro Pendentes) — resumo + seções por dimensão
+export const acoesDados = actionsRes.data
 export const notificacoesTotal = notificationsRes.data?.total ?? 0

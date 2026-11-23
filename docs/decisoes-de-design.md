@@ -132,12 +132,37 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 
 ---
 
+## 2c. Peso morto e Poda (23/11/2026)
+
+- **Peso morto na Visão geral:** 4º bloco, **o último** (no homolog vem entre a Saúde técnica e a Maturação; ordem pedida pelo designer). Sem cor (é informativo: não altera a Saúde técnica). Embaixo, "N de M páginas fracas" e o link "Ver na Poda"; o clique no bloco **abre a Poda e desce até ela**. Some quando a poda nunca rodou; mostra "em andamento" ou "não avaliado" nos outros estados (regras e textos do homolog, `RP`).
+- **Poda — páginas fracas:** painel abaixo das Dimensões, **recolhível e começando fechado**, igual ao homolog. **Motivo:** menos informação na tela; quem precisa abre pelo cabeçalho ("Mostrar"/"Ocultar") ou pelo Peso morto. O botão "Processar poda" fica dentro, ao lado da última execução.
+- Conteúdo igual ao homolog: última execução + etiquetas das fontes; aviso "A poda só recomenda…"; 5 números (Peso morto, Páginas fracas, Remover, Consolidar, Melhorar); aviso de backlinks não verificados e de páginas fora da avaliação; filtro por recomendação (mesmo visual do seletor Blocos/Lista); tabela (Página, Recomendação, Cliques 180 dias, Palavras, Quase-duplicata de, Backlinks, Situação); estados vazios, indisponível, falhou e em andamento.
+- **Tabela com no máximo 25 linhas por página** (o homolog usa 50), com a paginação embaixo: contagem ("1–25 de 62") à esquerda e os botões à direita. A paginação é **cópia do componente do homolog** (`src/components/Paginacao.jsx`): botões `surface`, página atual `solid`, no máximo 5 números com "…" e primeira/última página; some quando há uma página só. Trocar o filtro volta para a página 1.
+- **Botões:** "Processar poda", "Reprocessar" e "Tentar de novo" (no homolog: "Rodar poda", "Rodar de novo"), para casar com as dimensões. Nos textos de motivo, "Rode" virou "Processe".
+
+---
+
 ## 2b. Responsividade (combinado com o PO em 23/11/2026)
 
 - **Foco: telas de 1024px para cima** (notebook e desktop). **Tablet** (768 a 1023px): só ajustes leves. **Celular: fora do escopo.**
 - **Breakpoints:** os padrão do Chakra UI, iguais aos do homolog (o tema do homolog não define breakpoints próprios): `sm` 480px · `md` 768px · `lg` 1024px · `xl` 1280px · `2xl` 1536px.
 - Hoje o homolog só muda de comportamento em 1024px (abaixo disso, o menu lateral vira gaveta). O protótipo segue igual.
 - **Animação do menu lateral (23/11/2026, diverge do homolog):** no homolog, ao expandir, os textos aparecem num espaço ainda estreito e os ícones "pulam" (na horizontal, porque trocam de centralizado para alinhado à esquerda; e na vertical, porque o título do grupo é mais alto que a linha divisória). No protótipo nada muda de lugar: os ícones ficam fixos, os textos só ficam transparentes (sem quebra de linha) e o título do grupo e a linha divisória ocupam a mesma altura. Efeitos colaterais: o recuo dos itens aumentou 4px (menu com `px` 12px, antes 8px) e, recolhido, o espaço entre os grupos ficou maior (o mesmo do título).
+
+---
+
+## 2d. Fila de Ações (23/11/2026, em teste)
+
+- **Para que serve:** o analista lê a ação e decide se faz sentido fazer (Aprovar / Descartar). Depois de aprovada, a ação de conteúdo vai para a aba Conteúdo e as outras vão para a Fila Front-end. Inventário do homolog: `docs/fila-de-acoes-inventario.md`.
+- **Direção aprovada pelo designer:** (1) cada ação em 2–3 linhas — o que fazer (1ª linha da `descricao`, com os endereços reduzidos ao caminho), a gravidade e para onde vai; o texto do agente abre só sob demanda ("Ver o porquê"); (2) Aprovar e Descartar sempre à vista; (3) "Ao aprovar, vai para Conteúdo / Fila Front-end / CS com o cliente"; (4) gravidade com um nome só (Crítica · Alta · Média · Baixa, tons do homolog) e o cabeçalho da seção com **todas** as gravidades.
+- **Duas variações no comparador:** **A · Lista** (a ação abre na própria linha) e **B · Leitura** (lista à esquerda; leitura e decisão no painel ao lado; depois de decidir, pula para a próxima).
+- **Mantido do homolog:** filtros do topo com contagem; seções por dimensão (só a 1ª aberta); agrupamento por página com "Executar junto"; descartar exige motivo (mínimo 10 caracteres); poda "remover" vira "Aprovar e enviar ao CS".
+- **Diferente do homolog:** sem o número de prioridade ("P10"), porque tem buracos e confunde; "Referente a setembro/2026" virou a etiqueta "Veio de set/2026" (sem trocar o projeto de mês); "Causa raiz" com a etiqueta cheia vermelha do Prontuário; depois de decidir, a ação fica à vista com "Desfazer" até trocar de filtro.
+- **Destino da ação:** "Conteúdo" quando `gera_no_mpi_plus` é verdadeiro (o mesmo campo que o homolog usa para levar à aba Conteúdo); "CS com o cliente" quando `exige_confirmacao_cs`; o resto, "Fila Front-end". **A confirmar com o PO** (pergunta 5).
+- **Escolhida: B · Leitura** (designer, 23/11/2026), com estes ajustes:
+  - **Lista:** cada item mostra o título curto (sem repetir a página, "no template" ou "em N páginas") e, embaixo, **onde** a ação acontece: a página (`/container-habitavel`), "Template · 37 páginas", "N páginas" ou "Site inteiro". O "vai para" saiu da lista, porque o analista já sabe o destino de cada dimensão e o painel mostra isso.
+  - **Painel:** um bloco "onde", com "Abrir no site" quando é uma página só, ou a lista das páginas citadas (5 primeiras, "Ver todas", "e mais N que a auditoria não listou"). O "Ao aprovar, vai para…" fica no painel.
+  - **Rolagem:** a página rola a lista inteira. O card de detalhe tem a altura do próprio texto e fica preso a 16px do topo (sticky); com texto curto, sobra espaço vazio embaixo dele, e isso é aceito. A altura máxima do card é `100dvh − 56px − 32px`; passando disso, o "porquê" rola por dentro e a decisão fica fixa no rodapé. Também testamos limitar a rolagem ao fim do card (a lista acompanhando a altura dele), mas o designer preferiu este comportamento (23/11/2026).
 
 ---
 
@@ -154,3 +179,4 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 2. **RN-88:** confirmado pelo levantamento de RNs do PO (18/11/2026): RN-88 é a trava da auditoria pelo Estudo. O homolog usa "RN-88" no "Portão de URLs (limite de 2000)" — rótulo errado no homolog (pergunta para o dev: qual RN rege o limite de URLs?).
 3. **Régua de decisão (RN-04):** faixas de aderência para cada decisão; origem de "Bonificar" e "Enviar ao CS".
 4. **D9 sem noites medidas, mas com páginas boas:** no projeto 30 (nov/2026), o Sentinela não mediu nenhuma noite (0 de 7), mas as 10 páginas medidas na hora responderam em 140 ms em média, sem nenhuma lenta. O homolog mostra a D9 como **OK**; o resumo dela diz "Sem dado de servidor" e a decisão é "Aguardar mais noites de medição". A D9 deve aparecer como OK (as páginas estão boas) ou como "não apurado" (a recorrência, que é o centro da regra, não foi medida)? O protótipo mostra OK.
+5. **Destino das ações aprovadas:** o protótipo manda para a aba Conteúdo só as ações que geram texto no MPI Plus (`gera_no_mpi_plus`). Assim, title/meta e poda "melhorar", que são da dimensão Conteúdo mas não geram texto, vão para a Fila Front-end. Está certo? E as ações de infraestrutura (1 no projeto 30) também vão para a Fila Front-end? A Fila Front-end substitui o envio ao Salesforce (RN-75/RN-78)?
