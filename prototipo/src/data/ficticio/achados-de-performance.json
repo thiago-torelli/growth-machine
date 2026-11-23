@@ -1,0 +1,1613 @@
+{
+ "data": {
+  "dado_indisponivel": false,
+  "resumo": {
+   "paginas_medidas": 37,
+   "paginas_sem_medicao": 0,
+   "paginas_elegiveis": 37,
+   "media_celular": "77.68",
+   "media_computador": "96.19",
+   "abaixo_da_regua": 29,
+   "criticas": 0,
+   "tem_template": true,
+   "nota": "21.62",
+   "truncado": false,
+   "corte_de_score": 80
+  },
+  "achados": [
+   {
+    "assinatura": "unused-javascript",
+    "titulo": "Reduza o JavaScript não usado",
+    "categoria": "css-js",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 300,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "font-display-insight",
+    "titulo": "Exibição de fontes",
+    "categoria": "fonte",
+    "severidade": "info",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "image-delivery-insight",
+    "titulo": "Melhorar a entrega de imagens",
+    "categoria": "imagem",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "render-blocking-insight",
+    "titulo": "Solicitações que bloquearam a renderização",
+    "categoria": "css-js",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "unminified-css",
+    "titulo": "Reduza o CSS",
+    "categoria": "css-js",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "unminified-javascript",
+    "titulo": "Reduza o JavaScript",
+    "categoria": "css-js",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "unsized-images",
+    "titulo": "Os elementos de imagem não têm `width` e `height` explícitas",
+    "categoria": "layout",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "unused-css-rules",
+    "titulo": "Reduza o CSS não usado",
+    "categoria": "css-js",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 37,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "cache-insight",
+    "titulo": "Use ciclos de vida eficientes de cache",
+    "categoria": "cache",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 36,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile",
+     "desktop"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-almoxarifado",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento"
+    ]
+   },
+   {
+    "assinatura": "layout-shifts",
+    "titulo": "Evite grandes mudanças no layout",
+    "categoria": "layout",
+    "severidade": "warning",
+    "origem": "template",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 35,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "https://www.modularcontainers.com.br/container-acoplado",
+     "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "https://www.modularcontainers.com.br/container-alojamento",
+     "https://www.modularcontainers.com.br/container-arquivo-morto"
+    ]
+   },
+   {
+    "assinatura": "mainthread-work-breakdown",
+    "titulo": "Minimize o trabalho da thread principal",
+    "categoria": "css-js",
+    "severidade": "warning",
+    "origem": "pagina",
+    "gera_acao": true,
+    "motivo_sem_acao": null,
+    "dimensao_dona": null,
+    "paginas_afetadas": 2,
+    "economia_ms": 0,
+    "dispositivos": [
+     "mobile"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/container-habitavel-preco",
+     "https://www.modularcontainers.com.br/venda-container"
+    ]
+   },
+   {
+    "assinatura": "server-response-time",
+    "titulo": "Reduza o tempo de resposta inicial do servidor",
+    "categoria": "servidor",
+    "severidade": "warning",
+    "origem": "pagina",
+    "gera_acao": false,
+    "motivo_sem_acao": "dimensao-9",
+    "dimensao_dona": 9,
+    "paginas_afetadas": 1,
+    "economia_ms": 1851,
+    "dispositivos": [
+     "mobile"
+    ],
+    "paginas": [
+     "https://www.modularcontainers.com.br/container-almoxarifado"
+    ]
+   }
+  ],
+  "paginas": [
+   {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "mobile": 65,
+    "desktop": 98,
+    "pior": 65,
+    "faixa": "otimizar",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-termo-acustico",
+    "mobile": 70,
+    "desktop": 96,
+    "pior": 70,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/venda-container",
+    "mobile": 72,
+    "desktop": 98,
+    "pior": 72,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+    "mobile": 74,
+    "desktop": 98,
+    "pior": 74,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-escritorio-preco",
+    "mobile": 74,
+    "desktop": 99,
+    "pior": 74,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-habitavel",
+    "mobile": 74,
+    "desktop": 94,
+    "pior": 74,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento",
+    "mobile": 75,
+    "desktop": 97,
+    "pior": 75,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-dormitorio",
+    "mobile": 75,
+    "desktop": 98,
+    "pior": 75,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-lanchonete-a-venda",
+    "mobile": 75,
+    "desktop": 97,
+    "pior": 75,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/fabrica-container-escritorio",
+    "mobile": 75,
+    "desktop": 98,
+    "pior": 75,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-acoplado",
+    "mobile": 76,
+    "desktop": 98,
+    "pior": 76,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-sala-aula",
+    "mobile": 76,
+    "desktop": 97,
+    "pior": 76,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/locacao-container",
+    "mobile": 76,
+    "desktop": 98,
+    "pior": 76,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+    "mobile": 77,
+    "desktop": 98,
+    "pior": 77,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento-obra",
+    "mobile": 77,
+    "desktop": 97,
+    "pior": 77,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-banheiro-preco",
+    "mobile": 77,
+    "desktop": 77,
+    "pior": 77,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "mobile": 77,
+    "desktop": 98,
+    "pior": 77,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-painel-sandwich",
+    "mobile": 77,
+    "desktop": 98,
+    "pior": 77,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-stand",
+    "mobile": 77,
+    "desktop": 98,
+    "pior": 77,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-banheiro",
+    "mobile": 78,
+    "desktop": 96,
+    "pior": 78,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-lanchonete",
+    "mobile": 78,
+    "desktop": 98,
+    "pior": 78,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-obra",
+    "mobile": 78,
+    "desktop": 97,
+    "pior": 78,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-refeitorio",
+    "mobile": 78,
+    "desktop": 98,
+    "pior": 78,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-sobreteto",
+    "mobile": 78,
+    "desktop": 95,
+    "pior": 78,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+    "mobile": 79,
+    "desktop": 93,
+    "pior": 79,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "mobile": 79,
+    "desktop": 94,
+    "pior": 79,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-frigorifico",
+    "mobile": 79,
+    "desktop": 97,
+    "pior": 79,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-refrigerado",
+    "mobile": 79,
+    "desktop": 93,
+    "pior": 79,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-vestiario",
+    "mobile": 79,
+    "desktop": 98,
+    "pior": 79,
+    "faixa": "ajuste",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulo-habitacional-sustentavel-casa-cor",
+    "mobile": 80,
+    "desktop": 96,
+    "pior": 80,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-habitavel-preco",
+    "mobile": 82,
+    "desktop": 97,
+    "pior": 82,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-almoxarifado",
+    "mobile": 83,
+    "desktop": 96,
+    "pior": 83,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-cozinha",
+    "mobile": 83,
+    "desktop": 95,
+    "pior": 83,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-revestido",
+    "mobile": 83,
+    "desktop": 98,
+    "pior": 83,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/fabrica-containers-habitaveis",
+    "mobile": 83,
+    "desktop": 93,
+    "pior": 83,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-chuveiro",
+    "mobile": 87,
+    "desktop": 98,
+    "pior": 87,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-guarita",
+    "mobile": 89,
+    "desktop": 95,
+    "pior": 89,
+    "faixa": "ok",
+    "cwv": {
+     "mobile": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.02,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1553,
+       "origem": "campo"
+      }
+     },
+     "desktop": {
+      "cls": {
+       "faixa": "bom",
+       "valor": 0.03,
+       "origem": "campo"
+      },
+      "lcp": {
+       "faixa": "bom",
+       "valor": 1250,
+       "origem": "campo"
+      }
+     }
+    },
+    "cwv_ruim": false,
+    "indisponivel": []
+   }
+  ]
+ }
+}

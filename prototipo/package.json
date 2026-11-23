@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "tema": "node scripts/extrair-tema-homolog.mjs"
+    "tema": "node scripts/extrair-tema-homolog.mjs",
+    "ficticio": "node scripts/gerar-projeto-ficticio.mjs"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Drawer, Flex, Portal, Text } from '@chakra-ui/react'
 import { ComparadorVariantes } from './components/ComparadorVariantes.jsx'
 import { Sidebar } from './components/shell/Sidebar.jsx'
@@ -8,21 +8,14 @@ import { VisaoGeral } from './components/prontuario/VisaoGeral.jsx'
 import { Dimensoes, PaginaDimensao, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
 import {
   acoesPendentes,
-  acoesPorDimensao,
   analistasCandidatos,
-  analysis,
-  analysisExemplo,
   ciclos,
-  detalhePorDimensao,
-  dimensoesExemplo,
-  FONTES_DIMENSOES,
-  execucoesPorDimensao,
   nomeComercialProvisorio,
-  ultimaExecucao,
   notificacoesTotal,
   project,
   user,
 } from './data/mock.js'
+import { VISOES } from './data/visoes.js'
 
 // Página de projeto: cabeçalho + aba Prontuário (em construção).
 // Figma: 18:573 — https://www.figma.com/design/gnnlz1np1u7j64ehYJd4Ku/APP---Growth-Machine?node-id=18-573
@@ -37,7 +30,6 @@ export default function App() {
   // Pedido do Thiago: começar com o EXEMPLO (fictício) para ver a tela cheia.
   // Nota na LISTA de dimensões — variantes em teste (Thiago, 18/11/2026: a nota parece um número solto)
   const notaVariante = 'barraLegenda' // decidido: barra + /100 (outras variantes seguem no Dimensoes.jsx)
-  const [dados, setDados] = useState('exemplo') // 'reais' = nov/2026 do mock · 'exemplo' = FICTÍCIO preenchido
 
   // Como o BLOCO da dimensão abre — decidido (Thiago, 18/11/2026): 'grade' (faixa abaixo da fileira).
   // O painel lateral foi apagado; a 'pagina' saiu do comparador (o código segue em Dimensoes.jsx).
@@ -58,17 +50,10 @@ export default function App() {
     setPaginaDimensaoEstado(null)
   }
 
-  // De onde vêm os dados das DIMENSÕES (Thiago, 18/11/2026: mostrar as 10 com dado real para os devs).
-  // 'p30' = projeto 30 (o do cabeçalho; só D1 e D2 em nov). As outras são projetos coletados do homolog.
-  const [fonteDim, setFonteDim] = useState(FONTES_DIMENSOES[0]?.valor ?? 'p30')
-  const fonte = FONTES_DIMENSOES.find((f) => f.valor === fonteDim)?.fonte() ?? {
-    dimensoesDoCiclo: dados === 'exemplo' ? dimensoesExemplo : analysis.dimensions,
-    ultimaExecucao: dados === 'exemplo' ? {} : ultimaExecucao,
-    refCiclo: analysis.reference_month,
-    detalhes: detalhePorDimensao,
-    execucoes: execucoesPorDimensao,
-    acoes: acoesPorDimensao,
-  }
+  // VISÃO (Thiago, 23/11/2026): a mesma empresa fictícia em situações diferentes — típico, tudo com
+  // problema, tudo certo, estudo travado… (src/data/visoes.js). Vale para a Visão geral e as Dimensões.
+  const [visao, setVisao] = useState(VISOES[0].valor)
+  const fonte = useMemo(() => (VISOES.find((v) => v.valor === visao) ?? VISOES[0]).montar(), [visao])
 
   // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
   const dimensoes = montarDimensoes(fonte)
@@ -133,7 +118,7 @@ export default function App() {
                 onVoltar={() => setPaginaDimensao(null)}
               />
             )}
-            {aba === 'prontuario' && paginaDimensao == null && <VisaoGeral analysis={dados === 'exemplo' ? analysisExemplo : analysis} />}
+            {aba === 'prontuario' && paginaDimensao == null && <VisaoGeral analysis={fonte.analysis} />}
             {aba === 'prontuario' && paginaDimensao == null && <Dimensoes
                 dimensoes={dimensoes}
                 detalhes={fonte.detalhes}
@@ -157,22 +142,10 @@ export default function App() {
         <ComparadorVariantes
           grupos={[
             {
-              titulo: 'Dimensões:',
-              valor: fonteDim,
-              onChange: setFonteDim,
-              opcoes: [
-                ...FONTES_DIMENSOES.map(({ valor, rotulo, descricao }) => ({ valor, rotulo, descricao })),
-                { valor: 'p30', rotulo: 'Proj. 30', descricao: 'Projeto 30 (o do cabeçalho), nov/2026 — só D1 e D2' },
-              ],
-            },
-            {
-              titulo: 'Visão geral:',
-              valor: dados,
-              onChange: setDados,
-              opcoes: [
-                { valor: 'reais', rotulo: 'Reais', descricao: 'Análise real de nov/2026 (quase vazia)' },
-                { valor: 'exemplo', rotulo: 'Exemplo', descricao: 'Valores FICTÍCIOS, só para avaliar a hierarquia' },
-              ],
+              titulo: 'Visão:',
+              valor: visao,
+              onChange: setVisao,
+              opcoes: VISOES.map(({ valor, rotulo, descricao }) => ({ valor, rotulo, descricao })),
             },
           ]}
         />

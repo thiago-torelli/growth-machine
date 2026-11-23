@@ -1,0 +1,202 @@
+{
+ "data": {
+  "ainda_nao_rodou": false,
+  "executado_em": "2026-11-19T13:07:04+00:00",
+  "classificacao": "sem_dado",
+  "severidade": "ok",
+  "dado_indisponivel": false,
+  "motivo": null,
+  "encaminhamento": null,
+  "decisao_recomendada": "Aguardar mais noites de medição",
+  "resumo": "Sem dado de servidor: 0 noites medidas",
+  "causas_resumo": null,
+  "limite_ms": 800,
+  "recorrencia": {
+   "minimo": 3,
+   "janela": 7,
+   "noites_medidas": 0,
+   "noites_lentas": 0
+  },
+  "noites": [
+   {
+    "data": "2026-11-13",
+    "ttfb_ms": null,
+    "situacao": "sem_linha"
+   },
+   {
+    "data": "2026-11-14",
+    "ttfb_ms": null,
+    "situacao": "sem_linha"
+   },
+   {
+    "data": "2026-11-15",
+    "ttfb_ms": null,
+    "situacao": "sem_linha"
+   },
+   {
+    "data": "2026-11-16",
+    "ttfb_ms": null,
+    "situacao": "sem_linha"
+   },
+   {
+    "data": "2026-11-17",
+    "ttfb_ms": null,
+    "situacao": "sem_linha"
+   },
+   {
+    "data": "2026-11-18",
+    "ttfb_ms": null,
+    "situacao": "sem_linha"
+   },
+   {
+    "data": "2026-11-19",
+    "ttfb_ms": null,
+    "situacao": "sem_linha"
+   }
+  ],
+  "paginas": [
+   {
+    "url": "https://www.modularcontainers.com.br",
+    "origem": "home",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 145,
+    "ttfb_dim5_ms": null,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-almoxarifado",
+    "origem": "dim5",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 165,
+    "ttfb_dim5_ms": 1951,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 127,
+    "ttfb_dim5_ms": 534,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 142,
+    "ttfb_dim5_ms": 377,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-acoplado",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 130,
+    "ttfb_dim5_ms": 370,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 170,
+    "ttfb_dim5_ms": 538,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 106,
+    "ttfb_dim5_ms": 374,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 131,
+    "ttfb_dim5_ms": 423,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento-obra",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 168,
+    "ttfb_dim5_ms": 373,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "origem": "mpi",
+    "situacao": "medida",
+    "motivo": null,
+    "ttfb_ms": 118,
+    "ttfb_dim5_ms": 539,
+    "desvios": 0,
+    "compactacao": "gzip",
+    "cache": {
+     "sinal": "desconhecido"
+    },
+    "cdn": null
+   }
+  ],
+  "achados": [],
+  "causas_provaveis": []
+ }
+}

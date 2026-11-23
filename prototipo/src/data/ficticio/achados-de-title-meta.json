@@ -1,0 +1,154 @@
+{
+ "achados": [
+  {
+   "url": "https://www.modularcontainers.com.br/construcoes-modulos-habitacionais-jogos-olimpicos",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 91,
+   "limite": 60,
+   "texto": "Construções com módulos habitacionais são utilizadas nos Jogos Olímpicos 2016 - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/modulos-habitacionais-novo-conceito",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 80,
+   "limite": 60,
+   "texto": "Módulos habitacionais são novo conceito em arquitetura sustentável - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/modulo-habitacional",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 76,
+   "limite": 60,
+   "texto": "Módulo Habitacional: Estruturas Rápidas para Canteiro de Obras - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-habitavel-preco",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 74,
+   "limite": 60,
+   "texto": "Container Habitável Preço: Custos e Benefícios para sua Obra - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/fabrica-containers-habitaveis",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 73,
+   "limite": 60,
+   "texto": "Fábrica de Containers Habitáveis: Tradição e Tecnologia B2B - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-banheiro",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 72,
+   "limite": 60,
+   "texto": "Container Banheiro: Solução Sanitária para Obras e Eventos - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/modulo-habitacional-sustentavel-casa-cor",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 71,
+   "limite": 60,
+   "texto": "Módulo habitacional sustentável será destaque da Casa Cor - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-frigorifico",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 69,
+   "limite": 60,
+   "texto": "Container Frigorífico de Alta Performance | Modular Containers - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-ajudam-empresas-crise-economica",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 68,
+   "limite": 60,
+   "texto": "Containers ajudam empresas a superar a crise econômica - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-almoxarifado",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 68,
+   "limite": 60,
+   "texto": "Soluções Robustas em Container Almoxarifado para Obras - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-lanchonete",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 67,
+   "limite": 60,
+   "texto": "Otimização de Espaço com Container Lanchonete Modular - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-stand",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 66,
+   "limite": 60,
+   "texto": "Container para Stand de Vendas Premium | Modular Containers - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/fabrica-container-escritorio",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 66,
+   "limite": 60,
+   "texto": "Fábrica Container Escritório B2B de Alta Performance - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/modulos-habitacionais-utilizados-comercio",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 64,
+   "limite": 60,
+   "texto": "Módulos habitacionais são utilizados nos comércios - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/modularcontainers-nova-identidade-visual",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 63,
+   "limite": 60,
+   "texto": "Modular Containers ganha vida com nova identidade visual - Modular Containers"
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/container-escritorio",
+   "campo": "title",
+   "problema": "acima_do_limite",
+   "comprimento": 63,
+   "limite": 60,
+   "texto": "Container Escritório de Alto Padrão | Modular Containers - Modular Containers"
+  }
+ ],
+ "resumo": {
+  "paginas_avaliadas": 63,
+  "paginas_com_achado": 16,
+  "contagem": {
+   "title_acima": 16,
+   "title_ausente": 0,
+   "description_acima": 0,
+   "description_ausente": 0
+  },
+  "limites": {
+   "title": 60,
+   "meta_description": 160
+  },
+  "ruleset_version": "1.3",
+  "executado_em": "2026-11-06T20:35:43+00:00"
+ },
+ "total": 16,
+ "limite": 500,
+ "truncado": false,
+ "indisponivel": false,
+ "motivo_tecnico": null,
+ "motivo": null
+}

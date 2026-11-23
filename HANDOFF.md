@@ -1,11 +1,17 @@
 # HANDOFF — Growth Machine (redesign do front)
 
-_Atualizado em 18/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra frente o trabalho segue no **Orca**._
+_Atualizado em 23/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra frente o trabalho segue no **Orca**._
 
 ## ▶ Começar aqui
 
-**Onde paramos (18/11/2026, fim do dia):** as **10 dimensões abertas** estão no protótipo com dados reais (`etapas.js`), nas duas formas de abrir (acordeão na Lista, faixa abaixo da fileira nos Blocos), com os estados "Sem nota" (D8–D10), "Não apurado", "Não julgada", "Informativo" e "Bloqueada pelo estudo". **Próximo passo: responsividade da aba Prontuário; depois, a aba Fila de Ações.**
-- Dados reais de 7 projetos do homolog estão em `mock-api/coleta/` (NÃO versionado — fica só neste computador; no outro, o botão "Dimensões:" mostra só o projeto 30). O que cada dimensão traz: `docs/dimensoes-dados-reais.md`.
+**Onde paramos (23/11/2026):** o protótipo agora mostra uma **empresa fictícia, "Modular Containers"**, gerada dos dados reais do Brasmódulos (projeto 30), cuja análise de nov/2026 foi reprocessada no homolog em 19/11 com as 10 dimensões. O botão **"Visão:"** (canto inferior direito) troca a **situação**: Típico, Com problema, Tudo certo, Travado, Não apurado e Execução. Tudo está explicado em `docs/projeto-ficticio.md`.
+- **Próximo passo: responsividade da aba Prontuário; depois, a aba Fila de Ações.**
+- Os dados fictícios ficam em `prototipo/src/data/ficticio/` (versionados) e funcionam nos dois computadores. Para atualizar a partir do homolog: baixe a API do projeto 30 para `mock-api/` e rode `npm run ficticio`.
+- **Ao falar de algo fora da visão "Típico", diga sempre em qual visão está** (pedido do Thiago).
+- Novidades de design de 23/11 (todas em `docs/decisoes-de-design.md`): etiqueta verde "Saudável" (o OK do homolog); traço longo "—" nas dimensões sem nota (8, 9 e 10); "Nunca executada" como etiqueta cinza; botão "Processar" no lugar de "Rodar"; estados "Processando · etapa X de Y", "Na fila" e "Faltam premissas"; D9 com páginas boas aparece como OK (**pergunta 4 para o PO**).
+
+**Antes (18/11/2026):** as **10 dimensões abertas** estão no protótipo com dados reais (`etapas.js`), nas duas formas de abrir (acordeão na Lista, faixa abaixo da fileira nos Blocos), com os estados "Sem nota" (D8–D10), "Não apurado", "Não julgada", "Informativo" e "Bloqueada pelo estudo". **Próximo passo: responsividade da aba Prontuário; depois, a aba Fila de Ações.**
+- Dados reais de 7 projetos do homolog estão em `mock-api/coleta/` (NÃO versionado — fica só neste computador; desde 23/11 o protótipo não depende mais dela). O que cada dimensão traz: `docs/dimensoes-dados-reais.md`.
 - **Todas as decisões e os motivos** (para os devs e as IAs deles): `docs/decisoes-de-design.md`. **Leia antes de mexer** no Prontuário.
 - **PRD V1** (enviado pelo PO, parte desatualizada): `C:\Users\thiago.torelli\Downloads\PRD - V1 (3).md`. O Catálogo de RNs **não** está nele (só os números das regras). Perguntas para o PO e o dev estão na seção 3 do `decisoes-de-design.md`.
 - **Decididos em 18/11/2026:**

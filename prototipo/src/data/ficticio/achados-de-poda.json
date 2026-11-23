@@ -1,0 +1,288 @@
+{
+ "data": {
+  "status": "done",
+  "motivo": null,
+  "referencia": "2026-11-01",
+  "iniciado_em": "2026-11-19T13:11:09+00:00",
+  "executado_em": "2026-11-19T13:11:24+00:00",
+  "ruleset_versao": "1.3",
+  "fontes": {
+   "gsc": "ok",
+   "backlinks": "nao_verificado",
+   "duplicatas": "ok",
+   "universo_mpi": "ok",
+   "gsc_cobertura": "total"
+  },
+  "janela": {
+   "inicio": "2026-05-21",
+   "fim": "2026-11-16",
+   "dias": 180
+  },
+  "totais": {
+   "avaliadas": 57,
+   "fracas": 12,
+   "consolidar": 0,
+   "melhorar": 10,
+   "remover": 2,
+   "peso_morto_pct": 21.05,
+   "nao_avaliadas": {
+    "nova": 0,
+    "sem_html": 0,
+    "sem_texto": 0,
+    "fora_da_propriedade": 0
+   }
+  },
+  "paginas": [
+   {
+    "url": "https://www.modularcontainers.com.br/implantacao-iso9001",
+    "decisao": "remover",
+    "consolidar_em": null,
+    "cliques_180d": 0,
+    "impressoes_180d": 4,
+    "palavras": 169,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": true,
+    "acao": {
+     "id": 1002,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/presentes-rodoanel",
+    "decisao": "remover",
+    "consolidar_em": null,
+    "cliques_180d": 0,
+    "impressoes_180d": 61,
+    "palavras": 154,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": true,
+    "acao": {
+     "id": 1005,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/construcoes-modulos-habitacionais-jogos-olimpicos",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 0,
+    "impressoes_180d": 54,
+    "palavras": 374,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 1003,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/personalizacao-modulos-habitacionais",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 0,
+    "impressoes_180d": 111,
+    "palavras": 309,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 1000,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/clientes",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 1,
+    "impressoes_180d": 84,
+    "palavras": 22,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 1004,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/construcoes-inovadoras-mundo",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 1,
+    "impressoes_180d": 316,
+    "palavras": 273,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 999,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-ajudam-empresas-crise-economica",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 1,
+    "impressoes_180d": 144,
+    "palavras": 232,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 1008,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/containers-modularcontainers-sala-aula",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 1,
+    "impressoes_180d": 72,
+    "palavras": 218,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": "dimensao-2",
+    "exige_confirmacao_cs": false,
+    "acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulo-habitacional-sustentavel-casa-cor",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 1,
+    "impressoes_180d": 42,
+    "palavras": 217,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": true,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 1007,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulo-habitacional-bndes",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 4,
+    "impressoes_180d": 53,
+    "palavras": 219,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": "dimensao-2",
+    "exige_confirmacao_cs": false,
+    "acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/locacao",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 6,
+    "impressoes_180d": 1372,
+    "palavras": 95,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 1001,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulos-habitacionais-novo-conceito",
+    "decisao": "melhorar",
+    "consolidar_em": null,
+    "cliques_180d": 12,
+    "impressoes_180d": 536,
+    "palavras": 285,
+    "quase_duplicata_de": null,
+    "similaridade": null,
+    "backlinks": "nao_verificado",
+    "protegida": false,
+    "idade": "antiga",
+    "motivo": null,
+    "motivo_sem_acao": null,
+    "exige_confirmacao_cs": false,
+    "acao": {
+     "id": 1006,
+     "estado": "pending",
+     "estado_rotulo": "Pendente"
+    }
+   }
+  ],
+  "paginacao": {
+   "pagina": 1,
+   "por_pagina": 50,
+   "total": 12,
+   "ultima_pagina": 1
+  }
+ }
+}

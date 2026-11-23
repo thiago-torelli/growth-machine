@@ -1,0 +1,920 @@
+{
+ "data": {
+  "ainda_nao_rodou": false,
+  "dado_indisponivel": false,
+  "motivo": null,
+  "subchecagens": {
+   "8A": {
+    "motivo": null,
+    "achados": 0,
+    "situacao": "avaliada",
+    "contadores": {
+     "coverage_errors": 0,
+     "not_indexed_relevant": 0,
+     "canonical_divergences": 0,
+     "paginas_inspecionadas": 38,
+     "paginas_nao_verificadas": 0
+    }
+   },
+   "8B": {
+    "motivo": null,
+    "achados": 21,
+    "situacao": "avaliada",
+    "contadores": {
+     "avg_ctr": 2.88,
+     "impressions_drop_pct": -6.95
+    }
+   },
+   "8C": {
+    "motivo": null,
+    "achados": 0,
+    "situacao": "avaliada",
+    "contadores": {
+     "urls_bad_cwv": 0
+    }
+   },
+   "8D": {
+    "motivo": "adiada",
+    "achados": 0,
+    "situacao": "nao_avaliada",
+    "contadores": []
+   }
+  },
+  "resumo": {
+   "not_indexed_relevant": 0,
+   "coverage_errors": 0,
+   "canonical_divergences": 0,
+   "impressions_drop_pct": -6.95,
+   "avg_ctr": 2.88,
+   "urls_bad_cwv": 0,
+   "toxic_backlinks": 0,
+   "severidade": "warning",
+   "executado_em": "2026-11-19T13:05:32+00:00"
+  },
+  "achados": [
+   {
+    "url": "https://www.modularcontainers.com.br/container-acoplado",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 1.91,
+     "posicao": 6.8,
+     "impressoes": 209,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-almoxarifado",
+    "dono": "conteudo",
+    "tipo": "queda_de_impressoes",
+    "decisao": "Investigar a queda de 45% nas impressões da página",
+    "evidencia": {
+     "queda_pct": 45,
+     "impressoes_atual": 148,
+     "impressoes_anterior": 269
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-almoxarifado",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 1.35,
+     "posicao": 9.8,
+     "impressoes": 148,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento-obra",
+    "dono": "conteudo",
+    "tipo": "queda_de_impressoes",
+    "decisao": "Investigar a queda de 35,6% nas impressões da página",
+    "evidencia": {
+     "queda_pct": 35.6,
+     "impressoes_atual": 219,
+     "impressoes_anterior": 340
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento-obra",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 2.28,
+     "posicao": 9.4,
+     "impressoes": 219,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-banheiro",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 2,
+     "posicao": 9.8,
+     "impressoes": 649,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-banheiro-preco",
+    "dono": "conteudo",
+    "tipo": "queda_de_impressoes",
+    "decisao": "Investigar a queda de 38,1% nas impressões da página",
+    "evidencia": {
+     "queda_pct": 38.1,
+     "impressoes_atual": 205,
+     "impressoes_anterior": 331
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-sobreteto",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 0.61,
+     "posicao": 3.5,
+     "impressoes": 163,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-cozinha",
+    "dono": "conteudo",
+    "tipo": "queda_de_impressoes",
+    "decisao": "Investigar a queda de 49,4% nas impressões da página",
+    "evidencia": {
+     "queda_pct": 49.4,
+     "impressoes_atual": 512,
+     "impressoes_anterior": 1012
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-cozinha",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 1.76,
+     "posicao": 7.2,
+     "impressoes": 512,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 0,
+     "posicao": 38.2,
+     "impressoes": 117,
+     "ctr_esperado_pct": 1
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-escritorio-preco",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 0,
+     "posicao": 28.1,
+     "impressoes": 111,
+     "ctr_esperado_pct": 1
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-guarita",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 1.88,
+     "posicao": 8.7,
+     "impressoes": 213,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-habitavel",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 1.87,
+     "posicao": 9.7,
+     "impressoes": 535,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-habitavel-preco",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 0.88,
+     "posicao": 6.3,
+     "impressoes": 228,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-lanchonete-a-venda",
+    "dono": "conteudo",
+    "tipo": "queda_de_impressoes",
+    "decisao": "Investigar a queda de 30,7% nas impressões da página",
+    "evidencia": {
+     "queda_pct": 30.7,
+     "impressoes_atual": 124,
+     "impressoes_anterior": 179
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-lanchonete-a-venda",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 0,
+     "posicao": 10.2,
+     "impressoes": 124,
+     "ctr_esperado_pct": 1
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 1.6,
+     "posicao": 8.4,
+     "impressoes": 375,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-revestido",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 1.97,
+     "posicao": 7.5,
+     "impressoes": 304,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/fabrica-container-escritorio",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 0.36,
+     "posicao": 7.1,
+     "impressoes": 279,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/locacao-container",
+    "dono": "conteudo",
+    "tipo": "ctr_baixo",
+    "decisao": "Ajustar title/meta — CTR abaixo do esperado para a posição",
+    "evidencia": {
+     "ctr_pct": 2.08,
+     "posicao": 8.2,
+     "impressoes": 4419,
+     "ctr_esperado_pct": 5
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "8B",
+    "motivo_sem_acao": null
+   }
+  ],
+  "paginas": [
+   {
+    "url": "https://www.modularcontainers.com.br/locacao-container",
+    "cliques": 92,
+    "ctr_pct": 2.08,
+    "posicao": 8.2,
+    "impressoes": 4419,
+    "impressoes_anterior": 4571
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/",
+    "cliques": 123,
+    "ctr_pct": 17.28,
+    "posicao": 3,
+    "impressoes": 712,
+    "impressoes_anterior": 722
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-painel-sandwich",
+    "cliques": 22,
+    "ctr_pct": 3.23,
+    "posicao": 5.3,
+    "impressoes": 682,
+    "impressoes_anterior": 701
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-banheiro",
+    "cliques": 13,
+    "ctr_pct": 2,
+    "posicao": 9.8,
+    "impressoes": 649,
+    "impressoes_anterior": 911
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/produtos",
+    "cliques": 10,
+    "ctr_pct": 1.81,
+    "posicao": 2.2,
+    "impressoes": 552,
+    "impressoes_anterior": 503
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-habitavel",
+    "cliques": 10,
+    "ctr_pct": 1.87,
+    "posicao": 9.7,
+    "impressoes": 535,
+    "impressoes_anterior": 417
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/contato",
+    "cliques": 8,
+    "ctr_pct": 1.5,
+    "posicao": 2.1,
+    "impressoes": 535,
+    "impressoes_anterior": 515
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/empresa",
+    "cliques": 4,
+    "ctr_pct": 0.76,
+    "posicao": 2.4,
+    "impressoes": 526,
+    "impressoes_anterior": 521
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-cozinha",
+    "cliques": 9,
+    "ctr_pct": 1.76,
+    "posicao": 7.2,
+    "impressoes": 512,
+    "impressoes_anterior": 1012
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-termo-acustico",
+    "cliques": 24,
+    "ctr_pct": 4.85,
+    "posicao": 4.9,
+    "impressoes": 495,
+    "impressoes_anterior": 568
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-chuveiro",
+    "cliques": 14,
+    "ctr_pct": 3.04,
+    "posicao": 14.1,
+    "impressoes": 460,
+    "impressoes_anterior": 489
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-vestiario",
+    "cliques": 18,
+    "ctr_pct": 4,
+    "posicao": 5.2,
+    "impressoes": 450,
+    "impressoes_anterior": 590
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/venda-container",
+    "cliques": 8,
+    "ctr_pct": 1.79,
+    "posicao": 13.1,
+    "impressoes": 446,
+    "impressoes_anterior": 433
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/fabrica-containers-habitaveis",
+    "cliques": 18,
+    "ctr_pct": 4.31,
+    "posicao": 9.5,
+    "impressoes": 418,
+    "impressoes_anterior": 479
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-sala-aula",
+    "cliques": 26,
+    "ctr_pct": 6.42,
+    "posicao": 5,
+    "impressoes": 405,
+    "impressoes_anterior": 361
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento",
+    "cliques": 6,
+    "ctr_pct": 1.6,
+    "posicao": 8.4,
+    "impressoes": 375,
+    "impressoes_anterior": 336
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/informacoes",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 2,
+    "impressoes": 344,
+    "impressoes_anterior": 336
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-dormitorio",
+    "cliques": 10,
+    "ctr_pct": 3.22,
+    "posicao": 9.1,
+    "impressoes": 311,
+    "impressoes_anterior": 202
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-revestido",
+    "cliques": 6,
+    "ctr_pct": 1.97,
+    "posicao": 7.5,
+    "impressoes": 304,
+    "impressoes_anterior": 265
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-stand",
+    "cliques": 14,
+    "ctr_pct": 4.71,
+    "posicao": 7.6,
+    "impressoes": 297,
+    "impressoes_anterior": 283
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/fabrica-container-escritorio",
+    "cliques": 1,
+    "ctr_pct": 0.36,
+    "posicao": 7.1,
+    "impressoes": 279,
+    "impressoes_anterior": 255
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-stand-vendas",
+    "cliques": 4,
+    "ctr_pct": 1.51,
+    "posicao": 8.5,
+    "impressoes": 265,
+    "impressoes_anterior": 293
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-obra",
+    "cliques": 3,
+    "ctr_pct": 1.31,
+    "posicao": 12.9,
+    "impressoes": 229,
+    "impressoes_anterior": 254
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+    "cliques": 7,
+    "ctr_pct": 3.07,
+    "posicao": 12.7,
+    "impressoes": 228,
+    "impressoes_anterior": 179
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-habitavel-preco",
+    "cliques": 2,
+    "ctr_pct": 0.88,
+    "posicao": 6.3,
+    "impressoes": 228,
+    "impressoes_anterior": 180
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/locacao",
+    "cliques": 1,
+    "ctr_pct": 0.44,
+    "posicao": 2.4,
+    "impressoes": 226,
+    "impressoes_anterior": 196
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-alojamento-obra",
+    "cliques": 5,
+    "ctr_pct": 2.28,
+    "posicao": 9.4,
+    "impressoes": 219,
+    "impressoes_anterior": 340
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-guarita",
+    "cliques": 4,
+    "ctr_pct": 1.88,
+    "posicao": 8.7,
+    "impressoes": 213,
+    "impressoes_anterior": 240
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-acoplado",
+    "cliques": 4,
+    "ctr_pct": 1.91,
+    "posicao": 6.8,
+    "impressoes": 209,
+    "impressoes_anterior": 205
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulo-habitacional",
+    "cliques": 4,
+    "ctr_pct": 1.91,
+    "posicao": 6,
+    "impressoes": 209,
+    "impressoes_anterior": 312
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-banheiro-preco",
+    "cliques": 4,
+    "ctr_pct": 1.95,
+    "posicao": 13.4,
+    "impressoes": 205,
+    "impressoes_anterior": 331
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-refeitorio",
+    "cliques": 8,
+    "ctr_pct": 4.15,
+    "posicao": 3.3,
+    "impressoes": 193,
+    "impressoes_anterior": 220
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "cliques": 7,
+    "ctr_pct": 3.66,
+    "posicao": 14.4,
+    "impressoes": 191,
+    "impressoes_anterior": 202
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulos-habitacionais-novo-conceito",
+    "cliques": 7,
+    "ctr_pct": 4.14,
+    "posicao": 7.6,
+    "impressoes": 169,
+    "impressoes_anterior": 99
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-sobreteto",
+    "cliques": 1,
+    "ctr_pct": 0.61,
+    "posicao": 3.5,
+    "impressoes": 163,
+    "impressoes_anterior": 113
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modularcontainers-nova-identidade-visual",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 5.2,
+    "impressoes": 155,
+    "impressoes_anterior": 125
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-almoxarifado",
+    "cliques": 2,
+    "ctr_pct": 1.35,
+    "posicao": 9.8,
+    "impressoes": 148,
+    "impressoes_anterior": 269
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-escritorio",
+    "cliques": 8,
+    "ctr_pct": 5.63,
+    "posicao": 13,
+    "impressoes": 142,
+    "impressoes_anterior": 232
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-lanchonete-a-venda",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 10.2,
+    "impressoes": 124,
+    "impressoes_anterior": 179
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 38.2,
+    "impressoes": 117,
+    "impressoes_anterior": 127
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-escritorio-preco",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 28.1,
+    "impressoes": 111,
+    "impressoes_anterior": 128
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/aplicacoes",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 3.2,
+    "impressoes": 87,
+    "impressoes_anterior": 69
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-bilheteria",
+    "cliques": 2,
+    "ctr_pct": 2.38,
+    "posicao": 21.4,
+    "impressoes": 84,
+    "impressoes_anterior": 49
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-refrigerado",
+    "cliques": 1,
+    "ctr_pct": 1.39,
+    "posicao": 14.3,
+    "impressoes": 72,
+    "impressoes_anterior": 79
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulos-habitacionais-utilizados-comercio",
+    "cliques": 2,
+    "ctr_pct": 3.08,
+    "posicao": 6.8,
+    "impressoes": 65,
+    "impressoes_anterior": 109
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+    "cliques": 3,
+    "ctr_pct": 5.45,
+    "posicao": 10,
+    "impressoes": 55,
+    "impressoes_anterior": 66
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-frigorifico",
+    "cliques": 1,
+    "ctr_pct": 1.92,
+    "posicao": 7.5,
+    "impressoes": 52,
+    "impressoes_anterior": 55
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/construcoes-inovadoras-mundo",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 16.7,
+    "impressoes": 49,
+    "impressoes_anterior": 60
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "cliques": 4,
+    "ctr_pct": 9.52,
+    "posicao": 5.1,
+    "impressoes": 42,
+    "impressoes_anterior": 55
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 5.2,
+    "impressoes": 39,
+    "impressoes_anterior": 32
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-lanchonete",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 14.7,
+    "impressoes": 38,
+    "impressoes_anterior": 56
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/pdf/apresentacao-comercial.pdf",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 6.9,
+    "impressoes": 34,
+    "impressoes_anterior": 26
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulos-habitacionais-moradia-futuro",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 16.5,
+    "impressoes": 28,
+    "impressoes_anterior": 65
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/personalizacao-modulos-habitacionais",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 5.8,
+    "impressoes": 16,
+    "impressoes_anterior": 9
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/containers-modularcontainers-sala-aula",
+    "cliques": 1,
+    "ctr_pct": 8.33,
+    "posicao": 3.2,
+    "impressoes": 12,
+    "impressoes_anterior": 12
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/clientes",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 7.4,
+    "impressoes": 11,
+    "impressoes_anterior": 18
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/container-ajudam-empresas-crise-economica",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 13.4,
+    "impressoes": 10,
+    "impressoes_anterior": 27
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulo-habitacional-bndes",
+    "cliques": 2,
+    "ctr_pct": 28.57,
+    "posicao": 4,
+    "impressoes": 7,
+    "impressoes_anterior": 9
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/modulo-habitacional-sustentavel-casa-cor",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 12.7,
+    "impressoes": 7,
+    "impressoes_anterior": 8
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/construcoes-modulos-habitacionais-jogos-olimpicos",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 12.5,
+    "impressoes": 6,
+    "impressoes_anterior": 11
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/noticias",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 8.2,
+    "impressoes": 5,
+    "impressoes_anterior": 14
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/mapa-site",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 9,
+    "impressoes": 4,
+    "impressoes_anterior": 1
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/presentes-rodoanel",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 8.5,
+    "impressoes": 4,
+    "impressoes_anterior": 11
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/fabrica-containers-habit%C3%A1veis",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 1,
+    "impressoes": 1,
+    "impressoes_anterior": 0
+   },
+   {
+    "url": "https://www.modularcontainers.com.br/implantacao-iso9001",
+    "cliques": 0,
+    "ctr_pct": 0,
+    "posicao": 24,
+    "impressoes": 1,
+    "impressoes_anterior": 1
+   }
+  ],
+  "periodo": {
+   "atual": [
+    "2026-10-20",
+    "2026-11-16"
+   ],
+   "anterior": [
+    "2026-09-22",
+    "2026-10-19"
+   ]
+  }
+ }
+}

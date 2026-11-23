@@ -63,6 +63,7 @@ const SUB_D8 = { erro_de_cobertura: '8A', nova_nao_indexada: '8A', nao_indexada:
 const MOTIVO_NAO_AVALIADA = {
   adiada: 'Adiada: a fonte (SemRush) ainda não está confirmada',
   'dim5-nao-rodou': 'Depende da Dimensão 5, que não rodou neste mês',
+  'sem-acesso-google': 'Sem acesso ao Google: a dimensão fica fora do Score de Saúde neste ciclo',
 }
 const TIPO_D10 = { formulario_zerado: 'formulário zerado', spam_total: 'leads como spam', lead_zerado: 'lead zerado', whatsapp_invalido: 'WhatsApp inválido', formulario_nao_detectado: 'formulário não detectado' }
 const MOTIVO_SPAM = { duplicado: ['duplicado', 'duplicados'], email_invalido: ['e-mail inválido', 'e-mails inválidos'], telefone_invalido: ['telefone inválido', 'telefones inválidos'], fora_do_perfil: ['fora do perfil', 'fora do perfil'] }
@@ -541,6 +542,10 @@ export const ETAPAS = {
         const d = det(dim)
         if (!Array.isArray(d.paginas)) return null
         const lim = num(d.limite_ms) ?? 800
+        // Nenhuma página respondeu: não dá para medir (texto do homolog: "nenhuma página respondeu a tempo")
+        if (d.paginas.length && !d.paginas.some((p) => p.situacao === 'medida')) {
+          return { total: `${plural(d.paginas.length, 'página tentada', 'páginas tentadas')}`, estado: 'nao_avaliada', motivo: 'Nenhuma página respondeu a tempo' }
+        }
         const ruins = d.paginas.filter((p) => (p.situacao && p.situacao !== 'medida') || num(p.ttfb_ms) > lim)
         return {
           total: `${plural(d.paginas.length, 'página', 'páginas')} · resposta média ${fmt(Math.round(num(dim.detail?.avg_ttfb_ms) ?? 0))} ms`,
@@ -571,6 +576,10 @@ export const ETAPAS = {
       ler: (dim) => {
         const c = det(dim).captacao
         if (!c) return null
+        // Fora do Score (texto do homolog): tráfego abaixo do mínimo da régua — a captação não é julgada
+        if (out(dim).conta_no_score === false) {
+          return { total: `${plural(c.trafego ?? 0, 'visita', 'visitas')} · mínimo ${fmt(c.trafego_minimo)}`, estado: 'nao_avaliada', motivo: 'Fora do Score — tráfego abaixo do mínimo da régua' }
+        }
         const achados = (det(dim).achados ?? []).filter((a) => a.subchecagem === '10A')
         const mes = c.mes ? c.mes.split('-').reverse().join('/') : null
         return {
@@ -632,6 +641,13 @@ export const SEM_NOTA = new Set([8, 9, 10])
 export function naoAvaliada(dim) {
   if (!dim) return false
   if (dim.status === 'skipped') return true
-  if (dim.output?.classificacao_ttfb === 'sem_dado') return true
+  if (dim.output?.conta_no_score === false) return true // D10 fora do Score (tráfego abaixo do mínimo)
+  // D9 "sem dado": só é "Não apurado" na linha toda quando NADA foi medido (nem noites, nem páginas).
+  // Com páginas medidas agora, vale a severidade da API (OK, como no homolog) e só a linha
+  // "Noites do Sentinela" fica "Não apurado". Thiago, 23/11/2026 — dúvida anotada para o PO.
+  if (dim.output?.classificacao_ttfb === 'sem_dado') {
+    const paginas = dim.detail?.details?.paginas ?? []
+    return !paginas.some((p) => p.situacao === 'medida')
+  }
   return false
 }

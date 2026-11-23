@@ -1,0 +1,225 @@
+{
+ "achados": [
+  {
+   "acao": "inserir",
+   "urls": [
+    "https://www.modularcontainers.com.br/",
+    "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "https://www.modularcontainers.com.br/container-chuveiro",
+    "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "https://www.modularcontainers.com.br/container-refeitorio",
+    "https://www.modularcontainers.com.br/container-refrigerado",
+    "https://www.modularcontainers.com.br/container-revestido",
+    "https://www.modularcontainers.com.br/container-sala-aula",
+    "https://www.modularcontainers.com.br/container-sobreteto"
+   ],
+   "codigo": "obrigatorio_ausente",
+   "origem": "template",
+   "detalhe": null,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/",
+    "extrato": "Nenhum bloco JSON-LD na página."
+   },
+   "gera_acao": true,
+   "assinatura": "obrigatorio_ausente:Organization",
+   "severidade": "critical",
+   "propriedade": null,
+   "tipo_schema": "Organization",
+   "urls_omitidas": 2,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 12
+  },
+  {
+   "acao": "inserir",
+   "urls": [
+    "https://www.modularcontainers.com.br/",
+    "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "https://www.modularcontainers.com.br/container-chuveiro",
+    "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "https://www.modularcontainers.com.br/container-refeitorio",
+    "https://www.modularcontainers.com.br/container-refrigerado",
+    "https://www.modularcontainers.com.br/container-revestido",
+    "https://www.modularcontainers.com.br/container-sala-aula",
+    "https://www.modularcontainers.com.br/container-sobreteto"
+   ],
+   "codigo": "obrigatorio_ausente",
+   "origem": "template",
+   "detalhe": null,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/",
+    "extrato": "Nenhum bloco JSON-LD na página."
+   },
+   "gera_acao": true,
+   "assinatura": "obrigatorio_ausente:LocalBusiness",
+   "severidade": "critical",
+   "propriedade": null,
+   "tipo_schema": "LocalBusiness",
+   "urls_omitidas": 2,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 12
+  },
+  {
+   "acao": "inserir",
+   "urls": [
+    "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "https://www.modularcontainers.com.br/container-chuveiro",
+    "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "https://www.modularcontainers.com.br/container-refeitorio",
+    "https://www.modularcontainers.com.br/container-refrigerado",
+    "https://www.modularcontainers.com.br/container-revestido",
+    "https://www.modularcontainers.com.br/container-sala-aula",
+    "https://www.modularcontainers.com.br/container-sobreteto",
+    "https://www.modularcontainers.com.br/container-termo-acustico"
+   ],
+   "codigo": "obrigatorio_ausente",
+   "origem": "template",
+   "detalhe": null,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "extrato": "Tipos encontrados: NewsArticle."
+   },
+   "gera_acao": true,
+   "assinatura": "obrigatorio_ausente:Product",
+   "severidade": "critical",
+   "propriedade": null,
+   "tipo_schema": "Product",
+   "urls_omitidas": 1,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 11
+  },
+  {
+   "acao": "inserir",
+   "urls": [
+    "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "https://www.modularcontainers.com.br/container-chuveiro",
+    "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "https://www.modularcontainers.com.br/container-refeitorio",
+    "https://www.modularcontainers.com.br/container-refrigerado",
+    "https://www.modularcontainers.com.br/container-revestido",
+    "https://www.modularcontainers.com.br/container-sala-aula",
+    "https://www.modularcontainers.com.br/container-sobreteto",
+    "https://www.modularcontainers.com.br/container-termo-acustico"
+   ],
+   "codigo": "obrigatorio_ausente",
+   "origem": "template",
+   "detalhe": null,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "extrato": "Tipos encontrados: NewsArticle."
+   },
+   "gera_acao": true,
+   "assinatura": "obrigatorio_ausente:ItemPage",
+   "severidade": "critical",
+   "propriedade": null,
+   "tipo_schema": "ItemPage",
+   "urls_omitidas": 1,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 11
+  },
+  {
+   "acao": "inserir",
+   "urls": [
+    "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "https://www.modularcontainers.com.br/container-arquivo-morto",
+    "https://www.modularcontainers.com.br/container-chuveiro",
+    "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+    "https://www.modularcontainers.com.br/container-refeitorio",
+    "https://www.modularcontainers.com.br/container-refrigerado",
+    "https://www.modularcontainers.com.br/container-revestido",
+    "https://www.modularcontainers.com.br/container-sala-aula",
+    "https://www.modularcontainers.com.br/container-sobreteto",
+    "https://www.modularcontainers.com.br/container-termo-acustico"
+   ],
+   "codigo": "obrigatorio_ausente",
+   "origem": "template",
+   "detalhe": null,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "extrato": "Tipos encontrados: NewsArticle."
+   },
+   "gera_acao": true,
+   "assinatura": "obrigatorio_ausente:BreadcrumbList",
+   "severidade": "critical",
+   "propriedade": null,
+   "tipo_schema": "BreadcrumbList",
+   "urls_omitidas": 1,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 11
+  },
+  {
+   "acao": "inserir",
+   "urls": [
+    "https://www.modularcontainers.com.br/"
+   ],
+   "codigo": "obrigatorio_ausente",
+   "origem": "pagina",
+   "detalhe": null,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/",
+    "extrato": "Nenhum bloco JSON-LD na página."
+   },
+   "gera_acao": true,
+   "assinatura": "obrigatorio_ausente:WebSite",
+   "severidade": "critical",
+   "propriedade": null,
+   "tipo_schema": "WebSite",
+   "urls_omitidas": 0,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 1
+  },
+  {
+   "acao": "inserir",
+   "urls": [
+    "https://www.modularcontainers.com.br/"
+   ],
+   "codigo": "obrigatorio_ausente",
+   "origem": "pagina",
+   "detalhe": null,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/",
+    "extrato": "Nenhum bloco JSON-LD na página."
+   },
+   "gera_acao": true,
+   "assinatura": "obrigatorio_ausente:WebPage",
+   "severidade": "critical",
+   "propriedade": null,
+   "tipo_schema": "WebPage",
+   "urls_omitidas": 0,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 1
+  }
+ ],
+ "resumo": {
+  "paginas_avaliadas": 12,
+  "paginas_sem_achado": 0,
+  "nao_avaliaveis": {
+   "formato-nao-auditado": 26
+  },
+  "formato_nao_auditado": 26,
+  "tipo_6b_indisponivel": 0,
+  "briefing_indisponivel": false,
+  "motivo_do_briefing": null,
+  "paginas_sem_texto": 0,
+  "home_encontrada": true,
+  "truncado_no_teto": false,
+  "total_elegivel": 38,
+  "varreduras_mais_novas_sem_html": 0,
+  "tem_erro_de_template": true,
+  "schema_spam_risk": false,
+  "decisao_recomendada": "fix_template",
+  "nota": 0,
+  "severidade": "critical",
+  "executado_em": "2026-11-19T12:58:00+00:00"
+ },
+ "escopo": "acionaveis",
+ "total": 7,
+ "limite": 200,
+ "truncado": false,
+ "indisponivel": false,
+ "motivo_tecnico": null,
+ "motivo": null
+}

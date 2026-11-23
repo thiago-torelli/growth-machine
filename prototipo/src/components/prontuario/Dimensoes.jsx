@@ -46,7 +46,8 @@ const arred = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? null : 
 
 // Junta as dimensões do ciclo com as 10 fixas e com a última execução de cada uma.
 // estudoTravado (RN-88): a D1 crítica trava a auditoria das dimensões 2 a 10.
-export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, refCiclo, estudoTravado = false }) {
+// premissas: { [dimensão]: [{ rotulo, detalhe }] } — o que falta para a dimensão poder processar.
+export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, refCiclo, estudoTravado = false, premissas = {} }) {
   return NOMES_DIMENSOES.map((nome, i) => {
     const n = i + 1
     const d = dimensoesDoCiclo.find((x) => Number(x.dimension) === n)
@@ -57,11 +58,15 @@ export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, re
     const semNota = SEM_NOTA.has(n) && !!d
     const bloqueada = estudoTravado && n >= 2 && !d
     const naoAval = naoAvaliada(d)
+    // Estados novos (23/11/2026, textos do homolog XA): processando / na fila / faltam premissas
+    const emAndamento = run && ['running', 'pending', 'queued'].includes(run.status) ? run : null
+    const faltamPremissas = !bloqueada && premissas[n]?.length ? premissas[n] : null
     let situacao = null
     if (bloqueada) situacao = 'Bloqueada pelo estudo (dimensão 1 crítica)'
-    else if (semNota) situacao = null
+    else if (semNota || faltamPremissas) situacao = null
     else if (notaCiclo == null) {
-      if (!run) situacao = 'Nunca executada'
+      // "Nunca executada" virou etiqueta cinza (Thiago, 23/11/2026) — ver Etiquetas
+      if (!run) situacao = null
       else if (run.reference_month !== refCiclo) situacao = `Não rodou neste ciclo · última em ${mesCurto(run.reference_month)}`
       else situacao = 'Sem nota neste ciclo'
     }
@@ -73,12 +78,16 @@ export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, re
       // Com 'não avaliada', a severidade não vale (ex.: D5 pulada vem como warning; D9 sem dado vem como ok)
       critica: !naoAval && d?.severity === 'critical',
       atencao: !naoAval && d?.severity === 'warning',
+      saudavel: !naoAval && d?.severity === 'ok',
       naoAvaliada: naoAval,
       semNota,
       bloqueada,
       causaRaiz: !!d?.is_root_cause,
       travaAuditoria: !!d?.blocks_audit,
       situacao,
+      nuncaExecutada: !bloqueada && !semNota && !faltamPremissas && notaCiclo == null && !run,
+      emAndamento,
+      faltamPremissas,
     }
   })
 }
@@ -87,29 +96,46 @@ export function montarDimensoes({ dimensoesDoCiclo = [], ultimaExecucao = {}, re
 // Tons: Crítica = danger · Atenção = warning · Trava auditoria = danger (iguais ao homolog;
 // "Trava auditoria" vermelha confirmada pelo Thiago em 16/11/2026).
 // Causa raiz = SEVERE (vermelho-escuro) — decisão do Thiago (16/11/2026); no homolog ela é warning.
-// "OK" existe no homolog, mas fica de fora para não poluir (decisão do Thiago, 16/11/2026).
+// Severidade OK: etiqueta verde "Saudável" (Thiago, 23/11/2026 — antes ficava sem etiqueta; a palavra
+// "OK" do homolog é curta demais e some na tela). Mesmo vocabulário da "Saúde técnica".
+export const ROTULO_OK = 'Saudável'
 function Etiquetas({ d, semCausaRaiz = false }) {
   const raiz = d.causaRaiz && !semCausaRaiz
-  if (!raiz && !d.critica && !d.atencao && !d.travaAuditoria && !d.naoAvaliada) return null
+  if (!raiz && !d.critica && !d.atencao && !d.saudavel && !d.travaAuditoria && !d.naoAvaliada && !d.nuncaExecutada && !d.emAndamento && !d.faltamPremissas) return null
   return (
     <Flex gap="1.5" flexWrap="wrap">
       {raiz && <Tag tone="severe" variant="solid" bg="red.700" label="Causa raiz" size="sm" peso="600" />}
       {d.critica && <Tag tone="danger" label="Crítica" dot size="sm" peso="600" />}
       {d.atencao && <Tag tone="warning" label="Atenção" dot size="sm" peso="600" />}
+      {d.saudavel && <Tag tone="success" label={ROTULO_OK} dot size="sm" peso="600" />}
       {d.travaAuditoria && <Tag tone="danger" label="Trava auditoria" size="sm" peso="600" />}
       {/* Novo (18/11): rodou mas não conseguiu avaliar — não é "OK" */}
       {d.naoAvaliada && <Tag tone="neutral" label="Não apurado" size="sm" />}
+      {/* Pedido do Thiago (23/11/2026): etiqueta cinza no lugar do texto solto */}
+      {d.nuncaExecutada && <Tag tone="neutral" label="Nunca executada" size="sm" />}
+      {/* 23/11/2026 — homolog (XA): "Rodando · etapa X de Y" e "Na fila" (info); "Faltam premissas" (warning).
+          "Processando" no lugar de "Rodando", para casar com o botão "Processar" (Thiago). */}
+      {d.emAndamento && <Tag tone="info" label={rotuloAndamento(d.emAndamento)} size="sm" />}
+      {d.faltamPremissas && <Tag tone="warning" label="Faltam premissas" size="sm" />}
     </Flex>
   )
 }
 
+export function rotuloAndamento(run) {
+  if (run.status !== 'running') return 'Na fila'
+  const etapas = run.stages ?? []
+  const i = etapas.findIndex((s) => s.status === 'running')
+  return etapas.length ? `Processando · etapa ${i >= 0 ? i + 1 : 1} de ${etapas.length}` : 'Processando'
+}
+
 function Nota({ d, tamanho = 'metric' }) {
   const apagada = !d.notaDoCiclo
-  // Dimensões 8, 9 e 10 não têm nota (são julgadas pelos achados) — mostra "Sem nota" em vez de "—".
+  // Dimensões 8, 9 e 10 não têm nota (são julgadas pelos achados) — traço longo, como no homolog
+  // (Thiago, 23/11/2026: o texto "Sem nota" parecia problema). A explicação fica no title.
   if (d.semNota) {
     return (
-      <Text textStyle="caption" color="fg.muted" title="Esta dimensão não tem nota: ela é julgada pelos achados.">
-        Sem nota
+      <Text textStyle={tamanho} color="fg.subtle" title="Esta dimensão não tem nota: ela é julgada pelos achados." aria-label="Sem nota">
+        —
       </Text>
     )
   }
@@ -472,7 +498,7 @@ export function CabecalhoDimensaoAberta({ d, extras, titulo = 'sectionTitle', ac
         <Text as="h2" textStyle={titulo} color="fg.heading">
           {d.nome}
         </Text>
-        {(d.situacao || d.causaRaiz || d.critica || d.atencao || d.travaAuditoria) && (
+        {(d.situacao || d.causaRaiz || d.critica || d.atencao || d.saudavel || d.travaAuditoria || d.nuncaExecutada || d.emAndamento || d.faltamPremissas) && (
           <Box mt="2">
             {d.situacao ? (
               <Text textStyle="caption" color="fg.muted">

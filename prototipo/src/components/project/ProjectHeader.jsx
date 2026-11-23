@@ -195,7 +195,7 @@ function MaisAcoes({ website, onEditarUrl }) {
               onClick={() => window.open(website, '_blank', 'noopener')}
             />            <Menu.Separator {...menuSeparator} />
             <ItemDuasLinhas value="gerar-boletim" titulo="Gerar boletim para o cliente" apoio="Boletim da análise vigente" />
-            <ItemDuasLinhas value="rodar-analise" titulo="Rodar análise de novo" apoio="Executa as dimensões outra vez" />
+            <ItemDuasLinhas value="rodar-analise" titulo="Processar análise de novo" apoio="Executa as dimensões outra vez" />
           </Menu.Content>
         </Menu.Positioner>
       </Portal>

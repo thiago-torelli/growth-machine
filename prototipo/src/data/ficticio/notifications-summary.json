@@ -1,0 +1,57 @@
+{
+ "data": {
+  "groups": [
+   {
+    "type": "severity:critical:alerts",
+    "count": 287,
+    "severity": "critical"
+   },
+   {
+    "type": "severity:critical:infra",
+    "count": 85,
+    "severity": "critical"
+   },
+   {
+    "type": "dns_fail",
+    "count": 11,
+    "severity": "critical"
+   },
+   {
+    "type": "lead_zeroed",
+    "count": 287,
+    "severity": "critical"
+   },
+   {
+    "type": "site_down",
+    "count": 85,
+    "severity": "critical"
+   },
+   {
+    "type": "ssl_expired",
+    "count": 6,
+    "severity": "critical"
+   },
+   {
+    "type": "ssl_expiring",
+    "count": 11,
+    "severity": "critical"
+   },
+   {
+    "type": "traffic_drop",
+    "count": 232,
+    "severity": "high"
+   },
+   {
+    "type": "action_discarded",
+    "count": 5,
+    "severity": "info"
+   },
+   {
+    "type": "upsell",
+    "count": 595,
+    "severity": "info"
+   }
+  ],
+  "total": 1232
+ }
+}

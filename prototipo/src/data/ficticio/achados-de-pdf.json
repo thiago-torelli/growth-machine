@@ -1,0 +1,63 @@
+{
+ "achados": [
+  {
+   "url": "https://www.modularcontainers.com.br/pdf/apresentacao-comercial.pdf",
+   "url_hash": "54d192586036f18c71512812b3e1f1721121da2c618ad7afd5706f499edde12c",
+   "severidade": "warning",
+   "sinais": [
+    {
+     "sinal": "trafego_google",
+     "cliques": 1,
+     "evidencia": "252 impressões e 1 clique no Google em 180 dias.",
+     "impressoes": 252,
+     "janela_dias": 180
+    }
+   ],
+   "linkado_por": [],
+   "paginas_que_linkam": 0,
+   "gsc": {
+    "cliques": 1,
+    "impressoes": 252
+   },
+   "existe": true,
+   "nao_verificado_por": null,
+   "tamanho_bytes": 4762581
+  }
+ ],
+ "quebrados": [],
+ "resumo": {
+  "fonte_links": "ok",
+  "motivo_links": null,
+  "fonte_gsc": "ok",
+  "motivo_gsc": null,
+  "paginas_lidas": 38,
+  "paginas_nao_lidas": 0,
+  "total_inventariados": 1,
+  "relevantes": 1,
+  "nao_verificados": 0,
+  "total_quebrados": 0,
+  "truncado": false,
+  "severidade": "warning",
+  "contagem": {
+   "casa_palavra": 0,
+   "trafego_google": 1,
+   "linkado_no_corpo": 0
+  },
+  "sinais_nao_avaliados": [],
+  "regua": {
+   "min_impressoes": 1,
+   "janela_gsc_dias": 180,
+   "camadas_que_contam": [
+    "contextual"
+   ]
+  },
+  "ruleset_version": "1.3",
+  "executado_em": "2026-11-06T20:35:43+00:00"
+ },
+ "total": 1,
+ "limite": 500,
+ "truncado": false,
+ "indisponivel": false,
+ "motivo_tecnico": null,
+ "motivo": null
+}

@@ -47,7 +47,7 @@ const DECISAO = {
   adjust_menu: 'Ajustar o menu',
 }
 
-const SEVERIDADE = { critical: 'Crítica', warning: 'Atenção', ok: 'OK' }
+const SEVERIDADE = { critical: 'Crítica', warning: 'Atenção', ok: 'Saudável' } // 'Saudável' = OK do homolog (Thiago, 23/11/2026)
 
 // ── peças ───────────────────────────────────────────────────────────────────
 function TituloSecao({ children }) {
@@ -197,8 +197,9 @@ function OQueEncontramos({ n, detalhe, bloqueada }) {
 const STATUS_EXEC = {
   completed: { label: 'Concluída', tone: 'success' },
   failed: { label: 'Falhou', tone: 'danger' },
-  running: { label: 'Rodando', tone: 'info' },
-  queued: { label: 'Na fila', tone: 'neutral' },
+  running: { label: 'Processando', tone: 'info' }, // "Rodando" no homolog (Thiago, 23/11/2026)
+  pending: { label: 'Na fila', tone: 'info' }, // status da API para a fila
+  queued: { label: 'Na fila', tone: 'info' },
   cancelled: { label: 'Interrompida', tone: 'neutral' },
 }
 // iN do homolog
@@ -317,12 +318,15 @@ function Recolhivel({ titulo, children }) {
   )
 }
 
-function BotaoRodar({ n, temExecucao }) {
-  const rotulo = temExecucao ? 'Reprocessar' : 'Rodar'
+function BotaoRodar({ n, temExecucao, bloqueado = false, ocupado = false }) {
+  // "Processar" no lugar de "Rodar" (Thiago, 23/11/2026) — par com "Reprocessar"
+  const rotulo = temExecucao ? 'Reprocessar' : 'Processar'
+  // Desabilitado com premissa faltando ou com execução em andamento (como no homolog)
+  const ajuda = bloqueado ? 'Faltam premissas para esta dimensão processar' : ocupado ? 'Já existe uma execução em andamento' : undefined
   // D1 tem duas formas de rodar (eN do homolog); as outras, uma só.
-  if (n !== 1) {
+  if (n !== 1 || bloqueado || ocupado) {
     return (
-      <Button size="xs" variant="outline">
+      <Button size="xs" variant="outline" disabled={bloqueado || ocupado} title={ajuda}>
         <Icon name="play" size={12} />
         {rotulo}
       </Button>
@@ -350,7 +354,7 @@ function BotaoRodar({ n, temExecucao }) {
             </Menu.Item>
             <Menu.Item value="com-varredura" {...menuItem} flexDirection="column" alignItems="flex-start" gap="0">
               <Text textStyle="body" fontWeight="600" color="fg.heading">
-                Rodar com nova varredura
+                Processar com nova varredura
               </Text>
               <Text textStyle="caption" color="fg.muted">
                 Varre o site de novo (cobrada pelo DataForSEO)
@@ -363,19 +367,43 @@ function BotaoRodar({ n, temExecucao }) {
   )
 }
 
-function Execucao({ n, execucoes }) {
+// "Falta para esta dimensão processar:" — texto e regra do homolog (premissas obrigatórias não-ok).
+function AvisoPremissas({ faltando }) {
+  return (
+    <Flex gap="2" align="flex-start" px="3" py="2.5" bg="intent.warning.surface" borderWidth="1px" borderColor="intent.warning.border" borderRadius="l2">
+      <Icon name="warning" size={16} color="intent.warning.fg" mt="1px" />
+      <Box>
+        <Text textStyle="bodySm" fontWeight="700" color="fg.heading">
+          Falta para esta dimensão processar:
+        </Text>
+        {faltando.map((p) => (
+          <Text key={p.rotulo} textStyle="bodySm" color="fg.heading">
+            {p.rotulo}
+            {p.detalhe ? ` — ${p.detalhe}` : ''}
+          </Text>
+        ))}
+      </Box>
+    </Flex>
+  )
+}
+
+function Execucao({ n, execucoes, faltamPremissas }) {
   const ultima = execucoes[0]
   const anteriores = execucoes.slice(1)
+  const bloqueado = !!faltamPremissas?.length
   if (!ultima) {
     return (
-      <Flex align="center" justify="space-between" gap="3">
-        <Text textStyle="caption" color="fg.muted">
-          Nunca executada
-        </Text>
-        <BotaoRodar n={n} temExecucao={false} />
+      <Flex direction="column" gap="2">
+        {bloqueado && <AvisoPremissas faltando={faltamPremissas} />}
+        <Flex align="center" justify="space-between" gap="3">
+          {/* Etiqueta cinza, igual à da linha da dimensão (Thiago, 23/11/2026) */}
+          {bloqueado ? <Tag tone="warning" label="Faltam premissas" size="sm" /> : <Tag tone="neutral" label="Nunca executada" size="sm" />}
+          <BotaoRodar n={n} temExecucao={false} bloqueado={bloqueado} />
+        </Flex>
       </Flex>
     )
   }
+  const ocupado = ['running', 'pending', 'queued'].includes(ultima.status)
   const st = STATUS_EXEC[ultima.status] ?? { label: ultima.status, tone: 'neutral' }
   const linha = [mesCurto(ultima.reference_month), quando(ultima), ultima.triggered_by && `por ${ultima.triggered_by}`, duracao(ultima.duration_s)]
     .filter(Boolean)
@@ -383,6 +411,7 @@ function Execucao({ n, execucoes }) {
   return (
     // Pedido do Thiago (18/11/2026): menos espaço vertical (12px → 8px) para o grupo ficar coeso.
     <Flex direction="column" gap="2">
+      {bloqueado && <AvisoPremissas faltando={faltamPremissas} />}
       <Flex align="center" justify="space-between" gap="3" flexWrap="wrap">
         <Flex align="center" gap="2" flexWrap="wrap">
           <Tag tone={st.tone} label={st.label} size="sm" />
@@ -391,7 +420,7 @@ function Execucao({ n, execucoes }) {
             {linha}
           </Text>
         </Flex>
-        <BotaoRodar n={n} temExecucao />
+        <BotaoRodar n={n} temExecucao bloqueado={bloqueado} ocupado={ocupado} />
       </Flex>
       {ultima.status === 'failed' && (
         <Text textStyle="caption" color="intent.danger.fg">
@@ -448,7 +477,7 @@ export function DimensaoAberta({ d, detalhe, execucoes = [], acoes = 0, onVerAco
       </Box>
       <Box borderTopWidth="1px" borderColor="border.subtle" pt="4">
         <TituloSecao>Execução</TituloSecao>
-        <Execucao n={d.n} execucoes={execucoes} />
+        <Execucao n={d.n} execucoes={execucoes} faltamPremissas={d.faltamPremissas} />
       </Box>
     </Flex>
   )

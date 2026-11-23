@@ -34,7 +34,10 @@ Código: `prototipo/src/components/prontuario/Dimensoes.jsx`
 | Crítica | `danger` | Igual ao homolog. |
 | Atenção | `warning` | Igual ao homolog. |
 | Trava auditoria | `danger` | Igual ao homolog. PRD: o Estudo (D1) abaixo de 50% trava as outras dimensões (RF-15). |
-| OK | — | **Não aparece**, para não poluir: a ausência de etiqueta já indica que está bem. |
+| Nunca executada | `neutral` (cinza) | **Desde 23/11/2026.** Antes era um texto solto embaixo do nome; virou etiqueta, no mesmo lugar das outras. |
+| Processando · etapa X de Y / Na fila | `info` (azul) | **Desde 23/11/2026.** Igual ao homolog, que escreve "Rodando"; aqui é "Processando", para casar com o botão "Processar". |
+| Faltam premissas | `warning` (amarelo) | **Desde 23/11/2026.** Igual ao homolog. Dentro da dimensão, aviso "Falta para esta dimensão processar:" com a lista, e o botão desabilitado. |
+| Saudável (OK) | `success`, com bolinha | **Desde 23/11/2026** (antes não aparecia). O homolog escreve "OK"; o designer trocou por "Saudável" porque "OK" é curto demais e some na tela, e "Saudável" usa o mesmo vocabulário da "Saúde técnica". Mostrar um sinal de "está tudo bem" evita que a falta de etiqueta pareça falta de dado. |
 
 - **Peso do texto das etiquetas: semibold (600).** O componente de etiqueta do homolog declara `fontWeight: 600`, mas o `textStyle` (`micro`/`caption`, peso 400) anula esse valor — medido no navegador, aqui e no homolog, em 18/11/2026: as etiquetas saem com peso 400. No protótipo, o `Tag` ganhou a prop `peso`, que aplica o peso num `span` interno. O padrão é 600 em **todas** as etiquetas do protótipo (decisão do designer).
 
@@ -109,17 +112,18 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 - **D2:** linha nova "Conteúdo × padrão da SERP" (o centro da RN-113, que no homolog só aparece nos detalhes técnicos).
 
 ### 2.5c Estados da dimensão inteira (18/11/2026)
-- **Sem nota (D8, D9, D10):** a API manda nota nula por natureza. A lista e o bloco mostram "Sem nota" (sem barra e sem "/100") em vez de "—". O resumo do painel conta "N de 10 rodaram neste ciclo".
-- **Não apurado (a dimensão toda):** etiqueta cinza "Não apurado" na linha/bloco quando a dimensão foi pulada (`status: skipped`, ex.: D5 sem medição) ou a D9 está "sem dado". A severidade (Atenção/OK) é escondida nesse caso, porque não vale.
+- **Sem nota (D8, D9, D10):** a API manda nota nula por natureza. A lista e o bloco mostram um **traço longo "—"**, como no homolog (sem barra e sem "/100"); a explicação fica no texto de ajuda ao passar o mouse. **Desde 23/11/2026** (antes era o texto "Sem nota", que parecia problema). O resumo do painel conta "N de 10 rodaram neste ciclo".
+- **Não apurado (a dimensão toda):** etiqueta cinza "Não apurado" na linha/bloco quando a dimensão foi pulada (`status: skipped`, ex.: D5 sem medição) ou a D9 está "sem dado" **e nenhuma página foi medida**. A severidade (Atenção/OK) é escondida nesse caso, porque não vale.
+  - **D9 com páginas medidas (23/11/2026):** se a D9 vem "sem dado" (0 noites do Sentinela), mas as páginas medidas na hora responderam bem, a linha segue a severidade da API (OK, como no homolog). Só a linha "Noites do Sentinela" fica "Não apurado". **A confirmar com o PO** (pergunta 4).
 - **Bloqueada pelo estudo (RN-88):** com `study_locked`, as dimensões 2 a 10 que não rodaram mostram "Bloqueada pelo estudo (dimensão 1 crítica)" e, abertas, um aviso no lugar dos achados. **Motivo:** no homolog só aparece "Faltam premissas".
 - **Decisão sugerida:** traduzidas no protótipo as decisões que o homolog mostra em inglês: `generate` "Gerar conteúdo novo", `create_linking_package` "Criar pacote de linkagem", `adjust_menu` "Ajustar o menu" (**a confirmar com o PO/dev**). Na D9, usa a frase de `output.decisao_recomendada`.
-- **Dados no protótipo:** botão "Dimensões:" alterna entre projetos reais coletados do homolog (16 com as 10 dimensões; 2380; 1722; 829 com a trava) e o projeto 30.
+- **Dados no protótipo (23/11/2026):** empresa fictícia "Modular Containers", gerada dos dados reais do projeto 30 (`npm run ficticio`). O botão "Visão:" troca a **situação** (típico, tudo com problema, tudo certo, estudo travado, não apurado, execução), não o projeto. Ver `docs/projeto-ficticio.md`.
 
 ### 2.6 Execução
 | Item | Decisão | Motivo |
 |---|---|---|
 | **Linha da execução** | Etiqueta de situação + "mês · data, hora · por quem · duração", em `fg.support`. | Mais contraste que `fg.muted` (pedido do designer). |
-| **Botão Rodar/Reprocessar** | Botão com borda (`variant="outline"`), em vez do botão fantasma pequeno do homolog. Na D1, abre um menu com "Reavaliar sem varredura" e "Rodar com nova varredura (cobrada pelo DataForSEO)". | No homolog a ação fica pouco visível. As duas formas de rodar a D1 vêm do homolog. |
+| **Botão Processar/Reprocessar** | ("Processar" no lugar de "Rodar" desde 23/11/2026, a pedido do designer.) Botão com borda (`variant="outline"`), em vez do botão fantasma pequeno do homolog. Na D1, abre um menu com "Reavaliar sem varredura" e "Rodar com nova varredura (cobrada pelo DataForSEO)". | No homolog a ação fica pouco visível. As duas formas de rodar a D1 vêm do homolog. |
 | **"Etapas desta execução"** | Renomeado de "Etapas da última execução". | Continua correto quando o analista escolhe uma análise passada no cabeçalho da página. |
 | **Linha do tempo das etapas** | Cópia do homolog: "Etapa N de M", barra segmentada (verde concluída / vermelha falhou / azul rodando) e uma etapa por linha com bolinha de status ligada por um traço vertical. | Deixa visível em qual etapa a execução parou ou deu erro. |
 | **Execuções anteriores** | Só uma linha por execução (situação, mês, data, quem, duração, nota ou onde parou). **Sem** linha do tempo nem detalhe. | Para ver o detalhe de uma execução passada, o analista troca a análise no cabeçalho da página. |
@@ -140,3 +144,4 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 1. **Catálogo de Regras de Negócio:** o PO mandou o levantamento das RN-01 a 122 (18/11/2026); ainda falta o texto das RN-EST e RN-SGA (catálogo de 146).
 2. **RN-88:** confirmado pelo levantamento de RNs do PO (18/11/2026): RN-88 é a trava da auditoria pelo Estudo. O homolog usa "RN-88" no "Portão de URLs (limite de 2000)" — rótulo errado no homolog (pergunta para o dev: qual RN rege o limite de URLs?).
 3. **Régua de decisão (RN-04):** faixas de aderência para cada decisão; origem de "Bonificar" e "Enviar ao CS".
+4. **D9 sem noites medidas, mas com páginas boas:** no projeto 30 (nov/2026), o Sentinela não mediu nenhuma noite (0 de 7), mas as 10 páginas medidas na hora responderam em 140 ms em média, sem nenhuma lenta. O homolog mostra a D9 como **OK**; o resumo dela diz "Sem dado de servidor" e a decisão é "Aguardar mais noites de medição". A D9 deve aparecer como OK (as páginas estão boas) ou como "não apurado" (a recorrência, que é o centro da regra, não foi medida)? O protótipo mostra OK.

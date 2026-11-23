@@ -1,0 +1,632 @@
+{
+ "data": {
+  "ainda_nao_rodou": false,
+  "dado_indisponivel": false,
+  "motivo": null,
+  "mes_fechado": "2026-10",
+  "subchecagens": {
+   "10A": {
+    "motivo": null,
+    "situacao": "avaliada"
+   },
+   "10B": {
+    "motivo": null,
+    "situacao": "avaliada"
+   },
+   "10D": {
+    "motivo": null,
+    "situacao": "avaliada"
+   },
+   "10E": {
+    "motivo": null,
+    "situacao": "avaliada"
+   },
+   "lead_zerado": {
+    "motivo": null,
+    "situacao": "avaliada"
+   }
+  },
+  "resumo": {
+   "severidade": "warning",
+   "conta_no_score": true,
+   "executado_em": "2026-11-19T13:07:30+00:00",
+   "tem_formulario": true,
+   "usa_whatsapp": true,
+   "whatsapp_ok": null
+  },
+  "captacao": {
+   "mes_fechado": {
+    "formulario": 9,
+    "whatsapp": 117,
+    "total": 126,
+    "trafego": 997
+   },
+   "media_3_meses": {
+    "formulario": 11.7,
+    "whatsapp": 139.7,
+    "total": 151.4,
+    "trafego": 1211.3
+   },
+   "trafego_minimo": 100,
+   "queda_formulario_pct": 22.9,
+   "queda_trafego_pct": 17.7,
+   "queda": {
+    "motivo": null,
+    "situacao": "avaliada"
+   },
+   "queda_acompanha_trafego": false,
+   "meses_de_historico": 4
+  },
+  "lead_zerado": {
+   "aberto": false,
+   "alerta_id": null,
+   "aberto_em": null,
+   "mensagem": null
+  },
+  "qualidade": {
+   "total": 126,
+   "spam": 119,
+   "percentual": 94.4,
+   "por_motivo": {
+    "duplicado": 117,
+    "email_invalido": 0,
+    "fora_do_perfil": 2,
+    "telefone_invalido": 0
+   },
+   "exemplos": [
+    {
+     "nome": "Jh****** Go***",
+     "canal": "whatsapp",
+     "email": "at*********@b**********.com.br",
+     "motivos": [
+      "duplicado"
+     ],
+     "telefone": "(11) 9****-**92",
+     "recebido_em": "2026-10-01"
+    },
+    {
+     "nome": "DA**** RI*****",
+     "canal": "whatsapp",
+     "email": "at*********@b**********.com.br",
+     "motivos": [
+      "duplicado"
+     ],
+     "telefone": "(11) 9****-**24",
+     "recebido_em": "2026-10-01"
+    },
+    {
+     "nome": "Je*** Ma*****",
+     "canal": "whatsapp",
+     "email": "at*********@b**********.com.br",
+     "motivos": [
+      "duplicado"
+     ],
+     "telefone": "(11) 9****-**52",
+     "recebido_em": "2026-10-01"
+    },
+    {
+     "nome": "Fe****",
+     "canal": "whatsapp",
+     "email": "at*********@b**********.com.br",
+     "motivos": [
+      "duplicado"
+     ],
+     "telefone": "(11) 9****-**76",
+     "recebido_em": "2026-10-01"
+    },
+    {
+     "nome": "Je** Pi**** A*",
+     "canal": "whatsapp",
+     "email": "at*********@b**********.com.br",
+     "motivos": [
+      "duplicado"
+     ],
+     "telefone": "(11) 9****-**12",
+     "recebido_em": "2026-10-02"
+    }
+   ]
+  },
+  "achados": [
+   {
+    "url": null,
+    "tipo": "formulario_nao_detectado",
+    "grupo": null,
+    "decisao": "Revisar detecção",
+    "evidencia": {
+     "paginas_lidas": 38,
+     "leads_de_formulario": 9
+    },
+    "gera_acao": false,
+    "severidade": "warning",
+    "subchecagem": "10B",
+    "motivo_sem_acao": "problema-na-deteccao-do-gm"
+   },
+   {
+    "url": null,
+    "tipo": "spam_alto",
+    "grupo": null,
+    "decisao": "Recomendar CAPTCHA ou honeypot",
+    "evidencia": {
+     "spam": 119,
+     "total": 126,
+     "spam_pct": 94.4,
+     "por_motivo": {
+      "duplicado": 117,
+      "email_invalido": 0,
+      "fora_do_perfil": 2,
+      "telefone_invalido": 0
+     }
+    },
+    "gera_acao": true,
+    "severidade": "warning",
+    "subchecagem": "10E",
+    "motivo_sem_acao": null
+   }
+  ],
+  "paginas": {
+   "situacao": "avaliado",
+   "motivo": null,
+   "lidas": 38,
+   "sem_html": 0,
+   "truncado": false,
+   "itens": [
+    {
+     "url": "https://www.modularcontainers.com.br/",
+     "tipo": "home",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-acoplado",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-adaptado-escritorio",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-adaptado-lanchonete",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-almoxarifado",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-alojamento",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-alojamento-obra",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-arquivo-morto",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-banheiro",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-banheiro-preco",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-chuveiro",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-cozinha",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-dormitorio",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-escritorio-preco",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-frigorifico",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-guarita",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-habitavel",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-habitavel-preco",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-lanchonete",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-lanchonete-a-venda",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-obra",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-painel-sandwich",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-refeitorio",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-refrigerado",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-revestido",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-sala-aula",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-sobreteto",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-stand",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-termo-acustico",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/container-vestiario",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/fabrica-container-escritorio",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/fabrica-containers-habitaveis",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/locacao-container",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/modulo-habitacional-sustentavel-casa-cor",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    },
+    {
+     "url": "https://www.modularcontainers.com.br/venda-container",
+     "tipo": "landing",
+     "formularios": [],
+     "whatsapp": [
+      {
+       "href": null,
+       "situacao": "nao_verificado",
+       "origem": "widget"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

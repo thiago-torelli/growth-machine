@@ -1,0 +1,48 @@
+{
+ "achados": [
+  {
+   "url": "https://www.modularcontainers.com.br/informacoes",
+   "problema": "sem_fontes",
+   "severidade": "warning",
+   "evidencia": "0 link(s) externo(s) no corpo; mínimo 1."
+  },
+  {
+   "url": "https://www.modularcontainers.com.br/noticias",
+   "problema": "sem_fontes",
+   "severidade": "warning",
+   "evidencia": "0 link(s) externo(s) no corpo; mínimo 1."
+  }
+ ],
+ "resumo": {
+  "tema_sensivel": {
+   "base": null,
+   "motivo": null,
+   "sinais": [],
+   "termos": [],
+   "parcial": false,
+   "sensivel": false
+  },
+  "severidade": "warning",
+  "pagina_sobre": {
+   "url": "https://www.modularcontainers.com.br/empresa",
+   "via": "caminho",
+   "encontrada": true
+  },
+  "paginas_informativas_total": 2,
+  "paginas_avaliadas": 2,
+  "truncado": false,
+  "nao_avaliaveis": [],
+  "contagem": {
+   "sem_autor": 0,
+   "sem_fontes": 2
+  },
+  "ruleset_version": "1.3",
+  "executado_em": "2026-11-06T20:35:43+00:00"
+ },
+ "total": 2,
+ "limite": 500,
+ "truncado": false,
+ "indisponivel": false,
+ "motivo_tecnico": null,
+ "motivo": null
+}

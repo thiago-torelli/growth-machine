@@ -1,0 +1,48 @@
+{
+ "data": {
+  "id": 1,
+  "name": "Helena Costa",
+  "email": "admin@growthmachine.local",
+  "company": {
+   "id": 1,
+   "name": "Ideal Marketing"
+  },
+  "roles": [
+   {
+    "slug": "admin",
+    "name": "Administrador"
+   }
+  ],
+  "permissions": [
+   "agentes_ia.configure",
+   "agentes_ia.view",
+   "briefing_estudo.override",
+   "briefing_estudo.validate",
+   "briefing_estudo.view",
+   "carteira.assign_analyst",
+   "carteira.view",
+   "fila_acoes.approve",
+   "fila_acoes.confirm_cs",
+   "fila_acoes.discard",
+   "fila_acoes.export_salesforce",
+   "fila_acoes.view",
+   "fila_frontend.view",
+   "gerencial.calibrate",
+   "gerencial.export",
+   "gerencial.view",
+   "parametrizacao.configure",
+   "parametrizacao.rollback",
+   "parametrizacao.view",
+   "perfis.manage",
+   "perfis.view",
+   "prontuario.generate_bulletin",
+   "prontuario.view",
+   "revisao_conteudo.approve",
+   "revisao_conteudo.view",
+   "sentinela.configure",
+   "sentinela.rollback",
+   "sentinela.view",
+   "validacao.validate"
+  ]
+ }
+}

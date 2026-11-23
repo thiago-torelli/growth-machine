@@ -1,0 +1,52 @@
+{
+ "data": {
+  "current_status": "great",
+  "score_skip": null,
+  "verificacoes": [
+   {
+    "chave": "data_de_implementacao",
+    "situacao": "alerta",
+    "dados": {
+     "data": "2026-05-21"
+    }
+   },
+   {
+    "chave": "contrato_no_relatorio",
+    "situacao": "ok",
+    "dados": {
+     "mpi_plus_project_id": "73",
+     "contract_id": 140
+    }
+   },
+   {
+    "chave": "relatorio_gerado",
+    "situacao": "ok",
+    "dados": {
+     "meses": 5,
+     "ultimo_mes": "2026-10"
+    }
+   },
+   {
+    "chave": "posicionamento",
+    "situacao": "ok",
+    "dados": {
+     "mes_fechado": "2026-10",
+     "meses": 5,
+     "ultimo_mes": "2026-10"
+    }
+   },
+   {
+    "chave": "credencial_dataforseo",
+    "situacao": "ok",
+    "dados": []
+   },
+   {
+    "chave": "pesos_da_regua",
+    "situacao": "ok",
+    "dados": {
+     "soma": 100
+    }
+   }
+  ]
+ }
+}

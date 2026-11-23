@@ -1,0 +1,85 @@
+{
+ "achados": [
+  {
+   "assinatura": "error|regra:must come before any",
+   "mensagem": "The “base” element must come before any “link” or “script” elements in the document.",
+   "tipo": "error",
+   "subtipo": null,
+   "categoria": "estrutura-do-documento",
+   "severidade": "warning",
+   "origem": "template",
+   "paginas_afetadas": 63,
+   "ocorrencias": 63,
+   "gera_acao": true,
+   "motivo_sem_acao": null,
+   "dimensao_dona": null,
+   "termos": [
+    "base",
+    "link",
+    "script"
+   ],
+   "urls": [
+    "https://www.modularcontainers.com.br/",
+    "https://www.modularcontainers.com.br/aluguel-container-bilheteria",
+    "https://www.modularcontainers.com.br/aluguel-container-stand-vendas",
+    "https://www.modularcontainers.com.br/aplicacoes",
+    "https://www.modularcontainers.com.br/modularcontainers-nova-identidade-visual",
+    "https://www.modularcontainers.com.br/clientes",
+    "https://www.modularcontainers.com.br/construcoes-inovadoras-mundo",
+    "https://www.modularcontainers.com.br/construcoes-modulos-habitacionais-jogos-olimpicos",
+    "https://www.modularcontainers.com.br/container-acoplado",
+    "https://www.modularcontainers.com.br/container-adaptado-escritorio"
+   ],
+   "urls_omitidas": 53,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/",
+    "linha": 5922,
+    "coluna": 9,
+    "extrato": ">\n        <base href=\"https://www.modularcontainers.com.br/\">\n     "
+   }
+  },
+  {
+   "assinatura": "error|regra:with computed level",
+   "mensagem": "The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level.",
+   "tipo": "error",
+   "subtipo": null,
+   "categoria": "headings",
+   "severidade": "warning",
+   "origem": "pagina",
+   "paginas_afetadas": 1,
+   "ocorrencias": 1,
+   "gera_acao": true,
+   "motivo_sem_acao": null,
+   "dimensao_dona": null,
+   "termos": [
+    "h3",
+    "h1"
+   ],
+   "urls": [
+    "https://www.modularcontainers.com.br/contato"
+   ],
+   "urls_omitidas": 0,
+   "evidencia": {
+    "url": "https://www.modularcontainers.com.br/contato",
+    "linha": 6220,
+    "coluna": 15,
+    "extrato": "          <h3>Brasmó"
+   }
+  }
+ ],
+ "resumo": {
+  "paginas_avaliadas": 63,
+  "paginas_indisponiveis": 0,
+  "paginas_com_achado": 63,
+  "paginas_sem_achado": 0,
+  "tem_erro_de_template": true,
+  "nota": 0,
+  "severidade": "critical",
+  "executado_em": "2026-11-19T12:46:06+00:00"
+ },
+ "escopo": "acionaveis",
+ "total": 2,
+ "limite": 200,
+ "truncado": false,
+ "motivo": null
+}

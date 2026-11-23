@@ -1,0 +1,30 @@
+{
+ "links": [
+  {
+   "id": 863,
+   "de": "https://www.modularcontainers.com.br/container-escritorio-banheiro",
+   "para": "https://modularcontainers.com.br/container-frigorifico",
+   "anchor_text": "container",
+   "context_snippet": "Um container escritório com banheiro é o que há de mais moderno em termos de containers. O produto proporciona total comodidade nos trabalhos administrativos necessários para que haja uma conclusão mais eficiente das obras realizadas. Com esse container também é possível realizar reuniões em um espaço totalmente equipado e preparado.",
+   "dom_path": "main > div.content > section > article > p > strong > a",
+   "layer": "contextual",
+   "layer_source": "dom"
+  },
+  {
+   "id": 862,
+   "de": "https://www.modularcontainers.com.br/container-termo-acustico",
+   "para": "https://modularcontainers.com.br/container-frigorifico",
+   "anchor_text": "container termo acústico",
+   "context_snippet": "Um produto que contenha a característica ‘termo acústica’ é um material que conta tanto com o isolamento térmico quanto o isolamento acústico em sua fabricação. Com esse revestimento, é possível evitar ruídos ou a reverberação sonora e proteger o ambiente das condições térmicas. O container termo acústico é um dos objetos que mais utiliza esses isolamentos.",
+   "dom_path": "main > div.content > section > article > p > strong > a",
+   "layer": "contextual",
+   "layer_source": "dom"
+  }
+ ],
+ "resumo": {
+  "de_corpo": 2,
+  "de_template": 37,
+  "paginas_com_entrada": 1
+ },
+ "limite": 500
+}

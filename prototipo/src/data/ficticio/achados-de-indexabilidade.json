@@ -1,0 +1,337 @@
+{
+ "indisponivel": false,
+ "motivo": null,
+ "motivo_tecnico": null,
+ "resumo": {
+  "nota": 86.24,
+  "severidade": "ok",
+  "executado_em": "2026-11-19T13:00:28+00:00",
+  "criticos": [],
+  "paginas_relevantes": 38,
+  "paginas_avaliadas": 38,
+  "paginas_indisponiveis": 0,
+  "paginas_sem_achado": 38,
+  "palavras_sem_pagina": 0
+ },
+ "sinais": {
+  "robots": {
+   "url": "https://www.modularcontainers.com.br/robots.txt",
+   "estado": "ok",
+   "conteudo": "User-agent: *\nDisallow: /inc/\nDisallow: /imagens/servicos/thumb/\n\nSitemap: https://www.modularcontainers.com.br/sitemap.xml",
+   "http_status": 200,
+   "bloqueia_o_site": false,
+   "sitemaps_declarados": [
+    "https://www.modularcontainers.com.br/sitemap.xml"
+   ],
+   "sitemaps_declarados_errados": []
+  },
+  "ai_bots": {
+   "robos": [
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "GPTBot"
+    },
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "ClaudeBot"
+    },
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "anthropic-ai"
+    },
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "Google-Extended"
+    },
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "Applebot-Extended"
+    },
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "CCBot"
+    },
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "Meta-ExternalAgent"
+    },
+    {
+     "grupo": "*",
+     "regra": {
+      "line": 2,
+      "text": "Disallow: /inc/"
+     },
+     "situacao": "bloqueado_parcial",
+     "categoria": "treino",
+     "explicito": false,
+     "user_agent": "Bytespider"
+    },
+    {
+     "grupo": "*",
+     "regra": null,
+     "exemplos": [],
+     "situacao": "liberado",
+     "categoria": "citacao",
+     "explicito": false,
+     "user_agent": "OAI-SearchBot",
+     "paginas_testadas": 38,
+     "paginas_bloqueadas": 0
+    },
+    {
+     "grupo": "*",
+     "regra": null,
+     "exemplos": [],
+     "situacao": "liberado",
+     "categoria": "citacao",
+     "explicito": false,
+     "user_agent": "ChatGPT-User",
+     "paginas_testadas": 38,
+     "paginas_bloqueadas": 0
+    },
+    {
+     "grupo": "*",
+     "regra": null,
+     "exemplos": [],
+     "situacao": "liberado",
+     "categoria": "citacao",
+     "explicito": false,
+     "user_agent": "Claude-SearchBot",
+     "paginas_testadas": 38,
+     "paginas_bloqueadas": 0
+    },
+    {
+     "grupo": "*",
+     "regra": null,
+     "exemplos": [],
+     "situacao": "liberado",
+     "categoria": "citacao",
+     "explicito": false,
+     "user_agent": "Claude-User",
+     "paginas_testadas": 38,
+     "paginas_bloqueadas": 0
+    },
+    {
+     "grupo": "*",
+     "regra": null,
+     "exemplos": [],
+     "situacao": "liberado",
+     "categoria": "citacao",
+     "explicito": false,
+     "user_agent": "PerplexityBot",
+     "paginas_testadas": 38,
+     "paginas_bloqueadas": 0
+    },
+    {
+     "grupo": "*",
+     "regra": null,
+     "exemplos": [],
+     "situacao": "liberado",
+     "categoria": "citacao",
+     "explicito": false,
+     "user_agent": "Perplexity-User",
+     "paginas_testadas": 38,
+     "paginas_bloqueadas": 0
+    },
+    {
+     "grupo": "*",
+     "regra": null,
+     "exemplos": [],
+     "situacao": "liberado",
+     "categoria": "citacao",
+     "explicito": false,
+     "user_agent": "DuckAssistBot",
+     "paginas_testadas": 38,
+     "paginas_bloqueadas": 0
+    }
+   ],
+   "motivo": null,
+   "resumo": {
+    "citacao_total": 7,
+    "citacao_liberados": 7,
+    "treino_bloqueados": 0,
+    "citacao_bloqueados_site": 0,
+    "citacao_bloqueados_parcial": 0
+   },
+   "verificado": true
+  },
+  "sitemap": {
+   "estado": "ok",
+   "origem": "robots",
+   "parcial": false,
+   "arquivos_lidos": 1,
+   "tetos_atingidos": [],
+   "urls_declaradas": 73,
+   "precisa_de_limpeza": true,
+   "arquivos_declarados": 1,
+   "urls_nao_verificadas": 0,
+   "urls_verificadas_ao_vivo": 10
+  },
+  "llms_txt": {
+   "presente": false,
+   "verificado": true
+  }
+ },
+ "indicadores": {
+  "noindex_relevant_pages": 0,
+  "broken_urls": 0,
+  "duplicate_urls": 0,
+  "bad_canonical": 0,
+  "blocks_critical_assets": true,
+  "llm_txt_present": false
+ },
+ "problemas_do_site": [
+  {
+   "id": "assets-bloqueados:0058aebb3175",
+   "urls": [
+    "https://www.modularcontainers.com.br/container-almoxarifado",
+    "https://www.modularcontainers.com.br/container-alojamento",
+    "https://www.modularcontainers.com.br/container-banheiro"
+   ],
+   "causa": "Disallow: /inc/",
+   "macro": false,
+   "titulo": "319 arquivos (CSS, JS, fontes ou imagens) bloqueados no robots.txt",
+   "checagem": "assets-bloqueados",
+   "evidencia": {
+    "tipo": "robots",
+    "extra": [
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-stand-vendas-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-bilheteria-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-banheiro-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-obra-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-dormitorio-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-stand-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-adaptado-escritorio-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-lanchonete-a-venda-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-painel-sandwich-01.jpg",
+     "https://www.modularcontainers.com.br/inc/scripts/thumbs.php?w=150&h=150&imagem=https://www.modularcontainers.com.br/imagens/informacoes/container-adaptado-lanchonete-01.jpg"
+    ],
+    "linha": 2,
+    "trecho": "User-agent: *\nDisallow: /inc/"
+   },
+   "gera_acao": true,
+   "severidade": "action",
+   "urls_omitidas": 41,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 44
+  },
+  {
+   "id": "sitemap-url-com-parametro:1267f3e196bb",
+   "urls": [
+    "https://www.modularcontainers.com.br/aplicacoes?var=Guarita",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Escritorio",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Arquivo-Morto",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Almoxarifado",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Dormitorio",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Estande-Vendas",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Chuveiros",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Bilheterias"
+   ],
+   "causa": "Trocar cada URL com parâmetro pelo endereço limpo, ou removê-la do sitemap.",
+   "macro": false,
+   "titulo": "O sitemap lista 8 URLs com parâmetro",
+   "checagem": "sitemap-url-com-parametro",
+   "evidencia": {
+    "tipo": "sitemap",
+    "trecho": "https://www.modularcontainers.com.br/aplicacoes?var=Guarita (var)\nhttps://www.modularcontainers.com.br/aplicacoes?var=Escritorio (var)\nhttps://www.modularcontainers.com.br/aplicacoes?var=Arquivo-Morto (var)\nhttps://www.modularcontainers.com.br/aplicacoes?var=Almoxarifado (var)\nhttps://www.modularcontainers.com.br/aplicacoes?var=Dormitorio (var)\nhttps://www.modularcontainers.com.br/aplicacoes?var=Estande-Vendas (var)\nhttps://www.modularcontainers.com.br/aplicacoes?var=Chuveiros (var)\nhttps://www.modularcontainers.com.br/aplicacoes?var=Bilheterias (var)"
+   },
+   "gera_acao": true,
+   "severidade": "action",
+   "urls_omitidas": 0,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 8
+  },
+  {
+   "id": "sitemap-url-canonical:df9eab6ef6a3",
+   "urls": [
+    "https://www.modularcontainers.com.br/aplicacoes?var=Guarita",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Escritorio",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Arquivo-Morto",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Almoxarifado",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Dormitorio",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Estande-Vendas",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Chuveiros",
+    "https://www.modularcontainers.com.br/aplicacoes?var=Bilheterias"
+   ],
+   "causa": "Listar no sitemap o endereço da canonical, no lugar da URL que aponta para outro endereço.",
+   "macro": false,
+   "titulo": "O sitemap lista 8 URLs que dizem não ser o endereço oficial (canonical)",
+   "checagem": "sitemap-url-canonical",
+   "evidencia": {
+    "tipo": "html",
+    "trecho": "https://www.modularcontainers.com.br/aplicacoes?var=Guarita → canonical https://www.modularcontainers.com.br/aplicacoes\nhttps://www.modularcontainers.com.br/aplicacoes?var=Escritorio → canonical https://www.modularcontainers.com.br/aplicacoes\nhttps://www.modularcontainers.com.br/aplicacoes?var=Arquivo-Morto → canonical https://www.modularcontainers.com.br/aplicacoes\nhttps://www.modularcontainers.com.br/aplicacoes?var=Almoxarifado → canonical https://www.modularcontainers.com.br/aplicacoes\nhttps://www.modularcontainers.com.br/aplicacoes?var=Dormitorio → canonical https://www.modularcontainers.com.br/aplicacoes\nhttps://www.modularcontainers.com.br/aplicacoes?var=Estande-Vendas → canonical https://www.modularcontainers.com.br/aplicacoes\nhttps://www.modularcontainers.com.br/aplicacoes?var=Chuveiros → canonical https://www.modularcontainers.com.br/aplicacoes\nhttps://www.modularcontainers.com.br/aplicacoes?var=Bilheterias → canonical https://www.modularcontainers.com.br/aplicacoes"
+   },
+   "gera_acao": true,
+   "severidade": "action",
+   "urls_omitidas": 0,
+   "motivo_sem_acao": null,
+   "paginas_afetadas": 8
+  },
+  {
+   "id": "llms-txt:f34cb57cc7ea",
+   "urls": [],
+   "causa": null,
+   "macro": false,
+   "titulo": "O site não tem /llms.txt",
+   "checagem": "llms-txt",
+   "evidencia": {
+    "tipo": "http",
+    "trecho": "GET https://www.modularcontainers.com.br/llms.txt → HTTP 404"
+   },
+   "gera_acao": false,
+   "severidade": "opportunity",
+   "urls_omitidas": 0,
+   "motivo_sem_acao": "oportunidade",
+   "paginas_afetadas": 0
+  }
+ ],
+ "problemas_por_pagina": []
+}
