@@ -132,6 +132,15 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 
 ---
 
+## 2b. Responsividade (combinado com o PO em 23/11/2026)
+
+- **Foco: telas de 1024px para cima** (notebook e desktop). **Tablet** (768 a 1023px): só ajustes leves. **Celular: fora do escopo.**
+- **Breakpoints:** os padrão do Chakra UI, iguais aos do homolog (o tema do homolog não define breakpoints próprios): `sm` 480px · `md` 768px · `lg` 1024px · `xl` 1280px · `2xl` 1536px.
+- Hoje o homolog só muda de comportamento em 1024px (abaixo disso, o menu lateral vira gaveta). O protótipo segue igual.
+- **Animação do menu lateral (23/11/2026, diverge do homolog):** no homolog, ao expandir, os textos aparecem num espaço ainda estreito e os ícones "pulam" (na horizontal, porque trocam de centralizado para alinhado à esquerda; e na vertical, porque o título do grupo é mais alto que a linha divisória). No protótipo nada muda de lugar: os ícones ficam fixos, os textos só ficam transparentes (sem quebra de linha) e o título do grupo e a linha divisória ocupam a mesma altura. Efeitos colaterais: o recuo dos itens aumentou 4px (menu com `px` 12px, antes 8px) e, recolhido, o espaço entre os grupos ficou maior (o mesmo do título).
+
+---
+
 ## 3. Divergências com o homolog e perguntas em aberto
 
 **Para o dev:**

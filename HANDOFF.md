@@ -5,7 +5,7 @@ _Atualizado em 23/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 ## ▶ Começar aqui
 
 **Onde paramos (23/11/2026):** o protótipo agora mostra uma **empresa fictícia, "Modular Containers"**, gerada dos dados reais do Brasmódulos (projeto 30), cuja análise de nov/2026 foi reprocessada no homolog em 19/11 com as 10 dimensões. O botão **"Visão:"** (canto inferior direito) troca a **situação**: Típico, Com problema, Tudo certo, Travado, Não apurado e Execução. Tudo está explicado em `docs/projeto-ficticio.md`.
-- **Próximo passo: responsividade da aba Prontuário; depois, a aba Fila de Ações.**
+- **Próximo passo: a aba Fila de Ações.** A responsividade do Prontuário foi conferida em 23/11 (foco ≥ 1024px, combinado com o PO; ver `decisoes-de-design.md` 2b).
 - Os dados fictícios ficam em `prototipo/src/data/ficticio/` (versionados) e funcionam nos dois computadores. Para atualizar a partir do homolog: baixe a API do projeto 30 para `mock-api/` e rode `npm run ficticio`.
 - **Ao falar de algo fora da visão "Típico", diga sempre em qual visão está** (pedido do Thiago).
 - Novidades de design de 23/11 (todas em `docs/decisoes-de-design.md`): etiqueta verde "Saudável" (o OK do homolog); traço longo "—" nas dimensões sem nota (8, 9 e 10); "Nunca executada" como etiqueta cinza; botão "Processar" no lugar de "Rodar"; estados "Processando · etapa X de Y", "Na fila" e "Faltam premissas"; D9 com páginas boas aparece como OK (**pergunta 4 para o PO**).

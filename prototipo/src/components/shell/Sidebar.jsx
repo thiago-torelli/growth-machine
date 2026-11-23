@@ -23,11 +23,18 @@ const NAV = [
 export const LARGURA_MENU = '236px'
 export const LARGURA_MENU_RECOLHIDO = '60px'
 
+// Animação suave (Thiago, 23/11/2026 — no homolog os ícones "pulam" ao expandir):
+// nada muda de lugar entre recolhido e aberto. Os ícones ficam sempre na mesma posição (alinhados à
+// esquerda, já no centro da faixa de 60px), os textos nunca saem da tela — só ficam transparentes e
+// sem quebra de linha — e o título de grupo e a linha divisória ocupam a mesma altura.
+const textoSome = (c) => ({ opacity: c ? 0 : 1, transitionProperty: 'opacity', transitionDuration: 'moderate', whiteSpace: 'nowrap', overflow: 'hidden', 'aria-hidden': c || undefined })
+
 export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
   const c = colapsada
   return (
     <Flex as="aside" direction="column" w={c ? LARGURA_MENU_RECOLHIDO : LARGURA_MENU} h="100%" flexShrink={0} bg="bg.sidebar" color="fg.onSidebar" transitionProperty="width" transitionDuration="moderate" overflow="hidden">
-      <Flex h="56px" align="center" gap="2.5" px={c ? '0' : '4'} justify={c ? 'center' : 'flex-start'} flexShrink={0}>
+      {/* px 16px: o logo (28px) fica centrado na faixa de 60px e não se move ao abrir */}
+      <Flex h="56px" align="center" gap="2.5" px="4" flexShrink={0}>
         <Flex
           w="28px"
           h="28px"
@@ -43,8 +50,7 @@ export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
         >
           GM
         </Flex>
-        {!c && (
-        <Box minW={0}>
+        <Box minW={0} {...textoSome(c)}>
           <Text textStyle="cardTitle" color="fg.onSidebarStrong" lineHeight="1.2" truncate>
             Growth Machine
           </Text>
@@ -52,18 +58,20 @@ export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
             Método MPI
           </Text>
         </Box>
-        )}
       </Flex>
 
-      <Box as="nav" aria-label="Navegação principal" flex="1" overflowY="auto" px="2" pb="4">
+      {/* px 12px (homolog: 8px) + item 10px: ícone de 17px centrado na faixa de 60px */}
+      <Box as="nav" aria-label="Navegação principal" flex="1" overflowY="auto" overflowX="hidden" px="3" pb="4">
         {NAV.map((item, i) => {
           if (item.group) {
-            // Recolhido: o título do grupo vira uma linha
-            if (c) return <Box key={`g${i}`} h="1px" bg="border.onSidebar" mx="2" my="3" />
+            // Mesma altura nos dois estados: aberto mostra o título; recolhido, uma linha no mesmo lugar
             return (
-              <Text key={`g${i}`} textStyle="micro" fontFamily="heading" fontWeight="600" color="fg.onSidebarMuted" px="2.5" pt="5" pb="1.5">
-                {item.group}
-              </Text>
+              <Box key={`g${i}`} position="relative" pt="5" pb="1.5">
+                <Text textStyle="micro" fontFamily="heading" fontWeight="600" color="fg.onSidebarMuted" px="2.5" {...textoSome(c)}>
+                  {item.group}
+                </Text>
+                <Box position="absolute" left="2" w="20px" top="calc(50% + 7px)" h="1px" bg="border.onSidebar" opacity={c ? 1 : 0} transitionProperty="opacity" transitionDuration="moderate" />
+              </Box>
             )
           }
           const active = item.id === activeId
@@ -74,7 +82,6 @@ export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
               href="#"
               onClick={onNavigate}
               title={c ? item.label : undefined}
-              justifyContent={c ? 'center' : 'flex-start'}
               align="center"
               gap="2.5"
               h="36px"
@@ -92,11 +99,9 @@ export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
               _hover={{ bg: 'bg.sidebarHover', color: 'fg.onSidebarStrong' }}
             >
               <Icon name={item.icon} size={17} />
-              {!c && (
-                <Box as="span" flex="1" minW={0} truncate>
-                  {item.label}
-                </Box>
-              )}
+              <Box as="span" flex="1" minW={0} {...textoSome(c)}>
+                {item.label}
+              </Box>
             </Flex>
           )
         })}
