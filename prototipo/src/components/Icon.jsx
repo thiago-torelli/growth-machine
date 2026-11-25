@@ -16,6 +16,7 @@ import {
   LuFiles,
   LuGlobe,
   LuLayoutTemplate,
+  LuLink,
   LuLayoutDashboard,
   LuLayoutGrid,
   LuLayoutList,
@@ -75,6 +76,7 @@ const ICONS = {
   template: LuLayoutTemplate,
   'external-link': LuExternalLink,
   'arrow-up-down': LuArrowUpDown, // botão "Ordenar"
+  link: LuLink, // elo entre ações "Executar junto"
   // tendência da nota (subiu / desceu / igual)
   'trend-up': LuTrendingUp,
   'trend-down': LuTrendingDown,

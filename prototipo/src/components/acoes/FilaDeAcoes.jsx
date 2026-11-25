@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Button, Flex, Grid, Menu, Portal, Text, Textarea } from '@chakra-ui/react'
+import { Box, Button, Flex, Grid, Menu, Portal, Text, Textarea, Tooltip } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
 import { menuContent, menuItem, menuItemSelected } from '../project/menuStyles.js'
@@ -642,31 +642,107 @@ function ItemB({ a, ativo, onClick, decidida, noGrupo = false }) {
   )
 }
 
-// ── "Executar junto" na B (Thiago, 25/11/2026) ───────────────────────────────
-// Ações da MESMA página que o back manda num pacote obrigatório (bloco `mandatory_package`, 2+ ações)
-// ficam PRÓXIMAS na lista: cabeçalho com a página + "Executar junto · N ações", e uma linha vertical
-// ligando as ações. Cada ação continua com a própria seleção e o próprio Aprovar/Descartar, igual ao
-// homolog (conferido pelo Thiago em 25/11/2026). No painel, BlocoJunto lista as outras ações do pacote.
-// Com 1 ação só no pacote, o homolog mostra a etiqueta "Executar junto" mesmo assim; aqui não, porque
-// não há nada para juntar.
+// ── Grupos por página na B (Thiago, 25/11/2026) ──────────────────────────────
+// A API já junta as ações da MESMA página e ordena a página pela ação mais urgente; por isso uma Baixa
+// pode aparecer logo abaixo de uma Média. Agora isso fica visível: toda página com 2+ ações vira um
+// GRUPO na lista (cabeçalho com o ícone de página, o caminho e "N ações nesta página"; itens recuados,
+// ligados por uma linha à esquerda).
+// Quando o back manda ações como pacote obrigatório (`mandatory_package`) = "Executar junto": estão
+// LIGADAS e devem ser feitas ao mesmo tempo. Esse trecho da linha fica azul, com um elo de corrente
+// entre as ações, e o "Executar junto" aparece numa dica (tooltip) ao passar o mouse na linha azul ou
+// no elo — sem etiqueta no cabeçalho (Thiago, 25/11/2026).
+// Cada ação continua com a própria seleção e o próprio Aprovar/Descartar, igual ao homolog.
 const RECUO_GRUPO = 40 // px — o item começa à direita da linha do grupo
-function GrupoJunto({ g, children }) {
+const X_LINHA = 25 // px — centro da linha (alinhado ao ícone do cabeçalho)
+const Y_BOLINHA = 20 // px — centro da bolinha no item (py 10px + mt 6px + 4px)
+const VAO = 6 // px — o "respiro" sem linha antes e depois do trecho azul
+const DICA_JUNTO = 'Executar junto: estas ações são da mesma página e devem ser feitas ao mesmo tempo.'
+
+// Dica (tooltip) do "Executar junto", usada na linha azul e no elo
+function DicaJunto({ children }) {
+  return (
+    <Tooltip.Root openDelay={150} closeDelay={50} positioning={{ placement: 'right' }}>
+      <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+      <Portal>
+        <Tooltip.Positioner>
+          <Tooltip.Content maxW="260px" textStyle="caption">
+            {DICA_JUNTO}
+          </Tooltip.Content>
+        </Tooltip.Positioner>
+      </Portal>
+    </Tooltip.Root>
+  )
+}
+
+// A linha é montada AÇÃO POR AÇÃO, porque numa mesma página podem existir ações soltas e ligadas.
+// Ex.: Crítica solta, 2 Médias ligadas, Baixa solta:
+//   cinza desce do cabeçalho e passa pela 1ª ação  →  vão de 6px um pouco acima da bolinha da 2ª
+//   →  azul começa NA ALTURA DA BOLINHA da 2ª, com o elo entre a 2ª e a 3ª, e termina na bolinha da 3ª
+//   →  vão de 6px  →  a linha volta cinza até a bolinha da 4ª (a última).
+function LinhaSegmentada({ elos, children }) {
+  const itens = Array.isArray(children) ? children : [children]
+  const n = itens.length
+  const cinza = (props) => <Box position="absolute" left={`${X_LINHA}px`} w="2px" borderRadius="full" bg="border.emphasized" pointerEvents="none" zIndex="0" {...props} />
+  // azul: área de 12px para o mouse (a linha tem só 2px), com a dica do "Executar junto"
+  const azul = (props) => (
+    <DicaJunto>
+      <Box position="absolute" left={`${X_LINHA - 5}px`} w="12px" zIndex="1" cursor="help" {...props}>
+        <Box position="absolute" left="5px" top="0" bottom="0" w="2px" borderRadius="full" bg="intent.info.solid" />
+      </Box>
+    </DicaJunto>
+  )
+  return itens.map((item, i) => {
+    const e = elos?.[i]
+    const ant = i > 0 ? elos?.[i - 1] : undefined
+    const prox = i < n - 1 ? elos?.[i + 1] : undefined
+    const seguido = e && e === ant // continua a corrente da ação de cima
+    const comeca = e && e !== ant // primeira ação de uma corrente
+    let cima
+    if (seguido) cima = azul({ top: 0, h: `${Y_BOLINHA}px` })
+    else if (comeca) cima = cinza({ top: 0, h: `${Y_BOLINHA - VAO}px` })
+    else cima = cinza({ top: 0, h: `${Y_BOLINHA}px` })
+    let baixo = null
+    if (e && prox === e) baixo = azul({ top: `${Y_BOLINHA}px`, bottom: 0 })
+    // fim da corrente: o cinza volta logo abaixo da bolinha, com o MESMO vão de cima
+    else if (e && i < n - 1) baixo = cinza({ top: `${Y_BOLINHA + VAO}px`, bottom: 0 })
+    else if (!e && i < n - 1) baixo = cinza({ top: `${Y_BOLINHA}px`, bottom: 0 })
+    return (
+      <Box key={item.key ?? i} position="relative">
+        {cima}
+        {baixo}
+        {seguido && (
+          <DicaJunto>
+            <Flex position="absolute" left={`${X_LINHA - 10}px`} top="-11px" zIndex="2" w="22px" h="22px" align="center" justify="center" borderRadius="full" bg="bg.panel" borderWidth="1px" borderColor="intent.info.border" cursor="help" aria-label={DICA_JUNTO}>
+              <Icon name="link" size={12} color="intent.info.fg" />
+            </Flex>
+          </DicaJunto>
+        )}
+        {item}
+      </Box>
+    )
+  })
+}
+
+function GrupoPagina({ g, children }) {
   const pag = g.acoes[0] ? onde(g.acoes[0]).texto : g.titulo
   return (
-    <Box position="relative" borderTopWidth="1px" borderColor="border.subtle">
+    // isolation: as camadas da linha azul e do elo ficam DENTRO do grupo e não passam por cima do
+    // cabeçalho fixo da dimensão nem da faixa acima dele ao rolar
+    <Box position="relative" borderTopWidth="1px" borderColor="border.subtle" isolation="isolate">
+      {/* cabeçalho: ícone de página + caminho + quantas ações (sem etiqueta de "Executar junto") */}
       <Flex align="center" gap="2" flexWrap="wrap" pl="19px" pr="4" pt="2.5" pb="1">
-        <Icon name="workflow" size={14} color="fg.muted" style={{ flexShrink: 0 }} />
+        <Icon name="file" size={14} color="fg.muted" style={{ flexShrink: 0 }} />
         <Text textStyle="caption" color="fg.heading" truncate title={pag} minW={0}>
           <Text as="span" fontWeight="600">
             {pag}
           </Text>
         </Text>
-        <Tag tone="info" label={`Executar junto · ${g.acoes.length} ações`} size="sm" title="Ações da mesma página: fazer de uma vez." />
+        <Text textStyle="caption" color="fg.muted">
+          {g.acoes.length} ações nesta página
+        </Text>
       </Flex>
-      {/* a linha que liga as ações do grupo, saindo do ícone */}
-      <Box position="relative" css={{ '& > button': { borderTopColor: 'transparent' } }}>
-        <Box position="absolute" left="25px" top="0" bottom="22px" w="2px" borderRadius="full" bg="border.emphasized" pointerEvents="none" zIndex="0" />
-        {children}
+      <Box position="relative" css={{ '& button': { borderTopColor: 'transparent' } }}>
+        <LinhaSegmentada elos={g.elos}>{children}</LinhaSegmentada>
       </Box>
     </Box>
   )
@@ -842,8 +918,11 @@ function VariacaoLeitura({ secoes, decisoes, ...dec }) {
   const { resumo } = ativa ? partes(ativa) : {}
   // Outras ações do mesmo pacote "Executar junto" da ativa
   const juntoCom = (a) => {
-    const g = secoes.flatMap((s) => s.grupos).find((x) => x.juntas && x.acoes.some((y) => y.id === a.id))
-    return g ? g.acoes.filter((y) => y.id !== a.id) : []
+    // só as do MESMO pacote (elo): na página podem existir ações soltas
+    const g = secoes.flatMap((s) => s.grupos).find((x) => x.acoes.some((y) => y.id === a.id))
+    if (!g) return []
+    const elo = g.elos[g.acoes.findIndex((y) => y.id === a.id)]
+    return elo ? g.acoes.filter((y, k) => g.elos[k] === elo && y.id !== a.id) : []
   }
   return (
     <Grid templateColumns={{ base: '1fr', lg: 'minmax(300px, 2fr) 3fr' }} gap="4" alignItems="start">
@@ -852,11 +931,11 @@ function VariacaoLeitura({ secoes, decisoes, ...dec }) {
         {secoes.map((s) => (
           <SecaoB key={s.dimensao} s={s} aberta={!fechadas.has(s.dimensao)} onAlternar={() => alternar(s.dimensao)}>
             {s.grupos.map((g) => {
-              const itens = g.acoes.map((a) => <ItemB key={a.id} a={a} ativo={a.id === ativa?.id} decidida={decisoes[a.id]?.estado} onClick={() => setAtivaId(a.id)} noGrupo={g.juntas} />)
-              return g.juntas ? (
-                <GrupoJunto key={g.id} g={g}>
+              const itens = g.acoes.map((a) => <ItemB key={a.id} a={a} ativo={a.id === ativa?.id} decidida={decisoes[a.id]?.estado} onClick={() => setAtivaId(a.id)} noGrupo={g.mesmaPagina} />)
+              return g.mesmaPagina ? (
+                <GrupoPagina key={g.id} g={g}>
                   {itens}
-                </GrupoJunto>
+                </GrupoPagina>
               ) : (
                 itens
               )
@@ -923,15 +1002,40 @@ export function FilaDeAcoes({ dados, variacao = 'leitura' }) {
     const est = FILTROS.find((f) => f.chave === filtro)?.estado
     const filtradas = (dados?.secoes ?? [])
       .map((s) => {
-        const grupos = (s.blocos ?? [])
-          .map((b) => ({
-            id: b.id ?? `${s.dimensao}-${b.prioridade}`,
+        // 1. blocos da API, só com as ações do filtro ativo
+        const blocos = (s.blocos ?? [])
+          .map((b, k) => ({
+            // alguns blocos vêm sem id e sem prioridade: a posição garante uma chave única
+            id: b.id ?? `${s.dimensao}-${b.prioridade ?? 'b'}-${k}`,
             titulo: b.titulo ? partes({ descricao: b.titulo }).resumo : null,
-            juntas: b.tipo === 'mandatory_package' && (b.acoes?.length ?? 0) > 1,
+            pacote: b.tipo === 'mandatory_package',
             // Na lista "Pendentes", as decididas continuam à vista (com "Desfazer") até trocar de filtro
             acoes: (b.acoes ?? []).filter((a) => (filtro === 'pendentes' ? a.estado === 'pending' : estadoDe(a, decisoes) === est)),
           }))
-          .filter((g) => g.acoes.length)
+          .filter((b) => b.acoes.length)
+        // 2. junta os blocos da MESMA página num grupo só, na posição do primeiro (Thiago, 25/11/2026).
+        //    Cada ação guarda o `elo` do pacote "Executar junto" a que pertence (só se o pacote tiver 2+
+        //    ações dentro do filtro); as ações de um pacote ficam sempre seguidas.
+        const grupos = []
+        const posicao = new Map()
+        for (const b of blocos) {
+          const elo = b.pacote && b.acoes.length > 1 ? b.id : null
+          const itens = b.acoes.map((a) => ({ a, elo }))
+          if (b.titulo && posicao.has(b.titulo)) {
+            grupos[posicao.get(b.titulo)].itens.push(...itens)
+            continue
+          }
+          if (b.titulo) posicao.set(b.titulo, grupos.length)
+          grupos.push({ id: b.id, titulo: b.titulo, itens })
+        }
+        for (const g of grupos) {
+          g.acoes = g.itens.map((x) => x.a)
+          g.elos = g.itens.map((x) => x.elo)
+          g.juntas = g.elos.some(Boolean)
+          // página com 2+ ações (ligadas ou não): vira grupo na lista B
+          g.mesmaPagina = !!g.titulo && g.acoes.length > 1
+          delete g.itens
+        }
         const acoes = grupos.flatMap((g) => g.acoes)
         return { ...s, grupos, acoes, causa_raiz: acoes.some((a) => a.causa_raiz) }
       })
