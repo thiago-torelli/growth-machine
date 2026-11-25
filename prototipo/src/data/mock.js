@@ -4,14 +4,22 @@
 //
 // VISÕES (Thiago, 23/11/2026): o protótipo não mostra projetos reais diferentes, e sim SITUAÇÕES da
 // mesma empresa, para o dev ver "como fica a tela quando…". Cada visão é montada em visoes.js.
-import projectRes from './ficticio/projeto.json'
-import analysisRes from './ficticio/analysis.json'
-import actionsRes from './ficticio/actions.json'
-import runsRes from './ficticio/dimension-runs.json'
+import projectJson from './ficticio/projeto.json'
+import analysisJson from './ficticio/analysis.json'
+import actionsJson from './ficticio/actions.json'
+import runsJson from './ficticio/dimension-runs.json'
 import userRes from './ficticio/user.json'
 import notificationsRes from './ficticio/notifications-summary.json'
-import podaRes from './ficticio/achados-de-poda.json'
+import podaJson from './ficticio/achados-de-poda.json'
 import { ANALISTAS_TESTE } from './analistas-teste.js'
+import { semRegrasEmTudo } from './semRegras.js'
+
+// Nenhum "RN-…" na tela: os textos da API passam pela limpeza antes de chegar aos componentes.
+const projectRes = semRegrasEmTudo(projectJson)
+const analysisRes = semRegrasEmTudo(analysisJson)
+const actionsRes = semRegrasEmTudo(actionsJson)
+const runsRes = semRegrasEmTudo(runsJson)
+const podaRes = semRegrasEmTudo(podaJson)
 
 export const project = projectRes.data
 

@@ -1,6 +1,7 @@
 import { chakra } from '@chakra-ui/react'
 import {
   LuArrowRight,
+  LuArrowUpDown,
   LuBadgeCheck,
   LuBell,
   LuBrainCircuit,
@@ -73,6 +74,7 @@ const ICONS = {
   globe: LuGlobe,
   template: LuLayoutTemplate,
   'external-link': LuExternalLink,
+  'arrow-up-down': LuArrowUpDown, // botão "Ordenar"
   // tendência da nota (subiu / desceu / igual)
   'trend-up': LuTrendingUp,
   'trend-down': LuTrendingDown,

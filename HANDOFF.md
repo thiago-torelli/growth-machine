@@ -1,15 +1,24 @@
 # HANDOFF — Growth Machine (redesign do front)
 
-_Atualizado em 23/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra frente o trabalho segue no **Orca**._
+_Atualizado em 25/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra frente o trabalho segue no **Orca**._
 
 ## ▶ Começar aqui
 
-**Onde paramos (23/11/2026, fim do dia):**
+**Onde paramos (25/11/2026):** ajustes da **Fila de Ações (B · Leitura)**, todos em `docs/decisoes-de-design.md` 2d:
+- cabeçalho das dimensões **2 · Sobretítulo** (as versões 1 e 3 foram removidas), com o total de ações em semibold, fundo cinza sempre e **fixo no topo** enquanto a lista da dimensão rola (cantos redondos);
+- abrir e fechar as dimensões com a animação do Prontuário; botão **"Ordenar:"** (Mais críticas primeiro · Dimensão 1 a 10). A ordem da API é, na prática, por gravidade;
+- o porquê das ações de conteúdo **organizado por termo** (decisão, gravidade, Na SERP, cobertura, lacunas, leitura do agente), sem o título "Por que esta ação existe";
+- **"Executar junto"**: 2+ ações da mesma página viram um item só, aprovado ou descartado inteiro (**pergunta 6 para o PO**: dá para aprovar um ponto e o outro não?); "N textos" na lista;
+- etiqueta "Referente à análise anterior: setembro/2026"; **nenhum "RN-…" aparece na tela** (`prototipo/src/data/semRegras.js`);
+- Prontuário: "Ver na Poda" no canto superior direito do bloco Peso morto.
+- **Próximo passo:** o Thiago segue conferindo a Fila de Ações; perguntas 5 e 6 para o PO.
+
+**Antes (23/11/2026, fim do dia):**
 - **Prontuário:**
   - entrou o bloco **Peso morto**, o último da Visão geral, que leva à Poda;
   - entrou a seção **Poda**, recolhível e fechada no início, com tabela de 25 linhas e paginação copiada do homolog (`components/Paginacao.jsx`).
 - **Fila de Ações** (`components/acoes/`): o Thiago escolheu a **variação B · Leitura**, com a lista à esquerda e o painel de detalhe ao lado, e ela já abre por padrão.
-  - **Próximo passo:** o Thiago escolhe uma das 3 versões do cabeçalho das dimensões no botão **"Cabeçalho:"** (1 · Quadrado, 2 · Sobretítulo, 3 · Barra) e continua os ajustes da Fila.
+  - (25/11: escolhida a versão 2 · Sobretítulo do cabeçalho das dimensões.)
   - Decisões e motivos: `docs/decisoes-de-design.md` 2c e 2d. Inventário do homolog: `docs/fila-de-acoes-inventario.md`.
   - **Pergunta 5 para o PO:** para onde vai a ação aprovada.
 - Ainda é um espaço reservado: "Detalhes técnicos: rastreamento do site", no Prontuário.

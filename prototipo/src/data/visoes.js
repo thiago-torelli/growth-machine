@@ -398,7 +398,7 @@ export const VISOES = [
   { valor: 'tipico', rotulo: 'Típico', descricao: 'Projeto típico: mistura de críticas, atenção e OK (dados reais + Visão geral fictícia)', montar: comPoda('tipico', tipico) },
   { valor: 'problema', rotulo: 'Com problema', descricao: 'Todas as dimensões com problema em todas as linhas (FICTÍCIO)', montar: comPoda('problema', tudoComProblema) },
   { valor: 'certo', rotulo: 'Tudo certo', descricao: 'Todas as dimensões saudáveis, sem problemas (FICTÍCIO)', montar: comPoda('certo', tudoCerto) },
-  { valor: 'travado', rotulo: 'Travado', descricao: 'Estudo crítico trava a auditoria das dimensões 2 a 10 (RN-88)', montar: comPoda('travado', estudoTravado) },
+  { valor: 'travado', rotulo: 'Travado', descricao: 'Estudo crítico trava a auditoria das dimensões 2 a 10', montar: comPoda('travado', estudoTravado) },
   { valor: 'naoApurado', rotulo: 'Não apurado', descricao: 'Dimensões e linhas que rodaram mas não conseguiram medir', montar: comPoda('naoApurado', naoApurado) },
   { valor: 'execucao', rotulo: 'Execução', descricao: 'Processando, na fila, falhou, interrompida, faltam premissas e nunca executada', montar: comPoda('execucao', execucao) },
 ]

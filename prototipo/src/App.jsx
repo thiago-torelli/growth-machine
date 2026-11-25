@@ -58,7 +58,6 @@ export default function App() {
   const [visao, setVisao] = useState(VISOES[0].valor)
   // Fila de Ações — duas variações em teste (Thiago, 23/11/2026): 'lista' (abre na linha) · 'leitura' (painel ao lado)
   const [variacaoAcoes, setVariacaoAcoes] = useState('leitura') // B escolhida (23/11/2026)
-  const [cabecalhoAcoes, setCabecalhoAcoes] = useState('quadrado')
   // Poda recolhível, começa fechada (igual ao homolog). O Peso morto abre e desce até ela.
   const [podaAberta, setPodaAberta] = useState(false)
   const irParaPoda = () => {
@@ -143,7 +142,7 @@ export default function App() {
               />}
             {/* Poda: recolhível, começa fechada, abaixo das Dimensões (Thiago, 23/11/2026) */}
             {aba === 'prontuario' && paginaDimensao == null && <Poda key={visao} dados={fonte.poda} aberta={podaAberta} onAlternar={() => setPodaAberta((v) => !v)} />}
-            {aba === 'acoes' && <FilaDeAcoes dados={acoesDados} variacao={variacaoAcoes} cabecalho={cabecalhoAcoes} />}
+            {aba === 'acoes' && <FilaDeAcoes dados={acoesDados} variacao={variacaoAcoes} />}
             {paginaDimensao == null && aba !== 'acoes' && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
               <Text textStyle="body" color="fg.muted">
                 {aba === 'prontuario' ? 'Detalhes técnicos: rastreamento do site (próxima etapa)' : `Conteúdo da aba ${rotulo} (fora deste protótipo)`}
@@ -165,21 +164,6 @@ export default function App() {
                 { valor: 'leitura', rotulo: 'B · Leitura', descricao: 'Lista à esquerda, leitura e decisão no painel ao lado' },
               ],
             },
-            // Cabeçalho das dimensões na lista da B — 3 versões (Thiago, 23/11/2026)
-            ...(variacaoAcoes === 'leitura'
-              ? [
-                  {
-                    titulo: 'Cabeçalho:',
-                    valor: cabecalhoAcoes,
-                    onChange: setCabecalhoAcoes,
-                    opcoes: [
-                      { valor: 'quadrado', rotulo: '1 · Quadrado', descricao: 'Número num quadradinho; gravidades em pontos coloridos' },
-                      { valor: 'sobretitulo', rotulo: '2 · Sobretítulo', descricao: '"DIMENSÃO 2" pequeno em cima do nome' },
-                      { valor: 'barra', rotulo: '3 · Barra', descricao: 'Barrinha com a proporção das gravidades' },
-                    ],
-                  },
-                ]
-              : []),
           ]}
         />
       )}

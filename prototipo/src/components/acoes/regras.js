@@ -128,6 +128,11 @@ export const mesCurto = (ref) => {
   const [ano, mes] = String(ref ?? '').split('-')
   return ano && mes ? `${MESES[Number(mes) - 1]}/${ano}` : null
 }
+const MESES_EXTENSO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+export const mesExtenso = (ref) => {
+  const [ano, mes] = String(ref ?? '').split('-')
+  return ano && mes ? `${MESES_EXTENSO[Number(mes) - 1]}/${ano}` : null
+}
 
 // "21 críticas · 20 médias · 9 baixas" — TODAS as severidades (no homolog, só a mais alta)
 export function resumoSeveridades(sev = {}) {

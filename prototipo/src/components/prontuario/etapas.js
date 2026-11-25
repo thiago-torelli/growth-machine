@@ -330,7 +330,7 @@ export const ETAPAS = {
           return {
             total: inalc ? plural(inalc, 'página não alcançada a partir da home', 'páginas não alcançadas a partir da home') : 'Medida a partir da home',
             estado: 'nao_julgada',
-            motivo: 'Sem profundidade máxima cadastrada na régua (RN-122)',
+            motivo: 'Sem profundidade máxima cadastrada na régua', // regra RN-122 (não aparece na tela)
           }
         }
         return { total: 'Medida a partir da home', problemas: inalc, detalhe: inalc ? plural(inalc, 'página inalcançável', 'páginas inalcançáveis') : null }

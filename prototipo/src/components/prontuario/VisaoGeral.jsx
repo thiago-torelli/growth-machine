@@ -119,9 +119,21 @@ function Titulo({ v }) {
 function Nota({ n, grande = true }) {
   return (
     <Box>
-      <Text textStyle="caption" color="fg.muted" mb="1">
-        {n.rotulo}
-      </Text>
+      {/* "Ver na Poda" no canto superior direito, na linha do rótulo (Thiago, 25/11/2026): antes ficava
+          embaixo e deixava os 4 blocos mais altos que o necessário */}
+      <Flex align="baseline" justify="space-between" gap="2" mb="1">
+        <Text textStyle="caption" color="fg.muted">
+          {n.rotulo}
+        </Text>
+        {n.irParaPoda && (
+          <Flex align="center" gap="0.5" textStyle="caption" color="fg.link" flexShrink={0}>
+            <Text as="span" fontWeight="600">
+              Ver na Poda
+            </Text>
+            <Icon name="arrow-right" size={12} transform="rotate(90deg)" />
+          </Flex>
+        )}
+      </Flex>
       <Flex align="baseline" gap="2" flexWrap="wrap">
         <Text textStyle={grande && !n.semNumero ? 'hero' : 'metric'} color={n.cor}>
           {n.valor}
@@ -137,12 +149,6 @@ function Nota({ n, grande = true }) {
         <Text textStyle="caption" color="fg.muted" mt="1">
           {n.apoio}
         </Text>
-      )}
-      {n.irParaPoda && (
-        <Flex align="center" gap="0.5" mt="1" textStyle="caption" fontWeight="600" color="fg.link">
-          Ver na Poda
-          <Icon name="arrow-right" size={12} transform="rotate(90deg)" />
-        </Flex>
       )}
     </Box>
   )

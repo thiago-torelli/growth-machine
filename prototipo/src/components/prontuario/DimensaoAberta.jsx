@@ -152,7 +152,7 @@ function OQueEncontramos({ n, detalhe, bloqueada }) {
           <Text as="span" fontWeight="700">
             Bloqueada pelo estudo.
           </Text>{' '}
-          A Dimensão 1 está crítica e trava a auditoria das outras dimensões até o estudo ser refeito no MPI Plus (RN-88).
+          A Dimensão 1 está crítica e trava a auditoria das outras dimensões até o estudo ser refeito no MPI Plus.
         </Text>
       </Flex>
     )
