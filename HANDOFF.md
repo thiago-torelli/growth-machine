@@ -8,10 +8,10 @@ _Atualizado em 25/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 - cabeçalho das dimensões **2 · Sobretítulo** (as versões 1 e 3 foram removidas), com o total de ações em semibold, fundo cinza sempre e **fixo no topo** enquanto a lista da dimensão rola (cantos redondos);
 - abrir e fechar as dimensões com a animação do Prontuário; botão **"Ordenar:"** (Mais críticas primeiro · Dimensão 1 a 10). A ordem da API é, na prática, por gravidade;
 - o porquê das ações de conteúdo **organizado por termo** (decisão, gravidade, Na SERP, cobertura, lacunas, leitura do agente), sem o título "Por que esta ação existe";
-- **"Executar junto"**: 2+ ações da mesma página viram um item só, aprovado ou descartado inteiro (**pergunta 6 para o PO**: dá para aprovar um ponto e o outro não?); "N textos" na lista;
+- **"Executar junto"**: 2+ ações da mesma página ficam próximas na lista (cabeçalho da página + linha ligando), mas cada uma com a própria seleção e decisão, igual ao homolog; "N textos" na lista;
 - etiqueta "Referente à análise anterior: setembro/2026"; **nenhum "RN-…" aparece na tela** (`prototipo/src/data/semRegras.js`);
 - Prontuário: "Ver na Poda" no canto superior direito do bloco Peso morto.
-- **Próximo passo:** o Thiago segue conferindo a Fila de Ações; perguntas 5 e 6 para o PO.
+- **Próximo passo:** o Thiago segue conferindo a Fila de Ações; pergunta 5 para o PO (a 6 ficou menos urgente).
 
 **Antes (23/11/2026, fim do dia):**
 - **Prontuário:**

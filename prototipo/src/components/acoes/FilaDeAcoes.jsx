@@ -3,7 +3,7 @@ import { Box, Button, Flex, Grid, Menu, Portal, Text, Textarea } from '@chakra-u
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
 import { menuContent, menuItem, menuItemSelected } from '../project/menuStyles.js'
-import { ESTADO, FILTROS, MIN_MOTIVO, ORDEM_SEVERIDADE, SEVERIDADE, destino, mesExtenso, onde, paginasDaAcao, partes, resumoSeveridades, tituloCurto, urlDaAcao } from './regras.js'
+import { ESTADO, FILTROS, MIN_MOTIVO, SEVERIDADE, destino, mesExtenso, onde, paginasDaAcao, partes, resumoSeveridades, tituloCurto, urlDaAcao } from './regras.js'
 
 // Fila de Ações — redesenho (Thiago, 23/11/2026). Sem Figma: segue as regras e os dados do homolog
 // (docs/fila-de-acoes-inventario.md) e a direção aprovada:
@@ -170,8 +170,7 @@ function Etiquetas({ a }) {
 }
 
 // Aprovar / Descartar (com motivo obrigatório na própria linha, como no homolog)
-// `destinos`: texto pronto de "foi para …" (pacote "Executar junto": os pontos podem ir para lugares diferentes)
-function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false, destinos }) {
+function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false }) {
   const [descartando, setDescartando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const dec = decisoes[a.id]
@@ -182,7 +181,7 @@ function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false
         <Tag tone={e.tone} label={e.rotulo} size="sm" />
         {dec.estado !== 'discarded' && (
           <Text textStyle="caption" color="fg.muted">
-            foi para {destinos ?? destino(a).rotulo}
+            foi para {destino(a).rotulo}
           </Text>
         )}
         <Box as="button" type="button" onClick={() => desfazer(a)} textStyle="caption" fontWeight="600" color="fg.link" _hover={{ textDecoration: 'underline' }}>
@@ -592,7 +591,7 @@ function Onde({ a, ...rest }) {
   )
 }
 
-function ItemB({ a, ativo, onClick, decidida }) {
+function ItemB({ a, ativo, onClick, decidida, noGrupo = false }) {
   const ref = useRef(null)
   // Ao pular sozinha para a próxima, a lista acompanha
   useEffect(() => {
@@ -613,6 +612,8 @@ function ItemB({ a, ativo, onClick, decidida }) {
       gap="2.5"
       align="flex-start"
       px="4"
+      // no grupo "Executar junto": recuado, à direita da linha que liga as ações
+      pl={noGrupo ? `${RECUO_GRUPO}px` : '4'}
       py="2.5"
       textAlign="left"
       borderTopWidth="1px"
@@ -627,8 +628,14 @@ function ItemB({ a, ativo, onClick, decidida }) {
       <Box minW={0} flex="1" opacity={decidida ? 0.55 : 1}>
         <Text textStyle="bodySm" fontWeight={ativo ? '600' : '400'} color="fg.heading" lineClamp={2}>
           {tituloCurto(a)}
+          {/* no grupo "Executar junto", o "N textos" fica ao lado do título, numa linha só (Thiago, 25/11/2026) */}
+          {noGrupo && nTextos(a) && (
+            <Text as="span" textStyle="caption" fontWeight="400" color="fg.muted">
+              {' '}· {nTextos(a)}
+            </Text>
+          )}
         </Text>
-        <Onde a={a} mt="0.5" />
+        {!noGrupo && <Onde a={a} mt="0.5" />}
       </Box>
       {dec && <Tag tone={dec.tone} label={dec.rotulo} size="sm" />}
     </Flex>
@@ -637,77 +644,58 @@ function ItemB({ a, ativo, onClick, decidida }) {
 
 // ── "Executar junto" na B (Thiago, 25/11/2026) ───────────────────────────────
 // Ações da MESMA página que o back manda num pacote obrigatório (bloco `mandatory_package`, 2+ ações)
-// viram UM item na lista: a página + os pontos a tratar. Ao clicar, o painel mostra os pontos separados,
-// e Aprovar/Descartar vale para todos juntos (não dá para aprovar um e descartar o outro).
-// ⚠️ PERGUNTA AO PO: existe a possibilidade de aprovar um ponto e o outro não? Se existir, voltar a
-// selecionar ação por ação (como era antes desta mudança).
+// ficam PRÓXIMAS na lista: cabeçalho com a página + "Executar junto · N ações", e uma linha vertical
+// ligando as ações. Cada ação continua com a própria seleção e o próprio Aprovar/Descartar, igual ao
+// homolog (conferido pelo Thiago em 25/11/2026). No painel, BlocoJunto lista as outras ações do pacote.
 // Com 1 ação só no pacote, o homolog mostra a etiqueta "Executar junto" mesmo assim; aqui não, porque
 // não há nada para juntar.
-const ordemSev = (k) => ORDEM_SEVERIDADE.indexOf(k) === -1 ? 99 : ORDEM_SEVERIDADE.indexOf(k)
-const sevMaisAlta = (acoes) => [...acoes].sort((x, y) => ordemSev(x.severidade) - ordemSev(y.severidade))[0]?.severidade
-
-function ItemPacote({ u, ativo, onClick, decidida }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    if (ativo) ref.current?.scrollIntoView({ block: 'nearest' })
-  }, [ativo])
-  const s = SEVERIDADE[sevMaisAlta(u.acoes)] ?? SEVERIDADE.low
-  const dec = decidida ? ESTADO[decidida] : null
-  const o = onde(u.acoes[0])
+const RECUO_GRUPO = 40 // px — o item começa à direita da linha do grupo
+function GrupoJunto({ g, children }) {
+  const pag = g.acoes[0] ? onde(g.acoes[0]).texto : g.titulo
   return (
-    <Flex
-      ref={ref}
-      as="button"
-      type="button"
-      onClick={onClick}
-      aria-current={ativo || undefined}
-      scrollMarginTop="128px"
-      w="100%"
-      gap="2.5"
-      align="flex-start"
-      px="4"
-      py="2.5"
-      textAlign="left"
-      borderTopWidth="1px"
-      borderColor="border.subtle"
-      borderLeftWidth="3px"
-      borderLeftColor={ativo ? 'accent.500' : 'transparent'}
-      bg={ativo ? 'bg.muted' : 'transparent'}
-      _hover={{ bg: ativo ? 'bg.muted' : 'bg.subtle' }}
-    >
-      <Box w="8px" h="8px" mt="6px" borderRadius="full" bg={`intent.${s.tone}.solid`} flexShrink={0} title={s.rotulo} opacity={decidida ? 0.4 : 1} />
-      <Box minW={0} flex="1" opacity={decidida ? 0.55 : 1}>
-        <Flex align="center" gap="1" minW={0}>
-          <Icon name={o.icone} size={12} color="fg.muted" style={{ flexShrink: 0 }} />
-          <Text textStyle="bodySm" fontWeight={ativo ? '600' : '400'} color="fg.heading" truncate title={o.texto}>
-            {o.texto}
+    <Box position="relative" borderTopWidth="1px" borderColor="border.subtle">
+      <Flex align="center" gap="2" flexWrap="wrap" pl="19px" pr="4" pt="2.5" pb="1">
+        <Icon name="workflow" size={14} color="fg.muted" style={{ flexShrink: 0 }} />
+        <Text textStyle="caption" color="fg.heading" truncate title={pag} minW={0}>
+          <Text as="span" fontWeight="600">
+            {pag}
           </Text>
-        </Flex>
-        <Box mt="1">
-          <Tag tone="info" icon="workflow" label={`Executar junto · ${u.acoes.length} pontos`} size="sm" title="Pontos da mesma página: aprovar e fazer de uma vez." />
-        </Box>
-        {/* os pontos do pacote, um por linha */}
-        <Flex as="ul" direction="column" gap="0.5" mt="1.5" listStyleType="none">
-          {u.acoes.map((a) => {
-            const sa = SEVERIDADE[a.severidade] ?? SEVERIDADE.low
-            const textos = nTextos(a)
-            return (
-              <Flex as="li" key={a.id} align="center" gap="1.5" textStyle="caption" color="fg.support" minW={0}>
-                <Box w="6px" h="6px" borderRadius="full" bg={`intent.${sa.tone}.solid`} flexShrink={0} title={sa.rotulo} />
-                <Text as="span" truncate>
-                  {tituloCurto(a)}
-                  {textos && (
-                    <Text as="span" color="fg.muted">
-                      {' '}· {textos}
-                    </Text>
-                  )}
-                </Text>
-              </Flex>
-            )
-          })}
-        </Flex>
+        </Text>
+        <Tag tone="info" label={`Executar junto · ${g.acoes.length} ações`} size="sm" title="Ações da mesma página: fazer de uma vez." />
+      </Flex>
+      {/* a linha que liga as ações do grupo, saindo do ícone */}
+      <Box position="relative" css={{ '& > button': { borderTopColor: 'transparent' } }}>
+        <Box position="absolute" left="25px" top="0" bottom="22px" w="2px" borderRadius="full" bg="border.emphasized" pointerEvents="none" zIndex="0" />
+        {children}
       </Box>
-      {dec && <Tag tone={dec.tone} label={dec.rotulo} size="sm" />}
+    </Box>
+  )
+}
+
+function BlocoJunto({ outras, onIr }) {
+  if (!outras?.length) return null
+  return (
+    <Flex direction="column" gap="1.5" p="3" borderRadius="l2" borderWidth="1px" borderColor="intent.info.border" bg="intent.info.surface">
+      <Flex align="center" gap="2">
+        <Icon name="workflow" size={14} color="intent.info.fg" style={{ flexShrink: 0 }} />
+        <Text textStyle="caption" color="intent.info.fg">
+          <Text as="span" fontWeight="600">
+            Executar junto com {outras.length === 1 ? 'esta ação' : `estas ${outras.length} ações`} da mesma página:
+          </Text>
+        </Text>
+      </Flex>
+      <Flex as="ul" direction="column" gap="1" pl="6" listStyleType="none">
+        {outras.map((o) => (
+          <Box as="li" key={o.id}>
+            <Flex as="button" type="button" onClick={() => onIr(o.id)} align="center" gap="1" textStyle="bodySm" color="fg.link" textAlign="left" _hover={{ textDecoration: 'underline' }}>
+              <Text as="span" fontWeight="600">
+                {tituloCurto(o)}
+              </Text>
+              <Icon name="arrow-right" size={12} style={{ flexShrink: 0 }} />
+            </Flex>
+          </Box>
+        ))}
+      </Flex>
     </Flex>
   )
 }
@@ -724,30 +712,6 @@ function Porque({ a }) {
   )
 }
 
-// Painel do pacote: cada ponto numa seção própria, com título, gravidade, para onde vai e o porquê
-function PontosDoPacote({ acoes }) {
-  return (
-    <Flex direction="column">
-      {acoes.map((a, i) => (
-        <Box key={a.id} pt={i ? '6' : 0} mt={i ? '6' : 0} borderTopWidth={i ? '2px' : 0} borderColor="border">
-          <Text textStyle="caption" color="fg.muted" mb="1">
-            <Text as="span" fontWeight="600">
-              Ponto {i + 1} de {acoes.length}
-            </Text>
-          </Text>
-          <Text as="h4" textStyle="itemName" color="fg.heading" mb="2">
-            {partes(a).resumo}
-          </Text>
-          <Flex align="center" gap="3" flexWrap="wrap" mb="4">
-            <Etiquetas a={a} />
-            <Destino a={a} />
-          </Flex>
-          <Porque a={a} />
-        </Box>
-      ))}
-    </Flex>
-  )
-}
 // Onde a ação acontece: página principal com link + as outras páginas citadas
 const LIMITE_PAGINAS = 5
 function BlocoOnde({ a }) {
@@ -856,53 +820,47 @@ function SecaoB({ s, aberta, onAlternar, children }) {
 }
 
 function VariacaoLeitura({ secoes, decisoes, ...dec }) {
-  // Itens selecionáveis da lista: uma ação sozinha OU um pacote "Executar junto" (2+ ações da mesma página)
-  const unidades = useMemo(
-    () =>
-      secoes.flatMap((s) =>
-        s.grupos.flatMap((g) => (g.juntas ? [{ id: `pacote-${g.id}`, dimensao: s.dimensao, acoes: g.acoes, pacote: true }] : g.acoes.map((a) => ({ id: a.id, dimensao: s.dimensao, acoes: [a] })))),
-      ),
-    [secoes],
-  )
-  const [ativaId, setAtivaId] = useState(unidades[0]?.id)
-  const ativa = unidades.find((u) => u.id === ativaId) ?? unidades[0]
-  const lider = ativa?.acoes[0] // no pacote, a decisão é guardada em todas; a 1ª ação representa o pacote
-  const decididaDe = (u) => decisoes[u.acoes[0].id]?.estado
-  // Depois de decidir, pula para o próximo item ainda sem decisão (triagem rápida)
+  const todas = secoes.flatMap((s) => s.acoes)
+  const [ativaId, setAtivaId] = useState(todas[0]?.id)
+  const ativa = todas.find((a) => a.id === ativaId) ?? todas[0]
+  // Depois de decidir, pula para a próxima ainda sem decisão (triagem rápida)
   const proxima = (atual) => {
-    const i = unidades.findIndex((u) => u.id === atual.id)
-    return [...unidades.slice(i + 1), ...unidades.slice(0, i)].find((u) => !decididaDe(u) && u.id !== atual.id)
+    const i = todas.findIndex((a) => a.id === atual.id)
+    return [...todas.slice(i + 1), ...todas.slice(0, i)].find((a) => !decisoes[a.id] && a.id !== atual.id)
   }
-  // Aprovar/Descartar/Desfazer valem para TODAS as ações do item (no pacote, os pontos vão juntos)
-  const decidir = (_a, estado, motivo) => {
-    ativa.acoes.forEach((a) => dec.decidir(a, estado, motivo))
-    const p = proxima(ativa)
+  const decidir = (a, estado, motivo) => {
+    dec.decidir(a, estado, motivo)
+    const p = proxima(a)
     if (p) setTimeout(() => setAtivaId(p.id), 350)
   }
-  const desfazer = () => ativa.acoes.forEach((a) => dec.desfazer(a))
   const [fechadas, setFechadas] = useState(() => new Set(secoes.slice(1).map((s) => s.dimensao)))
   const alternar = (n) => setFechadas((s) => (s.has(n) ? new Set([...s].filter((x) => x !== n)) : new Set([...s, n])))
-  // O item ativo sempre fica com a seção aberta (o pulo automático pode cair em outra dimensão)
+  // A ativa sempre fica com a seção aberta (o pulo automático pode cair em outra dimensão)
   useEffect(() => {
     if (ativa && fechadas.has(ativa.dimensao)) setFechadas((s) => new Set([...s].filter((x) => x !== ativa.dimensao)))
   }, [ativa?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  const resumo = !ativa ? '' : ativa.pacote ? `${ativa.acoes.length} pontos para tratar juntos nesta página` : partes(lider).resumo
-  const destinos = ativa?.pacote ? [...new Set(ativa.acoes.map((a) => destino(a).rotulo))].join(' e ') : undefined
+  const { resumo } = ativa ? partes(ativa) : {}
+  // Outras ações do mesmo pacote "Executar junto" da ativa
+  const juntoCom = (a) => {
+    const g = secoes.flatMap((s) => s.grupos).find((x) => x.juntas && x.acoes.some((y) => y.id === a.id))
+    return g ? g.acoes.filter((y) => y.id !== a.id) : []
+  }
   return (
     <Grid templateColumns={{ base: '1fr', lg: 'minmax(300px, 2fr) 3fr' }} gap="4" alignItems="start">
       {/* overflow "clip" (e não "hidden"): corta os cantos do mesmo jeito, mas deixa o cabeçalho fixo funcionar */}
       <Box layerStyle="panel" overflow="clip" style={{ overflowClipMargin: '1px' }}>
         {secoes.map((s) => (
           <SecaoB key={s.dimensao} s={s} aberta={!fechadas.has(s.dimensao)} onAlternar={() => alternar(s.dimensao)}>
-            {unidades
-              .filter((u) => u.dimensao === s.dimensao)
-              .map((u) =>
-                u.pacote ? (
-                  <ItemPacote key={u.id} u={u} ativo={u.id === ativa?.id} decidida={decididaDe(u)} onClick={() => setAtivaId(u.id)} />
-                ) : (
-                  <ItemB key={u.id} a={u.acoes[0]} ativo={u.id === ativa?.id} decidida={decididaDe(u)} onClick={() => setAtivaId(u.id)} />
-                ),
-              )}
+            {s.grupos.map((g) => {
+              const itens = g.acoes.map((a) => <ItemB key={a.id} a={a} ativo={a.id === ativa?.id} decidida={decisoes[a.id]?.estado} onClick={() => setAtivaId(a.id)} noGrupo={g.juntas} />)
+              return g.juntas ? (
+                <GrupoJunto key={g.id} g={g}>
+                  {itens}
+                </GrupoJunto>
+              ) : (
+                itens
+              )
+            })}
           </SecaoB>
         ))}
       </Box>
@@ -913,49 +871,34 @@ function VariacaoLeitura({ secoes, decisoes, ...dec }) {
           <Flex direction="column" gap="4" px={{ base: '4', md: '6' }} pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
             <Flex direction="column" gap="2">
               <Text textStyle="caption" color="fg.muted">
-                Dimensão {lider.dimensao} · {lider.dimensao_nome}
+                Dimensão {ativa.dimensao} · {ativa.dimensao_nome}
               </Text>
-              {ativa.pacote ? (
-                <Flex gap="1.5" flexWrap="wrap">
-                  <Tag tone={(SEVERIDADE[sevMaisAlta(ativa.acoes)] ?? SEVERIDADE.low).tone} label={(SEVERIDADE[sevMaisAlta(ativa.acoes)] ?? SEVERIDADE.low).rotulo} dot size="sm" />
-                  <Tag tone="info" icon="workflow" label="Executar junto" size="sm" title="Pontos da mesma página: aprovar e fazer de uma vez." />
-                </Flex>
-              ) : (
-                <Etiquetas a={lider} />
-              )}
+              <Etiquetas a={ativa} />
             </Flex>
             <Text as="h3" textStyle="sectionTitle" color="fg.heading">
               {resumo}
             </Text>
             <Flex direction="column" gap="2.5">
-              <BlocoOnde key={ativa.id} a={lider} />
-              {ativa.pacote ? (
-                <Text textStyle="caption" color="fg.muted">
-                  Ao aprovar, os {ativa.acoes.length} pontos são aprovados juntos.
-                </Text>
-              ) : (
-                <Destino a={lider} />
-              )}
+              <BlocoOnde key={ativa.id} a={ativa} />
+              <BlocoJunto outras={juntoCom(ativa)} onIr={setAtivaId} />
+              <Destino a={ativa} />
             </Flex>
           </Flex>
-          {/* meio: o porquê, rola por dentro */}
+          {/* meio: o porquê, rola por dentro. Sem o título "Por que esta ação existe" (Thiago, 25/11/2026):
+              o texto já tem hierarquia própria */}
           <Box key={ativa.id} flex="1" minH="80px" overflowY="auto" px={{ base: '4', md: '6' }} py="5">
-            {ativa.pacote ? (
-              <PontosDoPacote acoes={ativa.acoes} />
-            ) : (
-              // Sem o título "Por que esta ação existe" (Thiago, 25/11/2026): o texto já tem hierarquia própria
-              <Porque a={lider} />
-            )}
+            <Porque a={ativa} />
           </Box>
-          {/* rodapé fixo: decisão (no pacote, vale para todos os pontos) */}
+          {/* rodapé fixo: decisão */}
           <Box px={{ base: '4', md: '6' }} py="4" borderTopWidth="1px" borderColor="border.subtle">
-            <Decisao key={ativa.id} a={lider} decisoes={decisoes} {...dec} decidir={decidir} desfazer={desfazer} destinos={destinos} tamanho="sm" cheio />
+            <Decisao key={ativa.id} a={ativa} decisoes={decisoes} {...dec} decidir={decidir} tamanho="sm" cheio />
           </Box>
         </Flex>
       )}
     </Grid>
   )
 }
+
 // ── tela ─────────────────────────────────────────────────────────────────────
 function Vazio({ titulo, descricao }) {
   return (
