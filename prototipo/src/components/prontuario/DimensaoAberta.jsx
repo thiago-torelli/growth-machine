@@ -101,7 +101,7 @@ function Resumo({ d, execucoes, detalhe, acoes = 0, onVerAcoes }) {
         // Pedido do Thiago: "Análise anterior"; a data mais suave que a nota; indicador ao lado da nota.
         <Flex align="center" gap="1.5" textStyle="caption">
           <Text as="span" color="fg.muted">
-            Análise anterior:
+            Nota na análise anterior:
           </Text>
           <Text as="span" fontWeight="700" color="fg.heading" fontVariantNumeric="tabular-nums">
             {Math.round(anterior.resultado.score)}
