@@ -29,14 +29,26 @@ export const ESTADO = {
 }
 
 // Filtros do topo (eI do homolog) — "Levadas" só aparece com contagem
+// `estados`: quais estados cada filtro mostra. Em Resolvidas entram também as "Confirmar se resolveu"
+// (pending_validation): o resumo do homolog conta as 28 "a confirmar" dentro das 30 resolvidas.
 export const FILTROS = [
-  { chave: 'pendentes', rotulo: 'Pendentes', estado: 'pending' },
-  { chave: 'aguardando_cs', rotulo: 'Aguardando CS', estado: 'awaiting_cs' },
-  { chave: 'aprovadas', rotulo: 'Aprovadas', estado: 'approved' },
-  { chave: 'resolvidas', rotulo: 'Resolvidas', estado: 'validated' },
-  { chave: 'descartadas', rotulo: 'Descartadas', estado: 'discarded' },
-  { chave: 'levadas', rotulo: 'Levadas', estado: 'carried_over', soComContagem: true },
+  { chave: 'pendentes', rotulo: 'Pendentes', estado: 'pending', estados: ['pending'] },
+  { chave: 'aguardando_cs', rotulo: 'Aguardando CS', estado: 'awaiting_cs', estados: ['awaiting_cs'] },
+  { chave: 'aprovadas', rotulo: 'Aprovadas', estado: 'approved', estados: ['approved'] },
+  { chave: 'resolvidas', rotulo: 'Resolvidas', estado: 'validated', estados: ['pending_validation', 'validated'] },
+  { chave: 'descartadas', rotulo: 'Descartadas', estado: 'discarded', estados: ['discarded'] },
+  { chave: 'levadas', rotulo: 'Levadas', estado: 'carried_over', estados: ['carried_over'], soComContagem: true },
 ]
+export const filtroDoEstado = (estado) => FILTROS.find((f) => f.estados.includes(estado))
+
+// "21/11/2026" e "21/11/2026 14:32"
+const doisD = (n) => String(n).padStart(2, '0')
+export function dataBR(iso, comHora = false) {
+  if (!iso) return null
+  const d = new Date(iso)
+  const dia = `${doisD(d.getDate())}/${doisD(d.getMonth() + 1)}/${d.getFullYear()}`
+  return comHora ? `${dia} ${doisD(d.getHours())}:${doisD(d.getMinutes())}` : dia
+}
 
 // Para onde a ação vai depois de aprovada.
 // ⚠️ A CONFIRMAR COM O PO: o Thiago disse "conteúdo vai para a aba Conteúdo; o resto vai para a Fila

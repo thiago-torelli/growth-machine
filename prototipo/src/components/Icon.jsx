@@ -34,6 +34,8 @@ import {
   LuTriangleAlert,
   LuUsers,
   LuWorkflow,
+  LuArrowLeft,
+  LuHistory,
   LuX,
 } from 'react-icons/lu'
 
@@ -77,6 +79,8 @@ const ICONS = {
   'external-link': LuExternalLink,
   'arrow-up-down': LuArrowUpDown, // botão "Ordenar"
   link: LuLink, // elo entre ações "Executar junto"
+  'arrow-left': LuArrowLeft, // "Reabrir", "Devolver ao executor" (igual ao homolog)
+  history: LuHistory, // histórico da decisão
   // tendência da nota (subiu / desceu / igual)
   'trend-up': LuTrendingUp,
   'trend-down': LuTrendingDown,

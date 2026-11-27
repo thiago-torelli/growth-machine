@@ -62,7 +62,7 @@ const TIPO_D8 = {
 const SUB_D8 = { erro_de_cobertura: '8A', nova_nao_indexada: '8A', nao_indexada: '8A', canonical_divergente: '8A', ctr_baixo: '8B', queda_de_impressoes: '8B', cwv_ruim: '8C' }
 const MOTIVO_NAO_AVALIADA = {
   adiada: 'Adiada: a fonte (SemRush) ainda não está confirmada',
-  'dim5-nao-rodou': 'Depende da Dimensão 5, que não rodou neste mês',
+  'dim5-nao-rodou': 'Depende da Dimensão 5, que não rodou',
   'sem-acesso-google': 'Sem acesso ao Google: a dimensão fica fora do Score de Saúde neste ciclo',
 }
 const TIPO_D10 = { formulario_zerado: 'formulário zerado', spam_total: 'leads como spam', lead_zerado: 'lead zerado', whatsapp_invalido: 'WhatsApp inválido', formulario_nao_detectado: 'formulário não detectado' }

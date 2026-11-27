@@ -363,8 +363,11 @@ function ItemAnalise({ ciclo, selecionado, vigente }) {
 }
 
 // ── Cabeçalho completo ──────────────────────────────────────────────────────
-export function ProjectHeader({ project, nomeComercial, ciclos, candidatos = [], acoesPendentes, abaAtiva, onAbaChange }) {
-  const [cicloId, setCicloId] = useState(ciclos[0]?.id ?? null)
+// cicloId/onCicloChange: opcionais. Quando vêm do App, a análise escolhida vale também para a Fila de Ações.
+export function ProjectHeader({ project, nomeComercial, ciclos, candidatos = [], acoesPendentes, abaAtiva, onAbaChange, cicloId: cicloDeFora, onCicloChange }) {
+  const [cicloInterno, setCicloInterno] = useState(ciclos[0]?.id ?? null)
+  const cicloId = cicloDeFora ?? cicloInterno
+  const setCicloId = onCicloChange ?? setCicloInterno
   const [analyst, setAnalyst] = useState(project.analyst ?? null)
   const [website, setWebsite] = useState(project.website ?? '')
   const [editandoUrl, setEditandoUrl] = useState(false)

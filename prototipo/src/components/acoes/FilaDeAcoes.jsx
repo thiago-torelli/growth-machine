@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Button, Flex, Grid, Menu, Portal, Text, Textarea, Tooltip } from '@chakra-ui/react'
+import { Box, Button, Checkbox, Flex, Grid, Menu, Portal, Text, Textarea, Tooltip } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
 import { menuContent, menuItem, menuItemSelected } from '../project/menuStyles.js'
-import { ESTADO, FILTROS, MIN_MOTIVO, SEVERIDADE, destino, mesExtenso, onde, paginasDaAcao, partes, resumoSeveridades, tituloCurto, urlDaAcao } from './regras.js'
+import { ESTADO, FILTROS, MIN_MOTIVO, SEVERIDADE, dataBR, destino, filtroDoEstado, mesCurto, mesExtenso, onde, paginasDaAcao, partes, resumoSeveridades, tituloCurto, urlDaAcao } from './regras.js'
 
 // Fila de Ações — redesenho (Thiago, 23/11/2026). Sem Figma: segue as regras e os dados do homolog
 // (docs/fila-de-acoes-inventario.md) e a direção aprovada:
@@ -171,7 +171,8 @@ function Etiquetas({ a }) {
 }
 
 // Aprovar / Descartar (com motivo obrigatório na própria linha, como no homolog)
-function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false }) {
+// comDestino: mostra "Ao aprovar, vai para…" ao lado dos botões (Thiago, 27/11/2026)
+function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false, comDestino = false }) {
   const [descartando, setDescartando] = useState(false)
   const [motivo, setMotivo] = useState('')
   const dec = decisoes[a.id]
@@ -180,7 +181,7 @@ function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false
     return (
       <Flex align="center" gap="2" flexWrap="wrap" justify={cheio ? 'flex-start' : 'flex-end'}>
         <Tag tone={e.tone} label={e.rotulo} size="sm" />
-        {dec.estado !== 'discarded' && (
+        {(dec.estado === 'approved' || dec.estado === 'awaiting_cs') && (
           <Text textStyle="caption" color="fg.muted">
             foi para {destino(a).rotulo}
           </Text>
@@ -214,7 +215,7 @@ function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false
   }
   const cs = a.exige_confirmacao_cs
   return (
-    <Flex gap="2" justify={cheio ? 'flex-start' : 'flex-end'} flexWrap="wrap">
+    <Flex gap="2" justify={cheio ? 'flex-start' : 'flex-end'} align="center" flexWrap="wrap">
       <Button size={tamanho} onClick={() => decidir(a, cs ? 'awaiting_cs' : 'approved')}>
         <Icon name="check" size={12} />
         {cs ? 'Aprovar e enviar ao CS' : 'Aprovar'}
@@ -223,6 +224,11 @@ function Decisao({ a, decisoes, decidir, desfazer, tamanho = 'xs', cheio = false
         <Icon name="x" size={12} />
         Descartar
       </Button>
+      {comDestino && (
+        <Box ml="2">
+          <Destino a={a} />
+        </Box>
+      )}
     </Flex>
   )
 }
@@ -528,7 +534,7 @@ function Onde({ a, ...rest }) {
   )
 }
 
-function ItemB({ a, ativo, onClick, decidida, noGrupo = false }) {
+function ItemB({ a, ativo, onClick, decidida, noGrupo = false, filtro = 'pendentes' }) {
   const ref = useRef(null)
   // Ao pular sozinha para a próxima, a lista acompanha
   useEffect(() => {
@@ -574,8 +580,22 @@ function ItemB({ a, ativo, onClick, decidida, noGrupo = false }) {
         </Text>
         {!noGrupo && <Onde a={a} mt="0.5" />}
       </Box>
-      {dec && <Tag tone={dec.tone} label={dec.rotulo} size="sm" />}
+      {dec ? <Tag tone={dec.tone} label={dec.rotulo} size="sm" /> : <LadoDireito a={a} filtro={filtro} />}
     </Flex>
+  )
+}
+
+// Fora de Pendentes, à direita do item: "Confirmar se resolveu" (o rótulo do homolog para as Resolvidas
+// que esperam o analista) ou a data da última decisão (Thiago, 27/11/2026).
+function LadoDireito({ a, filtro }) {
+  if (filtro === 'pendentes') return null
+  if (a.estado === 'pending_validation') return <Tag tone="warning" label={ESTADO.pending_validation.rotulo} size="sm" />
+  const em = a.decidido_em ?? a.historico?.at(-1)?.em
+  if (!em) return null
+  return (
+    <Text textStyle="caption" color="fg.muted" whiteSpace="nowrap" mt="2px" title={dataBR(em, true)}>
+      {dataBR(em).slice(0, 5)}
+    </Text>
   )
 }
 
@@ -832,7 +852,7 @@ function SecaoB({ s, aberta, onAlternar, children }) {
   )
 }
 
-function VariacaoLeitura({ secoes, decisoes, ...dec }) {
+function VariacaoLeitura({ secoes, decisoes, filtro, leitura = () => false, rodapeLista = null, usuarioId = null, ...dec }) {
   const todas = secoes.flatMap((s) => s.acoes)
   const [ativaId, setAtivaId] = useState(todas[0]?.id)
   const ativa = todas.find((a) => a.id === ativaId) ?? todas[0]
@@ -846,11 +866,12 @@ function VariacaoLeitura({ secoes, decisoes, ...dec }) {
     const p = proxima(a)
     if (p) setTimeout(() => setAtivaId(p.id), 350)
   }
-  const [fechadas, setFechadas] = useState(() => new Set(secoes.slice(1).map((s) => s.dimensao)))
+  const [fechadas, setFechadas] = useState(() => new Set(secoes.slice(1).map((s) => s.chave)))
   const alternar = (n) => setFechadas((s) => (s.has(n) ? new Set([...s].filter((x) => x !== n)) : new Set([...s, n])))
   // A ativa sempre fica com a seção aberta (o pulo automático pode cair em outra dimensão)
   useEffect(() => {
-    if (ativa && fechadas.has(ativa.dimensao)) setFechadas((s) => new Set([...s].filter((x) => x !== ativa.dimensao)))
+    const dela = ativa && secoes.find((s) => s.acoes.some((x) => x.id === ativa.id))?.chave
+    if (dela && fechadas.has(dela)) setFechadas((s) => new Set([...s].filter((x) => x !== dela)))
   }, [ativa?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const { resumo } = ativa ? partes(ativa) : {}
   // Outras ações do mesmo pacote "Executar junto" da ativa
@@ -864,11 +885,12 @@ function VariacaoLeitura({ secoes, decisoes, ...dec }) {
   return (
     <Grid templateColumns={{ base: '1fr', lg: 'minmax(300px, 2fr) 3fr' }} gap="4" alignItems="start">
       {/* overflow "clip" (e não "hidden"): corta os cantos do mesmo jeito, mas deixa o cabeçalho fixo funcionar */}
+      <Flex direction="column" gap="3" minW={0}>
       <Box layerStyle="panel" overflow="clip" style={{ overflowClipMargin: '1px' }}>
         {secoes.map((s) => (
-          <SecaoB key={s.dimensao} s={s} aberta={!fechadas.has(s.dimensao)} onAlternar={() => alternar(s.dimensao)}>
+          <SecaoB key={s.chave} s={s} aberta={!fechadas.has(s.chave)} onAlternar={() => alternar(s.chave)}>
             {s.grupos.map((g) => {
-              const itens = g.acoes.map((a) => <ItemB key={a.id} a={a} ativo={a.id === ativa?.id} decidida={decisoes[a.id]?.estado} onClick={() => setAtivaId(a.id)} noGrupo={g.mesmaPagina} />)
+              const itens = g.acoes.map((a) => <ItemB key={a.id} a={a} ativo={a.id === ativa?.id} decidida={decisoes[a.id]?.estado} onClick={() => setAtivaId(a.id)} noGrupo={g.mesmaPagina} filtro={filtro} />)
               return g.mesmaPagina ? (
                 <GrupoPagina key={g.id} g={g}>
                   {itens}
@@ -880,10 +902,13 @@ function VariacaoLeitura({ secoes, decisoes, ...dec }) {
           </SecaoB>
         ))}
       </Box>
+      {rodapeLista}
+      </Flex>
       {ativa && (
         <Flex layerStyle="panel" direction="column" position={{ lg: 'sticky' }} top="4" maxH={{ lg: ALTURA_MAX_B }} overflow="hidden">
           {/* topo fixo, em 3 grupos com respiro entre eles (Thiago, 23/11/2026):
-              1. contexto (dimensão + etiquetas) · 2. o quê (título) · 3. onde + para onde vai */}
+              1. contexto (dimensão + etiquetas) · 2. o quê (título) · 3. onde.
+              O "para onde vai" fica no rodapé, ao lado do Aprovar (Thiago, 27/11/2026) */}
           <Flex direction="column" gap="4" px={{ base: '4', md: '6' }} pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
             <Flex direction="column" gap="2">
               <Text textStyle="caption" color="fg.muted">
@@ -897,23 +922,343 @@ function VariacaoLeitura({ secoes, decisoes, ...dec }) {
             <Flex direction="column" gap="2.5">
               <BlocoOnde key={ativa.id} a={ativa} />
               <BlocoJunto outras={juntoCom(ativa)} onIr={setAtivaId} />
-              <Destino a={ativa} />
             </Flex>
           </Flex>
           {/* meio: o porquê, rola por dentro. Sem o título "Por que esta ação existe" (Thiago, 25/11/2026):
               o texto já tem hierarquia própria */}
           <Box key={ativa.id} flex="1" minH="80px" overflowY="auto" px={{ base: '4', md: '6' }} py="5">
+            {/* fora de Pendentes, o histórico da decisão vem primeiro (Thiago, 27/11/2026) */}
+            {ativa.historico?.length > 0 && (
+              <Box pb="5" mb="5" borderBottomWidth="1px" borderColor="border">
+                <Historico a={ativa} />
+              </Box>
+            )}
+            {ativa.conclusoes?.length > 0 && (
+              <Box pb="5" mb="5" borderBottomWidth="1px" borderColor="border">
+                <Conclusoes a={ativa} />
+              </Box>
+            )}
             <Porque a={ativa} />
           </Box>
-          {/* rodapé fixo: decisão */}
+          {/* rodapé fixo: decisão (Pendentes) ou situação + o que dá para fazer (demais abas) */}
           <Box px={{ base: '4', md: '6' }} py="4" borderTopWidth="1px" borderColor="border.subtle">
-            <Decisao key={ativa.id} a={ativa} decisoes={decisoes} {...dec} decidir={decidir} tamanho="sm" cheio />
+            {ativa.estado === 'pending' || decisoes[ativa.id] ? (
+              <Decisao key={ativa.id} a={ativa} decisoes={decisoes} {...dec} decidir={decidir} tamanho="sm" cheio comDestino />
+            ) : (
+              <Situacao key={ativa.id} a={ativa} leitura={leitura(ativa)} decidir={decidir} usuarioId={usuarioId} />
+            )}
           </Box>
         </Flex>
       )}
     </Grid>
   )
 }
+
+// ── Fora de Pendentes: histórico e situação da ação (Thiago, 27/11/2026) ─────────
+// Regras e textos do homolog (docs/fila-de-acoes-inventario.md, "Fluxos" 4 e 5 e "Ver detalhe e histórico").
+
+// Histórico da decisão: uma linha por decisão — estado, quem, quando e o motivo (GET /actions/:id/decisions)
+function Historico({ a }) {
+  const h = a.historico ?? []
+  return (
+    <Box>
+      <SubtituloPorque>Histórico da decisão</SubtituloPorque>
+      <Flex as="ol" direction="column" listStyleType="none">
+        {h.map((x, i) => {
+          const e = ESTADO[x.estado] ?? ESTADO.pending
+          return (
+            <Flex as="li" key={i} direction="column" gap="1" py="2.5" borderTopWidth={i ? '1px' : 0} borderColor="border.subtle">
+              <Flex align="center" gap="2" flexWrap="wrap">
+                <Tag tone={e.tone} label={e.rotulo} size="sm" />
+                <Text textStyle="caption" color="fg.muted">
+                  {x.por} · {dataBR(x.em, true)}
+                </Text>
+              </Flex>
+              {x.motivo && (
+                <Text textStyle="bodySm" color="fg.support">
+                  {x.motivo}
+                </Text>
+              )}
+            </Flex>
+          )
+        })}
+      </Flex>
+    </Box>
+  )
+}
+
+// Campo de motivo/observação que abre no lugar dos botões (igual ao homolog)
+function CampoMotivo({ pergunta, exemplo, obrigatorio = true, botao, cor, aviso, onConfirmar, onCancelar, children }) {
+  const [texto, setTexto] = useState('')
+  const n = texto.trim().length
+  const ok = !obrigatorio || n >= MIN_MOTIVO
+  return (
+    <Flex direction="column" gap="2" w="100%">
+      <Text textStyle="bodySm" color="fg.heading">
+        <Text as="span" fontWeight="600">
+          {pergunta}
+        </Text>
+      </Text>
+      <Textarea size="sm" rows={2} autoFocus placeholder={exemplo} value={texto} onChange={(e) => setTexto(e.target.value)} />
+      {aviso && (
+        <Text textStyle="caption" color="fg.muted">
+          {aviso}
+        </Text>
+      )}
+      {children}
+      <Flex justify="space-between" align="center" gap="2">
+        <Text textStyle="caption" color="fg.muted">
+          {obrigatorio ? (n ? `${n} caracteres` : `Mínimo de ${MIN_MOTIVO} caracteres`) : 'Opcional'}
+        </Text>
+        <Flex gap="2">
+          <Button size="xs" variant="ghost" onClick={onCancelar}>
+            Cancelar
+          </Button>
+          <Button size="xs" colorPalette={cor} disabled={!ok} onClick={() => onConfirmar(texto.trim())}>
+            {botao}
+          </Button>
+        </Flex>
+      </Flex>
+    </Flex>
+  )
+}
+
+// Uma linha sobre a situação: quem decidiu, quando e o que aconteceu
+function linhaDaSituacao(a) {
+  const ultima = a.historico?.at(-1)
+  switch (a.estado) {
+    case 'approved':
+      return `Por ${a.aprovado_por} em ${dataBR(a.decidido_em)} · foi para ${destino(a).rotulo}, esperando execução`
+    case 'awaiting_cs':
+      return 'Esperando o CS confirmar com o cliente'
+    case 'pending_validation':
+      if (a.concluida_pelo_executor) return `Concluída por ${a.concluido_por_nome} em ${dataBR(a.conclusoes?.at(-1)?.concluido_em ?? a.decidido_em)}`
+      return `Aprovada por ${a.aprovado_por} em ${dataBR(a.historico?.[0]?.em)}`
+    case 'validated':
+      return `Confirmada por ${ultima?.por} em ${dataBR(ultima?.em)}`
+    case 'discarded':
+      return `Por ${a.descartado_por_nome} em ${dataBR(a.descartado_em)}`
+    case 'carried_over':
+      return `Levada para a análise de ${mesCurto(a.levada_para?.reference_month)}`
+    default:
+      return null
+  }
+}
+
+// Painéis de motivo/observação de cada botão — perguntas, exemplos, botões e cores copiados do homolog (zM)
+const PAINEIS = {
+  reabrir: { pergunta: 'Por que esta ação volta para a fila?', exemplo: 'Ex.: descartei por engano — o achado procede depois de reler.', botao: 'Confirmar reabertura', cor: 'orange', estado: 'pending' },
+  reabrirDecisao: {
+    pergunta: 'Por que esta ação volta para a fila?',
+    exemplo: 'Ex.: descartei por engano — o achado procede depois de reler.',
+    botao: 'Confirmar reabertura',
+    cor: 'orange',
+    aviso: 'A ação volta para Pendentes, para nova decisão — não vai para o executor.',
+    estado: 'pending',
+  },
+  devolver: { pergunta: 'Por que esta ação volta para a fila?', exemplo: 'Ex.: a página saiu do ar — o problema não foi resolvido.', botao: 'Devolver para a fila', cor: 'orange', estado: 'pending' },
+  confirmar: { pergunta: 'Alguma observação sobre a conferência?', exemplo: 'Ex.: conferi na página — o H1 duplicado saiu.', botao: 'Confirmar que foi resolvido', cor: 'green', opcional: true, evolucao: true, estado: 'validated' },
+  validarEntrega: { pergunta: 'Alguma observação sobre a entrega?', exemplo: 'Ex.: conferi no site — o title da /bombas está corrigido.', botao: 'Validar entrega', cor: 'green', opcional: true, evolucao: true, estado: 'validated' },
+  // Devolver ao executor (POST /actions/:id/return): a ação volta para a execução, ainda aprovada (dedução)
+  devolverAoExecutor: { pergunta: 'O que o executor precisa corrigir?', exemplo: 'Ex.: o title da /bombas continua duplicado.', botao: 'Devolver ao executor', cor: 'orange', estado: 'approved' },
+}
+
+// Conclusões do executor: quem concluiu, quando, de onde, o endereço entregue e a observação (homolog: dN)
+function Conclusoes({ a }) {
+  return (
+    <Box>
+      <SubtituloPorque>Conclusões do executor</SubtituloPorque>
+      <Flex direction="column" gap="2.5">
+        {a.conclusoes.map((c) => (
+          <Box key={c.id}>
+            <Text textStyle="caption" color="fg.muted">
+              {c.concluido_por_nome ?? 'autor não registrado'} · {dataBR(c.concluido_em, true)} · {c.origem_rotulo}
+            </Text>
+            {c.url && (
+              <Text as="a" href={c.url} target="_blank" rel="noopener noreferrer" display="block" textStyle="bodySm" color="fg.link" wordBreak="break-all" _hover={{ textDecoration: 'underline' }}>
+                {c.url}
+              </Text>
+            )}
+            {c.observacao && (
+              <Text textStyle="bodySm" color="fg.support" mt="0.5">
+                {c.observacao}
+              </Text>
+            )}
+          </Box>
+        ))}
+      </Flex>
+    </Box>
+  )
+}
+
+// Rodapé fora de Pendentes: a situação da ação + os botões que o homolog mostra em cada caso (BM):
+//   aprovada / aguardando CS / descartada → Reabrir
+//   "Confirmar se resolveu" porque SUMIU DA AUDITORIA → Confirmar que foi resolvido · Não foi resolvido
+//   "Confirmar se resolveu" porque o EXECUTOR CONCLUIU → Validar entrega · Devolver ao executor · Reabrir decisão
+//     (dupla checagem: quem concluiu não valida, mas pode devolver)
+function Situacao({ a, leitura, decidir, usuarioId }) {
+  const [abrir, setAbrir] = useState(null) // chave de PAINEIS
+  const [evolucao, setEvolucao] = useState(!!a.evolucao_sugerida)
+  const e = ESTADO[a.estado] ?? ESTADO.pending
+  const aConfirmar = a.estado === 'pending_validation'
+  const doExecutor = aConfirmar && a.concluida_pelo_executor === true
+  const doAuditor = aConfirmar && !doExecutor
+  const voceConcluiu = doExecutor && usuarioId != null && Number(a.concluido_por) === Number(usuarioId)
+  const reabrir = doExecutor
+    ? { painel: 'reabrirDecisao', rotulo: 'Reabrir decisão' }
+    : doAuditor
+      ? { painel: 'devolver', rotulo: 'Não foi resolvido' }
+      : ['approved', 'awaiting_cs', 'discarded'].includes(a.estado)
+        ? { painel: 'reabrir', rotulo: 'Reabrir' }
+        : null
+
+  if (abrir) {
+    const p = PAINEIS[abrir]
+    return (
+      <CampoMotivo
+        pergunta={p.pergunta}
+        exemplo={p.exemplo}
+        obrigatorio={!p.opcional}
+        botao={p.botao}
+        cor={p.cor}
+        aviso={p.aviso}
+        onCancelar={() => setAbrir(null)}
+        onConfirmar={(m) => decidir(a, p.estado, m)}
+      >
+        {p.evolucao && (
+          <Checkbox.Root size="sm" checked={evolucao} onCheckedChange={(d) => setEvolucao(!!d.checked)}>
+            <Checkbox.HiddenInput />
+            <Checkbox.Control />
+            <Checkbox.Label textStyle="bodySm">Registrar no Histórico de Evolução do Projeto</Checkbox.Label>
+          </Checkbox.Root>
+        )}
+      </CampoMotivo>
+    )
+  }
+
+  return (
+    <Flex direction="column" gap="3">
+      {a.sumiu_da_auditoria && (
+        <Flex align="flex-start" gap="2" p="3" borderRadius="l2" borderWidth="1px" borderColor="intent.warning.border" bg="intent.warning.surface">
+          <Icon name="warning" size={14} color="intent.warning.fg" mt="3px" style={{ flexShrink: 0 }} />
+          <Text textStyle="bodySm" color="intent.warning.fg">
+            Não apareceu na última auditoria — confirme se foi resolvida.
+          </Text>
+        </Flex>
+      )}
+      <Flex align="center" gap="2" flexWrap="wrap" minW={0}>
+        <Tag tone={e.tone} label={e.rotulo} size="sm" />
+        <Text textStyle="caption" color="fg.muted">
+          {linhaDaSituacao(a)}
+        </Text>
+      </Flex>
+      {a.estado === 'discarded' && a.justificativa && (
+        <Text textStyle="bodySm" color="fg.support" fontStyle="italic">
+          Motivo: {a.justificativa}
+        </Text>
+      )}
+      {!leitura && (
+        <Flex gap="2" flexWrap="wrap" align="center">
+          {doAuditor && (
+            <Button size="sm" onClick={() => setAbrir('confirmar')}>
+              <Icon name="check" size={12} />
+              Confirmar que foi resolvido
+            </Button>
+          )}
+          {doExecutor && !voceConcluiu && (
+            <Button size="sm" onClick={() => setAbrir('validarEntrega')}>
+              <Icon name="check" size={12} />
+              Validar entrega
+            </Button>
+          )}
+          {doExecutor && (
+            <Button size="sm" variant="outline" onClick={() => setAbrir('devolverAoExecutor')}>
+              <Icon name="arrow-left" size={12} />
+              Devolver ao executor
+            </Button>
+          )}
+          {reabrir && (
+            <Button size="sm" variant="ghost" onClick={() => setAbrir(reabrir.painel)}>
+              <Icon name="arrow-left" size={14} />
+              {reabrir.rotulo}
+            </Button>
+          )}
+        </Flex>
+      )}
+      {!leitura && voceConcluiu && (
+        <Text textStyle="caption" color="fg.muted">
+          Você concluiu esta ação — outra pessoa precisa validar.
+        </Text>
+      )}
+      {leitura && (
+        <Text textStyle="caption" color="fg.muted">
+          Só leitura: análise anterior.
+        </Text>
+      )}
+    </Flex>
+  )
+}
+
+// ── A · C: até onde a lista vai no tempo (Thiago, 27/11/2026) ────────────────
+// A: só a análise escolhida no seletor do cabeçalho (como o homolog); as anteriores, trocando a análise.
+// C: a mesma coisa + "Todas as análises", numa lista só, uma seção por análise.
+// Nada de "mês" nos textos: o ciclo de análise não é necessariamente mensal (Thiago, 27/11/2026). O nome
+// de cada análise é o do seletor do cabeçalho ("nov/2026", de reference_month).
+const SUBTITULO = {
+  pendentes: 'Leia cada ação e decida se faz sentido fazer. Ao aprovar, a ação de conteúdo vai para a aba Conteúdo e as outras vão para a Fila Front-end.',
+  aguardando_cs: 'Remoções de página que esperam o CS confirmar com o cliente.',
+  aprovadas: 'O que foi aprovado e espera execução, com quem aprovou e quando.',
+  resolvidas: 'A ação chega aqui quando a auditoria não encontra mais o problema — e você confirma se ele sumiu porque foi resolvido.',
+  descartadas: 'O que foi descartado, com a justificativa de quem descartou.',
+  levadas: 'Ações que não foram concluídas nesta análise e foram levadas para a seguinte.',
+}
+// Estados vazios: textos do homolog (tI)
+const VAZIO = {
+  pendentes: ['Nada esperando decisão', 'Todas as ações sugeridas já foram decididas. Veja "Aprovadas" e "Descartadas" para revisar o que foi decidido.'],
+  aguardando_cs: ['Nada aguardando o CS', 'As remoções de página aprovadas esperam aqui a confirmação do CS com o cliente.'],
+  aprovadas: ['Nenhuma ação aprovada ainda', 'O que for aprovado aparece aqui, esperando execução — com quem aprovou e quando.'],
+  resolvidas: ['Nenhuma ação resolvida ainda', 'A ação chega aqui quando a reauditoria não encontra mais o problema — e você confirma se ele sumiu porque foi resolvido.'],
+  descartadas: ['Nenhuma ação descartada', 'O que for descartado aparece aqui, com a justificativa de quem descartou.'],
+  levadas: ['Nenhuma ação levada para a análise seguinte', 'As ações que não foram concluídas nesta análise e foram levadas para a seguinte aparecem aqui. A análise anterior é só leitura.'],
+}
+
+
+// Fim da lista: deixa claro que a lista é só desta análise e leva à anterior (Thiago, 27/11/2026)
+function FimDaAnalise({ ciclo, anterior, onVerAnterior }) {
+  return (
+    <Flex direction="column" align="center" gap="2" py="4" px="4" textAlign="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
+      <Text textStyle="caption" color="fg.muted">
+        Estas são as ações da análise de {mesCurto(ciclo.reference_month)}. Para ver outra análise, use o seletor no topo da página.
+      </Text>
+      <Flex gap="4" flexWrap="wrap" justify="center">
+        {anterior && (
+          <Flex as="button" type="button" onClick={onVerAnterior} align="center" gap="1" textStyle="caption" fontWeight="600" color="fg.link" _hover={{ textDecoration: 'underline' }}>
+            Ver a análise anterior ({mesCurto(anterior.reference_month)})
+            <Icon name="arrow-right" size={12} />
+          </Flex>
+        )}
+      </Flex>
+    </Flex>
+  )
+}
+
+// Análise anterior escolhida no seletor: tudo só leitura
+function AvisoLeitura({ ciclo, vigente, onVigente }) {
+  return (
+    <Flex align="center" justify="space-between" gap="3" flexWrap="wrap" p="3" mb="4" borderRadius="l2" borderWidth="1px" borderColor="intent.info.border" bg="intent.info.surface">
+      <Flex align="center" gap="2">
+        <Icon name="history" size={16} color="intent.info.fg" style={{ flexShrink: 0 }} />
+        <Text textStyle="bodySm" color="intent.info.fg">
+          Você está vendo a análise de {mesCurto(ciclo.reference_month)}. Só leitura: as decisões são feitas na análise vigente.
+        </Text>
+      </Flex>
+      <Button size="xs" variant="outline" onClick={onVigente}>
+        Ir para a análise vigente
+      </Button>
+    </Flex>
+  )
+}
+
 
 // ── tela ─────────────────────────────────────────────────────────────────────
 function Vazio({ titulo, descricao }) {
@@ -929,27 +1274,63 @@ function Vazio({ titulo, descricao }) {
   )
 }
 
-export function FilaDeAcoes({ dados }) {
-  const [filtro, setFiltro] = useState('pendentes')
+// Todas as ações de uma lista de análises (para as contagens)
+function* todasAsAcoes(ciclos) {
+  for (const c of ciclos) for (const s of c.secoes ?? []) for (const b of s.blocos ?? []) yield* b.acoes ?? []
+}
+
+// Contagem por filtro, pelo estado ATUAL (o da API ou o decidido na tela)
+function contar(ciclos, decisoes) {
+  const c = { a_confirmar: 0 }
+  for (const a of todasAsAcoes(ciclos)) {
+    const est = estadoDe(a, decisoes)
+    const f = filtroDoEstado(est)
+    if (f) c[f.chave] = (c[f.chave] ?? 0) + 1
+    if (est === 'pending_validation') c.a_confirmar += 1
+  }
+  return c
+}
+
+// `ciclos`: a Fila de cada análise (a vigente primeiro), de data/acoes-historico.js.
+// `cicloId`: a análise escolhida no seletor do cabeçalho (cada aba mostra só essa análise).
+export function FilaDeAcoes({ ciclos, cicloId, onCicloChange, usuarioId = null, filtroInicial = 'pendentes' }) {
+  const [filtro, setFiltro] = useState(filtroInicial)
   const [ordem, setOrdem] = useState('criticas')
   const { decisoes, decidir, desfazer } = useDecisoes()
 
-  // Seções com as ações do filtro ativo (pendentes vêm da API; as outras, das decisões feitas na tela)
+  const vigente = ciclos[0]
+  const ciclo = ciclos.find((c) => c.id === cicloId) ?? vigente
+  const iCiclo = ciclos.indexOf(ciclo)
+  const anterior = ciclos[iCiclo + 1] ?? null
+  // Só leitura: ação de uma análise que não é a vigente
+  const leitura = (a) => a._ciclo !== vigente.id
+
+  // As seções: as dimensões da análise escolhida
+  const fonte = useMemo(() => ciclo.secoes.map((s) => ({ ...s, chave: `d${s.dimensao}` })), [ciclo])
+
+  // Seções com as ações do filtro ativo
   const secoes = useMemo(() => {
-    const est = FILTROS.find((f) => f.chave === filtro)?.estado
-    const filtradas = (dados?.secoes ?? [])
+    const estados = FILTROS.find((f) => f.chave === filtro)?.estados ?? []
+    // entra se o estado da API OU o decidido na tela é deste filtro: o que foi decidido continua à vista
+    // (com "Desfazer") até trocar de filtro, e o que foi reaberto aparece em Pendentes
+    const entra = (a) => estados.includes(a.estado) || estados.includes(estadoDe(a, decisoes))
+    const filtradas = fonte
       .map((s) => {
         // 1. blocos da API, só com as ações do filtro ativo
-        const blocos = (s.blocos ?? [])
+        let blocos = (s.blocos ?? [])
           .map((b, k) => ({
             // alguns blocos vêm sem id e sem prioridade: a posição garante uma chave única
-            id: b.id ?? `${s.dimensao}-${b.prioridade ?? 'b'}-${k}`,
+            id: b.id ?? `${s.chave}-${b.prioridade ?? 'b'}-${k}`,
             titulo: b.titulo ? partes({ descricao: b.titulo }).resumo : null,
             pacote: b.tipo === 'mandatory_package',
-            // Na lista "Pendentes", as decididas continuam à vista (com "Desfazer") até trocar de filtro
-            acoes: (b.acoes ?? []).filter((a) => (filtro === 'pendentes' ? a.estado === 'pending' : estadoDe(a, decisoes) === est)),
+            acoes: (b.acoes ?? []).filter(entra),
           }))
           .filter((b) => b.acoes.length)
+        // Resolvidas: as "A confirmar" primeiro (são as que pedem ação do analista)
+        if (filtro === 'resolvidas') {
+          const confirmar = (b) => b.acoes.some((a) => a.estado === 'pending_validation')
+          blocos = [...blocos.filter(confirmar), ...blocos.filter((b) => !confirmar(b))]
+        }
         // 2. junta os blocos da MESMA página num grupo só, na posição do primeiro (Thiago, 25/11/2026).
         //    Cada ação guarda o `elo` do pacote "Executar junto" a que pertence (só se o pacote tiver 2+
         //    ações dentro do filtro); as ações de um pacote ficam sempre seguidas.
@@ -974,52 +1355,67 @@ export function FilaDeAcoes({ dados }) {
           delete g.itens
         }
         const acoes = grupos.flatMap((g) => g.acoes)
-        return { ...s, grupos, acoes, causa_raiz: acoes.some((a) => a.causa_raiz) }
+        // gravidades contadas nas ações visíveis (a API só manda as das pendentes)
+        const severidades = {}
+        for (const a of acoes) severidades[a.severidade] = (severidades[a.severidade] ?? 0) + 1
+        return { ...s, grupos, acoes, severidades, causa_raiz: acoes.some((a) => a.causa_raiz) }
       })
       .filter((s) => s.acoes.length)
     return ordenarSecoes(filtradas, ordem)
-  }, [dados, filtro, decisoes, ordem])
+  }, [fonte, filtro, decisoes, ordem])
 
-  // Contagens: as da API ± as decisões feitas na tela
-  const contagens = useMemo(() => {
-    const c = { ...(dados?.resumo ?? {}) }
-    for (const d of Object.values(decisoes)) {
-      c.pendentes -= 1
-      const f = FILTROS.find((x) => x.estado === d.estado)
-      if (f) c[f.chave] = (c[f.chave] ?? 0) + 1
-    }
-    return c
-  }, [dados, decisoes])
+  // Contagens: da análise escolhida
+  const contagens = useMemo(() => contar([ciclo], decisoes), [ciclo, decisoes])
 
   const total = secoes.reduce((t, s) => t + s.acoes.length, 0)
-  const props = { secoes, filtro, decisoes, decidir, desfazer }
+  const props = { secoes, filtro, decisoes, decidir, desfazer, leitura, usuarioId }
+  const [tituloVazio, textoVazio] =
+    filtro === 'pendentes' && ciclo !== vigente
+      ? ['Nada esperando decisão nesta análise', 'O que ficou pendente nesta análise foi levado para a seguinte.']
+      : VAZIO[filtro] ?? VAZIO.pendentes
+  // Fim da lista do mês (fora de Pendentes): como ver os meses anteriores
+  const rodapeLista =
+    filtro !== 'pendentes' ? (
+      <FimDaAnalise ciclo={ciclo} anterior={anterior} onVerAnterior={() => onCicloChange?.(anterior.id)} />
+    ) : null
 
   return (
     <Flex direction="column" gap="4">
       <Box layerStyle="panel" p={{ base: '4', md: '6' }}>
+        {ciclo !== vigente && <AvisoLeitura ciclo={ciclo} vigente={vigente} onVigente={() => onCicloChange?.(vigente.id)} />}
         <Flex align="baseline" justify="space-between" gap="3" flexWrap="wrap" mb="1">
           <Text as="h2" textStyle="sectionTitle" color="fg.heading">
             Fila de ações
           </Text>
         </Flex>
         <Text textStyle="caption" color="fg.muted" mb="4">
-          Leia cada ação e decida se faz sentido fazer. Ao aprovar, a ação de conteúdo vai para a aba Conteúdo e as outras vão para a Fila Front-end.
+          {SUBTITULO[filtro]}
         </Text>
         {/* Ordenar: na linha dos filtros, à direita (Thiago, 25/11/2026) */}
         <Flex align="flex-end" justify="space-between" gap="3" flexWrap="wrap">
           <Filtros contagens={contagens} ativo={filtro} onChange={setFiltro} />
           <Ordenar valor={ordem} onChange={setOrdem} />
         </Flex>
+        {/* Resolvidas: o aviso do homolog, com o número das que esperam confirmação */}
+        {filtro === 'resolvidas' && contagens.a_confirmar > 0 && (
+          <Flex align="center" gap="2" mt="4" p="3" borderRadius="l2" borderWidth="1px" borderColor="intent.warning.border" bg="intent.warning.surface">
+            <Icon name="warning" size={14} color="intent.warning.fg" style={{ flexShrink: 0 }} />
+            <Text textStyle="bodySm" color="intent.warning.fg">
+              {contagens.a_confirmar === 1
+                ? '1 ação não apareceu na última auditoria e espera a sua confirmação.'
+                : `${contagens.a_confirmar} ações não apareceram na última auditoria e esperam a sua confirmação.`}
+            </Text>
+          </Flex>
+        )}
       </Box>
 
       {total === 0 ? (
-        filtro === 'pendentes' ? (
-          <Vazio titulo="Nenhuma ação pendente" descricao="Tudo o que a auditoria apontou já foi decidido." />
-        ) : (
-          <Vazio titulo={`Nenhuma ação em "${FILTROS.find((f) => f.chave === filtro)?.rotulo}" nesta tela`} descricao="No protótipo só existem as pendentes; aprove ou descarte uma para vê-la aqui." />
-        )
+        <Flex direction="column" gap="3">
+          <Vazio titulo={tituloVazio} descricao={textoVazio} />
+          {rodapeLista}
+        </Flex>
       ) : (
-        <VariacaoLeitura key={`${filtro}-${ordem}`} {...props} />
+        <VariacaoLeitura key={`${filtro}-${ordem}-${ciclo.id}`} {...props} rodapeLista={rodapeLista} />
       )}
     </Flex>
   )

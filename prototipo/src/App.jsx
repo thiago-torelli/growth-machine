@@ -8,8 +8,10 @@ import { VisaoGeral } from './components/prontuario/VisaoGeral.jsx'
 import { Dimensoes, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
 import { ID_PODA, Poda } from './components/prontuario/Poda.jsx'
 import { FilaDeAcoes } from './components/acoes/FilaDeAcoes.jsx'
+import { DetalhesTecnicos } from './components/prontuario/DetalhesTecnicos.jsx'
+import { rastreamentos } from './data/rastreamentos.js'
 import {
-  acoesDados,
+  filaPorCiclo,
   acoesPendentes,
   analistasCandidatos,
   ciclos,
@@ -30,6 +32,8 @@ export default function App() {
   const [visao, setVisao] = useState(VISOES[0].valor)
   // Poda recolhível, começa fechada (igual ao homolog). O Peso morto abre e desce até ela.
   const [podaAberta, setPodaAberta] = useState(false)
+  // Análise escolhida no seletor do cabeçalho: a Fila de Ações mostra as ações dessa análise
+  const [cicloId, setCicloId] = useState(ciclos[0]?.id ?? null)
   const irParaPoda = () => {
     setPodaAberta(true)
     requestAnimationFrame(() => document.getElementById(ID_PODA)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
@@ -84,6 +88,8 @@ export default function App() {
             acoesPendentes={acoesPendentes}
             abaAtiva={aba}
             onAbaChange={setAba}
+            cicloId={cicloId}
+            onCicloChange={setCicloId}
           />
           <Flex direction="column" gap="4" p={{ base: '4', md: '6' }}>
             {aba === 'prontuario' && <VisaoGeral analysis={fonte.analysis} onIrParaPoda={irParaPoda} />}
@@ -96,10 +102,12 @@ export default function App() {
               />}
             {/* Poda: recolhível, começa fechada, abaixo das Dimensões (Thiago, 23/11/2026) */}
             {aba === 'prontuario' && <Poda key={visao} dados={fonte.poda} aberta={podaAberta} onAlternar={() => setPodaAberta((v) => !v)} />}
-            {aba === 'acoes' && <FilaDeAcoes dados={acoesDados} />}
-            {aba !== 'acoes' && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
+            {aba === 'acoes' && <FilaDeAcoes ciclos={filaPorCiclo} cicloId={cicloId} onCicloChange={setCicloId} usuarioId={user.id} />}
+            {/* Detalhes técnicos: link discreto no fim do Prontuário, começa fechado (igual ao homolog) */}
+            {aba === 'prontuario' && <DetalhesTecnicos rastreamentos={rastreamentos} />}
+            {aba !== 'acoes' && aba !== 'prontuario' && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
               <Text textStyle="body" color="fg.muted">
-                {aba === 'prontuario' ? 'Detalhes técnicos: rastreamento do site (próxima etapa)' : `Conteúdo da aba ${rotulo} (fora deste protótipo)`}
+                {`Conteúdo da aba ${rotulo} (fora deste protótipo)`}
               </Text>
             </Flex>}
           </Flex>

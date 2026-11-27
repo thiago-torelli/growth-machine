@@ -14,6 +14,7 @@ import podaJson from './ficticio/achados-de-poda.json'
 import { ANALISTAS_TESTE } from './analistas-teste.js'
 import { semRegrasEmTudo } from './semRegras.js'
 import { comAcoesDeExemplo } from './acoes-exemplo.js'
+import { montarFilaPorCiclo } from './acoes-historico.js'
 
 // Nenhum "RN-…" na tela: os textos da API passam pela limpeza antes de chegar aos componentes.
 const projectRes = semRegrasEmTudo(projectJson)
@@ -41,10 +42,13 @@ export const base = {
 export const analistasCandidatos = ANALISTAS_TESTE
 
 const u = userRes.data ?? userRes
-export const user = { name: u.name, roleLabel: u.roles?.[0]?.name ?? 'Sem papel atribuído' }
+export const user = { id: u.id, name: u.name, roleLabel: u.roles?.[0]?.name ?? 'Sem papel atribuído' }
 
 // Fila de Ações: GET /projects/:id/actions (filtro Pendentes) — resumo + seções por dimensão.
 // + 4 ações FICTÍCIAS numa página de exemplo (/container-portaria), ver acoes-exemplo.js
 export const acoesDados = comAcoesDeExemplo(actionsRes.data)
 export const acoesPendentes = acoesDados?.resumo?.pendentes ?? 0
+// Fila de Ações por análise (vigente + anteriores), com aprovadas, resolvidas, descartadas e levadas
+// ⚠️ FICTÍCIAS (ver acoes-historico.js). A vigente traz as pendentes reais.
+export const filaPorCiclo = montarFilaPorCiclo(acoesDados, ciclos, u)
 export const notificacoesTotal = notificationsRes.data?.total ?? 0
