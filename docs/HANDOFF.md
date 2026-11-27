@@ -42,7 +42,7 @@ _Atualizado em 25/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 
 **Antes (16/11/2026):** o protótipo está em `prototipo/` (React 19 + Vite + Chakra UI 3). Ele tem o shell (menu lateral e barra do topo) e o `ProjectHeader` da versão do Thiago (Figma `18:573`), com os dados reais do `mock-api/`. O Thiago está conferindo o visual.
 
-**Como rodar:** `cd prototipo && npm install && npm run dev` e abrir http://localhost:5180 no navegador do Orca. É preciso que a pasta `mock-api/` exista ao lado da `prototipo/`.
+**Como rodar:** `cd prototipo && npm install && npm run dev` e abrir http://localhost:5180 no navegador do Orca. Desde 23/11 a pasta `mock-api/` não é mais necessária (só para `npm run ficticio`).
 
 **Regra decidida pelo Thiago: o código do homolog é a fonte da verdade.** Se um estilo já existe no homolog, usamos o mesmo.
 - O tema vem do bundle do homolog por meio de `npm run tema` (`prototipo/scripts/extrair-tema-homolog.mjs`). Ele traz tokens, semantic tokens, os 13 textStyles, layerStyles e as recipes de button, badge e table. **Não edite** `homolog-theme.generated.js`.
@@ -61,9 +61,9 @@ _Atualizado em 25/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 
 **Etiqueta de infraestrutura:** passou a usar "No ar", igual ao homolog (decidido em 16/11/2026).
 
-**Saúde técnica no cabeçalho: DESLIGADA por decisão do Thiago (16/11/2026).** Ele vai perguntar ao PO se vale mostrar, porque a nota pode confundir por estar ligada à análise. O código das variantes continua guardado. Para religar, veja o comentário em `App.jsx`.
+**Saúde técnica no cabeçalho: DESLIGADA por decisão do Thiago (16/11/2026).** Ele vai perguntar ao PO se vale mostrar, porque a nota pode confundir por estar ligada à análise. O código das variantes foi **apagado em 27/11/2026** (limpeza antes de compartilhar o repositório com o PO). Se o PO quiser, ele está no histórico do git, no commit `862228c` (`prototipo/src/components/project/SaudeTecnica.jsx`).
 
-**Exploração (guardada):** O dado é `health_score` (0–100) e `health_score_partial` da análise escolhida no seletor. Há três variantes em `SaudeTecnica.jsx`, e um botão flutuante (`ComparadorVariantes.jsx`, ferramenta só do protótipo) alterna entre elas:
+**Exploração (apagada em 27/11/2026; recuperável pelo git):** O dado é `health_score` (0–100) e `health_score_partial` da análise escolhida no seletor. Havia três variantes em `SaudeTecnica.jsx`, alternadas por um botão flutuante (`ComparadorVariantes.jsx`, ferramenta só do protótipo):
 - **B:** bloco de número à direita, no mesmo desenho do Prontuário;
 - **C:** dentro do seletor de análise;
 - **D:** no subtítulo.
@@ -165,7 +165,7 @@ Abas: **Prontuário**, **Fila de Ações (50)**, **Conteúdo (51)**, **Briefing 
 5. O ciclo escolhido deve valer para todas as abas, ou cada aba sempre mostra o mês vigente?
 6. **Nome comercial do cliente na trilha (decidido pelo Thiago em 16/11/2026: fica na trilha).** Esse dado **não existe na API**. Em `GET /projects/:id`, o campo `name` é o domínio ("www.brasmodulos.com.br") e `company.name` é "Busca Cliente". "Brasmódulos" só aparece no meio dos textos das análises. **Precisa ser puxado de algum lugar.** Uma pista é o MPI Plus (`mpi_plus_project_id` = 73). No protótipo, o nome está fixo e marcado como provisório em `prototipo/src/data/mock.js` (`nomeComercialProvisorio`).
 7. O que é "Busca Cliente" (`company.name`): é a empresa ou unidade do Grupo que atende o cliente? (Ligada à pergunta 2.)
-8. **Vale mostrar a saúde técnica no cabeçalho?** A nota é de cada análise e pode confundir. Há três variantes guardadas no protótipo: B (bloco à direita), C (no seletor de análise) e D (no subtítulo).
+8. **Vale mostrar a saúde técnica no cabeçalho?** A nota é de cada análise e pode confundir. Havia três variantes no protótipo (apagadas em 27/11/2026, recuperáveis pelo git): B (bloco à direita), C (no seletor de análise) e D (no subtítulo).
 
 **Para o dev:**
 1. Mandar a branch que roda no homolog (o zip veio antigo).

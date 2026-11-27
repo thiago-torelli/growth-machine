@@ -3,7 +3,6 @@ import { Box, Flex, IconButton, Link, Menu, Portal, Text } from '@chakra-ui/reac
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
 import { EditarUrlDialog } from './EditarUrlDialog.jsx'
-import { SaudeBloco, SaudeNoSeletor, SaudeNoSubtitulo, saudeDoCiclo } from './SaudeTecnica.jsx'
 import { menuContent, menuItem, menuItemSelected, menuLinkItem, menuSeparator } from './menuStyles.js'
 
 // Cabeçalho da página de projeto — versão do Thiago (Versão A ajustada).
@@ -258,7 +257,7 @@ function Abas({ ativa, onChange, acoesPendentes }) {
 }
 
 // ── Seletor de análise (novo, do Figma 18:610) ──────────────────────────────
-function SeletorAnalise({ ciclos, cicloId, onChange, onVerHistorico, mostrarSaude = false }) {
+function SeletorAnalise({ ciclos, cicloId, onChange, onVerHistorico }) {
   const vigenteId = ciclos[0]?.id
   const atual = ciclos.find((c) => c.id === cicloId) ?? ciclos[0]
   if (!atual) return null
@@ -296,7 +295,6 @@ function SeletorAnalise({ ciclos, cicloId, onChange, onVerHistorico, mostrarSaud
               vigente
             </Box>
           )}
-          {mostrarSaude && <SaudeNoSeletor saude={saudeDoCiclo(atual)} />}
           <Icon name="chevron-down" size={14} color="accent.fg" />
         </Flex>
       </Menu.Trigger>
@@ -365,10 +363,8 @@ function ItemAnalise({ ciclo, selecionado, vigente }) {
 }
 
 // ── Cabeçalho completo ──────────────────────────────────────────────────────
-export function ProjectHeader({ project, nomeComercial, ciclos, candidatos = [], acoesPendentes, abaAtiva, onAbaChange, saudeVariante = 'B' }) {
+export function ProjectHeader({ project, nomeComercial, ciclos, candidatos = [], acoesPendentes, abaAtiva, onAbaChange }) {
   const [cicloId, setCicloId] = useState(ciclos[0]?.id ?? null)
-  // A nota acompanha a análise escolhida no seletor.
-  const saude = saudeDoCiclo(ciclos.find((c) => c.id === cicloId) ?? ciclos[0])
   const [analyst, setAnalyst] = useState(project.analyst ?? null)
   const [website, setWebsite] = useState(project.website ?? '')
   const [editandoUrl, setEditandoUrl] = useState(false)
@@ -402,19 +398,10 @@ export function ProjectHeader({ project, nomeComercial, ciclos, candidatos = [],
                 </Text>
               </>
             )}
-            {saudeVariante === 'D' && (
-              <>
-                <Text textStyle="bodySm" color="fg.muted">
-                  ·
-                </Text>
-                <SaudeNoSubtitulo saude={saude} />
-              </>
-            )}
           </Flex>
         </Box>
 
         <Flex align="center" gap="2" flexShrink={0}>
-          {saudeVariante === 'B' && <SaudeBloco saude={saude} />}
           <Analista analyst={analyst} candidatos={candidatos} onChange={setAnalyst} />
           <MaisAcoes website={website} onEditarUrl={() => setEditandoUrl(true)} />
           <EditarUrlDialog open={editandoUrl} onOpenChange={setEditandoUrl} website={website} onSalvo={setWebsite} />
@@ -423,7 +410,7 @@ export function ProjectHeader({ project, nomeComercial, ciclos, candidatos = [],
 
       <Flex align="flex-end" justify="space-between" gap="4">
         <Abas ativa={abaAtiva} onChange={onAbaChange} acoesPendentes={acoesPendentes} />
-        <SeletorAnalise ciclos={ciclos} cicloId={cicloId} onChange={setCicloId} onVerHistorico={() => onAbaChange('historico')} mostrarSaude={saudeVariante === 'C'} />
+        <SeletorAnalise ciclos={ciclos} cicloId={cicloId} onChange={setCicloId} onVerHistorico={() => onAbaChange('historico')} />
       </Flex>
     </Box>
   )

@@ -227,96 +227,31 @@ function Cabecalho({ dims, visualizacao, onVisualizacao }) {
   )
 }
 
-// ── Nota na LISTA: variantes em teste (pedido do Thiago, 18/11/2026: "parece um número solto") ──
-// numero   = só o número (versão atual)
-// barra    = barrinha 40×4 + número — igual ao homolog (qL)
-// legenda  = número + "/100"
-// tendencia = minigráfico de linha com as notas das execuções concluídas (mais antiga → mais nova)
-function Minigrafico({ pontos, cor }) {
-  const L = 48
-  const A = 18
-  const min = Math.min(...pontos, 0)
-  const max = Math.max(...pontos, 100)
-  const xy = pontos.map((v, i) => [
-    pontos.length === 1 ? L / 2 : 2 + (i * (L - 4)) / (pontos.length - 1),
-    A - 2 - ((v - min) / (max - min || 1)) * (A - 4),
-  ])
-  const [ux, uy] = xy[xy.length - 1]
-  return (
-    <Box as="svg" w={L + 'px'} h={A + 'px'} viewBox={'0 0 ' + L + ' ' + A} flexShrink={0} aria-hidden="true" color={cor}>
-      <polyline points={xy.map((p) => p.join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx={ux} cy={uy} r="2.5" fill="currentColor" />
-    </Box>
-  )
-}
-
+// ── Nota na LISTA (Thiago, 18/11/2026: "parece um número solto") ──
+// Barra do homolog (qL), mais larga (40 → 56px) + número maior (sectionTitle 16px → metric 22px) + "/100".
+// Espaçamento: 10px + número alinhado à direita numa caixa de 72px (testado 6px, ficou colado).
 // Largura FIXA da coluna da nota (cada linha é um Grid próprio; com "auto" as linhas desalinham).
-const LARGURA_NOTA = { numero: "40px", barra: "80px", legenda: "76px", barraLegenda: "140px", tendencia: "92px" }
+const LARGURA_NOTA = '140px'
 
-function NotaLista({ d, variante, historico = [] }) {
-  if (variante === 'barra') {
-    return (
-      <Flex align="center" gap="2" justify="flex-end" minW="72px">
-        <Box w="40px" h="4px" bg="bg.muted" borderRadius="full" overflow="hidden" display={{ base: 'none', sm: 'block' }}>
+function NotaLista({ d }) {
+  return (
+    <Flex align="center" gap="2.5" justify="flex-end">
+      {!d.semNota && (
+        <Box w="56px" h="4px" bg="bg.muted" borderRadius="full" overflow="hidden" display={{ base: 'none', sm: 'block' }}>
           {d.nota != null && (
             <Box h="100%" w={Math.max(0, Math.min(100, d.nota)) + '%'} bg={d.notaDoCiclo ? toneTokens(faixa(d.nota)).solid : 'border.emphasized'} borderRadius="full" />
           )}
         </Box>
-        <Box minW="28px" textAlign="end">
-          <Nota d={d} tamanho="sectionTitle" />
-        </Box>
-      </Flex>
-    )
-  }
-  // Pedido do Thiago (18/11/2026): número maior (sectionTitle 16px → metric 22px) + "/100".
-  // 'barraLegenda' = a mesma coisa com a barrinha do homolog na frente, para decidir se a barra entra.
-  if (variante === 'legenda' || variante === 'barraLegenda') {
-    return (
-      // ESCOLHIDA (Thiago, 18/11/2026): barra + número maior + /100. Barra mais larga (40 → 56px).
-      // Espaçamento: o de antes (10px + número alinhado à direita numa caixa de 72px) — testado 6px, ficou colado.
-      <Flex align="center" gap="2.5" justify="flex-end">
-        {variante === 'barraLegenda' && !d.semNota && (
-          <Box w="56px" h="4px" bg="bg.muted" borderRadius="full" overflow="hidden" display={{ base: 'none', sm: 'block' }}>
-            {d.nota != null && (
-              <Box h="100%" w={Math.max(0, Math.min(100, d.nota)) + '%'} bg={d.notaDoCiclo ? toneTokens(faixa(d.nota)).solid : 'border.emphasized'} borderRadius="full" />
-            )}
-          </Box>
+      )}
+      <Flex align="baseline" gap="0.5" justify="flex-end" minW="72px">
+        <Nota d={d} tamanho="metric" />
+        {d.nota != null && (
+          <Text textStyle="caption" color="fg.muted">
+            /100
+          </Text>
         )}
-        <Flex align="baseline" gap="0.5" justify="flex-end" minW="72px">
-          <Nota d={d} tamanho="metric" />
-          {d.nota != null && (
-            <Text textStyle="caption" color="fg.muted">
-              /100
-            </Text>
-          )}
-        </Flex>
       </Flex>
-    )
-  }
-  if (variante === 'tendencia') {
-    // Notas das execuções concluídas, da mais antiga para a mais nova (no máx. 6)
-    const pontos = historico
-      .filter((e) => e.status === 'completed' && e.resultado?.score != null)
-      .map((e) => Math.round(e.resultado.score))
-      .slice(0, 6)
-      .reverse()
-    return (
-      <Flex align="center" gap="2" justify="flex-end" minW="84px">
-        {pontos.length >= 2 ? (
-          <Minigrafico pontos={pontos} cor={d.nota != null && d.notaDoCiclo ? toneTokens(faixa(d.nota)).solid : 'border.emphasized'} />
-        ) : (
-          <Box w="48px" display={{ base: 'none', sm: 'block' }} />
-        )}
-        <Box minW="28px" textAlign="end">
-          <Nota d={d} tamanho="sectionTitle" />
-        </Box>
-      </Flex>
-    )
-  }
-  return (
-    <Box minW="40px" textAlign="end">
-      <Nota d={d} tamanho="sectionTitle" />
-    </Box>
+    </Flex>
   )
 }
 
@@ -345,7 +280,7 @@ function Lista({ dims, extras }) {
               aria-expanded={aberta}
               aria-controls={'dimensao-' + d.n}
               w="100%"
-              templateColumns={`32px minmax(0, 1fr) auto ${LARGURA_NOTA[extras.notaVariante] ?? LARGURA_NOTA.numero} 20px`}
+              templateColumns={`32px minmax(0, 1fr) auto ${LARGURA_NOTA} 20px`}
               alignItems="center"
               gap="4"
               px="4"
@@ -377,7 +312,7 @@ function Lista({ dims, extras }) {
               </Flex>
               {/* Nota na lista: barra + número + /100 (decisão do Thiago, 18/11/2026) */}
               <Box textAlign="end">
-                <NotaLista d={d} variante={extras.notaVariante} historico={extras.execucoes?.[d.n]} />
+                <NotaLista d={d} />
               </Box>
               <Icon name="chevron-down" size={16} color="fg.subtle" transform={aberta ? 'rotate(180deg)' : undefined} transition="transform 0.15s" />
             </Grid>
@@ -424,9 +359,7 @@ function GavetaLista({ d, aberta, extras }) {
 }
 
 // ── B · Grade: um cartão por dimensão (5 × 2) ───────────────────────────────
-// Como o bloco ABRE — 3 variantes em teste (pedido do Thiago, 18/11/2026), alternadas no comparador:
-//   pagina = página da dimensão dentro do Prontuário (trilha + anterior/próxima) — controlada pelo App
-//   grade  = o bloco abre numa faixa da largura toda, logo abaixo da fileira clicada
+// Como o bloco ABRE (Thiago, 18/11/2026): numa faixa da largura toda, logo abaixo da fileira clicada.
 function Bloco({ d, selecionado, apagado, onClick }) {
   const borda = selecionado ? 'accent.500' : destacar(d) ? DESTAQUE.border : 'border'
   return (
@@ -482,38 +415,6 @@ function Bloco({ d, selecionado, apagado, onClick }) {
           <Etiquetas d={d} semCausaRaiz />
         )}
       </Box>
-    </Flex>
-  )
-}
-
-// Cabeçalho da dimensão aberta FORA da lista (painel e página): número, nome, etiquetas e nota.
-// Na lista isso já está na própria linha; aqui precisa ser repetido.
-export function CabecalhoDimensaoAberta({ d, extras, titulo = 'sectionTitle', acoes }) {
-  return (
-    <Flex align="flex-start" justify="space-between" gap="4" flexWrap="wrap">
-      <Box minW={0}>
-        <Text textStyle="numeric" color="fg.muted" mb="1">
-          Dimensão {d.n}
-        </Text>
-        <Text as="h2" textStyle={titulo} color="fg.heading">
-          {d.nome}
-        </Text>
-        {(d.situacao || d.causaRaiz || d.critica || d.atencao || d.saudavel || d.travaAuditoria || d.nuncaExecutada || d.emAndamento || d.faltamPremissas) && (
-          <Box mt="2">
-            {d.situacao ? (
-              <Text textStyle="caption" color="fg.muted">
-                {d.situacao}
-              </Text>
-            ) : (
-              <Etiquetas d={d} />
-            )}
-          </Box>
-        )}
-      </Box>
-      <Flex align="center" gap="3">
-        <NotaLista d={d} variante="barraLegenda" historico={extras.execucoes?.[d.n]} />
-        {acoes}
-      </Flex>
     </Flex>
   )
 }
@@ -575,42 +476,40 @@ function FaixaNaGrade({ d, extras, onFechar }) {
   )
 }
 
-function Grade({ dims, extras, abertura, onAbrirPagina }) {
+function Grade({ dims, extras }) {
   const [aberta, setAberta] = useState(null)
   const colunas = useBreakpointValue(COLUNAS_GRADE) ?? 1
   const alternar = (n) => setAberta((atual) => (atual === n ? null : n))
-  const clicar = (n) => (abertura === 'pagina' ? onAbrirPagina?.(n) : alternar(n))
   const dAberta = dims.find((d) => d.n === aberta) ?? null
   const idx = dims.findIndex((d) => d.n === aberta)
   const fileiraAberta = idx < 0 ? -1 : Math.floor(idx / colunas)
-  const naGrade = abertura === 'grade'
 
   return (
     <>
-      {/* Na variante "grade", sem gap vertical: cada bloco tem mb="3" e a vaga fechada fica com 0px
+      {/* Sem gap vertical: cada bloco tem mb="3" e a vaga fechada fica com 0px
           (com gap, cada vaga fechada somaria 12px entre as fileiras). */}
       <Grid
         templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)', xl: 'repeat(5, 1fr)' }}
         columnGap="3"
-        rowGap={naGrade ? '0' : '3'}
-        mb={naGrade ? '-3' : '0'}
+        rowGap="0"
+        mb="-3"
       >
         {dims.map((d, i) => {
           const fimDaFileira = (i + 1) % colunas === 0 || i === dims.length - 1
           const fileira = Math.floor(i / colunas)
           return (
             <Fragment key={d.n}>
-              <Box mb={naGrade ? '3' : '0'} display="flex">
+              <Box mb="3" display="flex">
                 <Box flex="1" display="flex" flexDirection="column" css={{ '& > button': { flex: 1 } }}>
                   <Bloco
                     d={d}
-                    selecionado={abertura !== 'pagina' && aberta === d.n}
-                    apagado={naGrade && aberta != null && aberta !== d.n}
-                    onClick={() => clicar(d.n)}
+                    selecionado={aberta === d.n}
+                    apagado={aberta != null && aberta !== d.n}
+                    onClick={() => alternar(d.n)}
                   />
                 </Box>
               </Box>
-              {naGrade && fimDaFileira && (
+              {fimDaFileira && (
                 <FaixaNaGrade d={fileira === fileiraAberta ? dAberta : null} extras={extras} onFechar={() => setAberta(null)} />
               )}
             </Fragment>
@@ -618,65 +517,6 @@ function Grade({ dims, extras, abertura, onAbrirPagina }) {
         })}
       </Grid>
     </>
-  )
-}
-
-// Variante "pagina": a dimensão ocupa o lugar do Prontuário (o App troca o conteúdo).
-// Trilha para voltar + setas para a dimensão anterior e a próxima (dá a volta: 10 → 1).
-export function PaginaDimensao({ dimensoes, n, detalhes, execucoes, acoes, onVerAcoes, onIr, onVoltar }) {
-  const i = dimensoes.findIndex((x) => x.n === n)
-  const d = dimensoes[i]
-  const ant = dimensoes[(i - 1 + dimensoes.length) % dimensoes.length]
-  const prox = dimensoes[(i + 1) % dimensoes.length]
-  const extras = { detalhes, execucoes, acoes, onVerAcoes }
-  const Seta = ({ alvo, dir }) => (
-    <Flex
-      as="button"
-      type="button"
-      onClick={() => onIr(alvo.n)}
-      align="center"
-      gap="1.5"
-      px="2.5"
-      h="32px"
-      borderWidth="1px"
-      borderColor="border"
-      borderRadius="l2"
-      bg="bg.panel"
-      textStyle="caption"
-      fontWeight="600"
-      color="fg.heading"
-      _hover={{ borderColor: 'border.emphasized' }}
-      title={`${alvo.n} · ${alvo.nome}`}
-    >
-      {dir === 'ant' && <Icon name="chevron-right" size={14} transform="rotate(180deg)" />}
-      {dir === 'ant' ? `Anterior · ${alvo.n}` : `Próxima · ${alvo.n}`}
-      {dir === 'prox' && <Icon name="chevron-right" size={14} />}
-    </Flex>
-  )
-  return (
-    <Box layerStyle="panel" overflow="hidden">
-      <Flex align="center" justify="space-between" gap="3" flexWrap="wrap" px={{ base: '4', md: '6' }} py="3" borderBottomWidth="1px" borderColor="border.subtle">
-        <Flex as="nav" aria-label="Trilha" align="center" gap="1.5" textStyle="caption">
-          <Box as="button" type="button" onClick={onVoltar} color="fg.link" fontWeight="600" _hover={{ textDecoration: 'underline' }}>
-            Dimensões
-          </Box>
-          <Icon name="chevron-right" size={12} color="fg.subtle" />
-          <Text as="span" color="fg.muted">
-            {d.n} · {d.nome}
-          </Text>
-        </Flex>
-        <Flex gap="2">
-          <Seta alvo={ant} dir="ant" />
-          <Seta alvo={prox} dir="prox" />
-        </Flex>
-      </Flex>
-      <Box px={{ base: '4', md: '6' }} py="5" borderBottomWidth="1px" borderColor="border.subtle">
-        <CabecalhoDimensaoAberta d={d} extras={extras} titulo="pageTitle" />
-      </Box>
-      <Box px={{ base: '4', md: '6' }} py="5" bg="bg.subtle">
-        <ConteudoAberto d={d} extras={extras} />
-      </Box>
-    </Box>
   )
 }
 
@@ -693,7 +533,7 @@ const lerVisualizacao = () => {
 }
 
 // Sempre na ordem numérica, de 1 a 10 (decisão do Thiago, 16/11/2026).
-export function Dimensoes({ dimensoes, detalhes, execucoes, acoes, onVerAcoes, notaVariante = 'numero', aberturaBlocos = 'grade', onAbrirPagina }) {
+export function Dimensoes({ dimensoes, detalhes, execucoes, acoes, onVerAcoes }) {
   const [visualizacao, setVisualizacaoEstado] = useState(lerVisualizacao)
   const setVisualizacao = (v) => {
     setVisualizacaoEstado(v)
@@ -707,7 +547,7 @@ export function Dimensoes({ dimensoes, detalhes, execucoes, acoes, onVerAcoes, n
   return (
     <Box layerStyle="panel" p={{ base: '4', md: '6' }}>
       <Cabecalho dims={dimensoes} visualizacao={visualizacao} onVisualizacao={setVisualizacao} />
-      {visualizacao === 'lista' ? <Lista dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes, notaVariante }} /> : <Grade dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes }} abertura={aberturaBlocos} onAbrirPagina={onAbrirPagina} />}
+      {visualizacao === 'lista' ? <Lista dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes }} /> : <Grade dims={dims} extras={{ detalhes, execucoes, acoes, onVerAcoes }} />}
     </Box>
   )
 }

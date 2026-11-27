@@ -63,7 +63,7 @@ Código: `prototipo/src/components/prontuario/DimensaoAberta.jsx` · dados em `p
 ### 2.1b Nos Blocos, a dimensão abre numa faixa abaixo da fileira
 - **Decisão (18/11/2026):** clicar num bloco abre uma faixa da largura toda **logo abaixo da fileira** do bloco, com o mesmo conteúdo do acordeão da Lista. Só uma aberta por vez. Os **outros blocos ficam apagados** (opacidade 35%; passar o mouse reacende) e o aberto ganha borda azul (`accent.500`).
 - **Animação:** a faixa cresce e encolhe (`grid-template-rows` 0fr ↔ 1fr), **0,45s para abrir e para fechar**, curva `cubic-bezier(0.4, 0, 0.2, 1)`. Trocar de bloco na mesma fileira só troca o conteúdo (fade); trocar de fileira fecha uma faixa enquanto abre a outra. Respeita "reduzir movimento".
-- **Descartados:** **painel lateral** (bonito, mas pede muito conteúdo e fica vazio em dimensões com pouca informação — código apagado) e **página da dimensão** (código guardado em `Dimensoes.jsx`, fora do comparador).
+- **Descartados:** **painel lateral** (bonito, mas pede muito conteúdo e fica vazio em dimensões com pouca informação — código apagado) e **página da dimensão** (código apagado em 27/11/2026; recuperável pelo git, commit `862228c`).
 - **Motivo da opacidade:** só a borda azul não bastava para mostrar qual bloco está aberto.
 
 ### 2.2 Esqueleto igual para as 10 dimensões
@@ -156,7 +156,7 @@ A ordem é pensada pelo que o analista quer saber primeiro: **como está → o q
 
 - **Para que serve:** o analista lê a ação e decide se faz sentido fazer (Aprovar / Descartar). Depois de aprovada, a ação de conteúdo vai para a aba Conteúdo e as outras vão para a Fila Front-end. Inventário do homolog: `docs/fila-de-acoes-inventario.md`.
 - **Direção aprovada pelo designer:** (1) cada ação em 2–3 linhas — o que fazer (1ª linha da `descricao`, com os endereços reduzidos ao caminho), a gravidade e para onde vai; o texto do agente abre só sob demanda ("Ver o porquê"); (2) Aprovar e Descartar sempre à vista; (3) "Ao aprovar, vai para Conteúdo / Fila Front-end / CS com o cliente"; (4) gravidade com um nome só (Crítica · Alta · Média · Baixa, tons do homolog) e o cabeçalho da seção com **todas** as gravidades.
-- **Duas variações no comparador:** **A · Lista** (a ação abre na própria linha) e **B · Leitura** (lista à esquerda; leitura e decisão no painel ao lado; depois de decidir, pula para a próxima).
+- **Escolhida a B · Leitura** (a A · Lista, em que a ação abria na própria linha, foi apagada em 27/11/2026). **B · Leitura** (lista à esquerda; leitura e decisão no painel ao lado; depois de decidir, pula para a próxima).
 - **Mantido do homolog:** filtros do topo com contagem; seções por dimensão (só a 1ª aberta); agrupamento por página com "Executar junto"; descartar exige motivo (mínimo 10 caracteres); poda "remover" vira "Aprovar e enviar ao CS".
 - **Diferente do homolog:** sem o número de prioridade ("P10"), porque tem buracos e confunde; "Referente a setembro/2026" virou a etiqueta "Referente à análise anterior: setembro/2026" (texto do designer, 25/11/2026; o clique não troca o projeto de mês); "Causa raiz" com a etiqueta cheia vermelha do Prontuário; depois de decidir, a ação fica à vista com "Desfazer" até trocar de filtro.
 - **Destino da ação:** "Conteúdo" quando `gera_no_mpi_plus` é verdadeiro (o mesmo campo que o homolog usa para levar à aba Conteúdo); "CS com o cliente" quando `exige_confirmacao_cs`; o resto, "Fila Front-end". **A confirmar com o PO** (pergunta 5).

@@ -6317,7 +6317,7 @@
         "dimensao_nome": "W3C / Validação Estrutural de HTML",
         "causa_raiz": false,
         "prioridade": 103,
-        "descricao": "Corrigir na página: erro de HTML localizado.\nValidador: The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level.\nElemento(s) envolvido(s): h3, h1.\nExemplo: https://www.modularcontainers.com.br/contato, linha 6220.\nTrecho: <h3>Brasmó",
+        "descricao": "Corrigir na página: erro de HTML localizado.\nValidador: The heading “h3” (with computed level 3) follows the heading “h1” (with computed level 1), skipping 1 heading level.\nElemento(s) envolvido(s): h3, h1.\nExemplo: https://www.modularcontainers.com.br/contato, linha 6220.\nTrecho: <h3>Modular Containers",
         "payload": {
          "urls": [
           "https://www.modularcontainers.com.br/contato"
@@ -6333,7 +6333,7 @@
           "url": "https://www.modularcontainers.com.br/contato",
           "linha": 6220,
           "coluna": 15,
-          "extrato": "          <h3>Brasmó"
+          "extrato": "          <h3>Modular Containers"
          },
          "severidade": "warning",
          "ocorrencias": 1,

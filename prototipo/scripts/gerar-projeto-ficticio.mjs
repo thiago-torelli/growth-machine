@@ -52,8 +52,9 @@ const TROCAS = [
   //    /brasmodulos-nova-identidade). Vem antes do nome para não virar "Modular Containers.com.br".
   [/brasmodulos/g, FICTICIO.dominio.split('.')[0]],
   // 2º nome com e sem acento, inclusive dentro de endereços codificados (%C3%B3 = ó)
-  [/BRASM(?:Ó|O|%C3%93)DULOS/g, FICTICIO.nome.toUpperCase()],
-  [/Bras\s?m(?:ó|o|%C3%B3)dulos/gi, FICTICIO.nome],
+  //    O resto da palavra é opcional: trechos de HTML cortados no meio ("<h3>Brasmó") também saem.
+  [/BRASM(?:Ó|O|%C3%93)[A-Z]*/g, FICTICIO.nome.toUpperCase()],
+  [/Bras\s?m(?:ó|o|%C3%B3)[a-z]*/gi, FICTICIO.nome],
   // telefones → número falso no mesmo formato
   [/\(?\b\d{2}\)?\s?9\d{4}-\d{4}\b/g, '(11) 90000-0000'],
   [/\(?\b\d{2}\)?\s?\d{4}-\d{4}\b/g, '(11) 3000-0000'],
@@ -79,7 +80,7 @@ for (const [destino, origem] of Object.entries(ARQUIVOS)) {
   }
   const dados = anonimizar(JSON.parse(fs.readFileSync(arq, 'utf8')))
   const texto = JSON.stringify(dados, null, 1)
-  for (const m of texto.match(/bras\s?m(?:ó|o|%c3%b3)dulo|\\u00f3dulo/gi) ?? []) sobrou.push(`${destino}: ${m}`)
+  for (const m of texto.match(/bras\s?m(?:ó|o|%c3%b3)|\\u00f3dulo/gi) ?? []) sobrou.push(`${destino}: ${m}`)
   fs.writeFileSync(path.join(SAIDA, destino), texto + '\n')
   console.log(`✓ ${destino}  (${(texto.length / 1024).toFixed(0)} KB)`)
 }

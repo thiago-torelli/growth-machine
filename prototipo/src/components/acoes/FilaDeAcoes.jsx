@@ -11,7 +11,8 @@ import { ESTADO, FILTROS, MIN_MOTIVO, SEVERIDADE, destino, mesExtenso, onde, pag
 //   2. Aprovar e Descartar sempre à vista;
 //   3. mostra para onde a ação vai ao ser aprovada (Conteúdo · Fila Front-end · CS com o cliente);
 //   4. gravidade com um nome só; o cabeçalho da seção mostra TODAS as gravidades.
-// Duas variações no comparador: 'lista' (abre na própria linha) e 'leitura' (lista + painel ao lado).
+// Variação escolhida (Thiago, 23/11/2026): B · Leitura — lista à esquerda, leitura e decisão no painel ao lado.
+// (A variação A · Lista, que abria a ação na própria linha, foi apagada em 27/11/2026.)
 // No protótipo, Aprovar/Descartar só mudam o estado na tela (nada é salvo).
 
 // ── estado local das decisões ────────────────────────────────────────────────
@@ -497,70 +498,6 @@ function Gaveta({ aberta, children }) {
   )
 }
 
-// ── Variação A · Lista (abre na própria linha) ───────────────────────────────
-function LinhaA({ a, ...dec }) {
-  const [aberta, setAberta] = useState(false)
-  const { resumo, detalhe } = partes(a)
-  return (
-    <Box px="4" py="3" borderTopWidth="1px" borderColor="border.subtle">
-      <Grid templateColumns={{ base: '1fr', md: 'minmax(0, 1fr) auto' }} gap={{ base: '2', md: '4' }} alignItems="start">
-        <Box minW={0}>
-          <Etiquetas a={a} />
-          <Text textStyle="body" fontWeight="600" color="fg.heading" mt="1.5" lineClamp={2}>
-            {resumo}
-          </Text>
-          <Flex align="center" gap="3" mt="1" flexWrap="wrap">
-            <Destino a={a} />
-            {detalhe && (
-              <Flex as="button" type="button" onClick={() => setAberta((v) => !v)} align="center" gap="0.5" textStyle="caption" fontWeight="600" color="fg.link" aria-expanded={aberta}>
-                {aberta ? 'Ocultar o porquê' : 'Ver o porquê'}
-                <Icon name="chevron-down" size={12} transform={aberta ? 'rotate(180deg)' : undefined} />
-              </Flex>
-            )}
-          </Flex>
-        </Box>
-        <Decisao a={a} {...dec} />
-      </Grid>
-      {aberta && (
-        <Box mt="3" p="3" bg="bg.subtle" borderRadius="l2">
-          <TextoDoAgente texto={detalhe} />
-        </Box>
-      )}
-    </Box>
-  )
-}
-
-function VariacaoLista({ secoes, filtro, ...dec }) {
-  const [abertas, setAbertas] = useState(() => new Set([secoes[0]?.dimensao]))
-  const alternar = (n) => setAbertas((s) => (s.has(n) ? new Set([...s].filter((x) => x !== n)) : new Set([...s, n])))
-  return (
-    <Flex direction="column" gap="3">
-      {secoes.map((s) => (
-        <Box key={s.dimensao} layerStyle="panel" overflow="hidden">
-          <CabecalhoSecao s={s} aberta={abertas.has(s.dimensao)} onAlternar={() => alternar(s.dimensao)} pendentes={s.acoes.length} />
-          <Gaveta aberta={abertas.has(s.dimensao)}>
-            {s.grupos.map((g) => (
-              <Box key={g.id}>
-                {g.titulo && (
-                  <Flex align="center" gap="2" px="4" pt="3" pb="1" borderTopWidth="1px" borderColor="border.subtle" bg="bg.subtle">
-                    <Text textStyle="label" color="fg.support">
-                      {g.titulo}
-                    </Text>
-                    {g.juntas && <Tag tone="info" icon="workflow" label="Executar junto" size="sm" title="Ações da mesma página: fazer de uma vez." />}
-                  </Flex>
-                )}
-                {g.acoes.map((a) => (
-                  <LinhaA key={a.id} a={a} filtro={filtro} {...dec} />
-                ))}
-              </Box>
-            ))}
-          </Gaveta>
-        </Box>
-      ))}
-    </Flex>
-  )
-}
-
 // ── Variação B · Leitura (lista à esquerda, painel ao lado) ──────────────────
 // Ajustes do Thiago (23/11/2026):
 //   1. na lista, no lugar de "vai para…", a PÁGINA (ou template / site inteiro) onde a ação acontece;
@@ -992,7 +929,7 @@ function Vazio({ titulo, descricao }) {
   )
 }
 
-export function FilaDeAcoes({ dados, variacao = 'leitura' }) {
+export function FilaDeAcoes({ dados }) {
   const [filtro, setFiltro] = useState('pendentes')
   const [ordem, setOrdem] = useState('criticas')
   const { decisoes, decidir, desfazer } = useDecisoes()
@@ -1081,10 +1018,8 @@ export function FilaDeAcoes({ dados, variacao = 'leitura' }) {
         ) : (
           <Vazio titulo={`Nenhuma ação em "${FILTROS.find((f) => f.chave === filtro)?.rotulo}" nesta tela`} descricao="No protótipo só existem as pendentes; aprove ou descarte uma para vê-la aqui." />
         )
-      ) : variacao === 'leitura' ? (
-        <VariacaoLeitura key={`${filtro}-${ordem}`} {...props} />
       ) : (
-        <VariacaoLista key={`${filtro}-${ordem}`} {...props} />
+        <VariacaoLeitura key={`${filtro}-${ordem}`} {...props} />
       )}
     </Flex>
   )
