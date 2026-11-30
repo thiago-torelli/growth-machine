@@ -36,6 +36,8 @@ import {
   LuWorkflow,
   LuArrowLeft,
   LuHistory,
+  LuPencil,
+  LuRefreshCw,
   LuX,
 } from 'react-icons/lu'
 
@@ -81,6 +83,9 @@ const ICONS = {
   link: LuLink, // elo entre ações "Executar junto"
   'arrow-left': LuArrowLeft, // "Reabrir", "Devolver ao executor" (igual ao homolog)
   history: LuHistory, // histórico da decisão
+  // aba Conteúdo: editar e regerar um bloco do texto gerado
+  pencil: LuPencil,
+  refresh: LuRefreshCw,
   // tendência da nota (subiu / desceu / igual)
   'trend-up': LuTrendingUp,
   'trend-down': LuTrendingDown,

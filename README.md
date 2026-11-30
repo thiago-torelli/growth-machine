@@ -22,6 +22,7 @@ Depois, abra http://localhost:5180 no navegador.
 |---|---|
 | **Prontuário** | Pronta: Visão geral, as 10 dimensões (em Blocos e em Lista), Peso morto e Poda |
 | **Fila de Ações** | Pronta: lista à esquerda e, ao lado, um painel com a leitura e a decisão de cada ação |
+| **Conteúdo** | **Em construção (1ª versão, 30/11/2026):** filtros por etapa, lista à esquerda e painel de trabalho ao lado. A ação de conteúdo aprovada na Fila aparece aqui. Inventário em [`docs/conteudo-inventario.md`](docs/conteudo-inventario.md) |
 | Demais abas | Fora deste protótipo |
 
 O cabeçalho do projeto também foi redesenhado: menu de análises, analista responsável e menu ⋯.
@@ -53,6 +54,8 @@ Detalhes em [`docs/projeto-ficticio.md`](docs/projeto-ficticio.md).
 | [`docs/projeto-ficticio.md`](docs/projeto-ficticio.md) | A empresa fictícia e as visões |
 | [`docs/prontuario-inventario.md`](docs/prontuario-inventario.md) | O que o Prontuário do homolog tem hoje |
 | [`docs/fila-de-acoes-inventario.md`](docs/fila-de-acoes-inventario.md) | O que a Fila de Ações do homolog tem hoje |
+| [`docs/conteudo-inventario.md`](docs/conteudo-inventario.md) | O que a aba Conteúdo do homolog tem hoje, e as decisões de 30/11 |
+| [`docs/perguntas-em-aberto.md`](docs/perguntas-em-aberto.md) | Todas as perguntas para o PO e para o dev, num lugar só |
 | [`docs/dimensoes-guia.md`](docs/dimensoes-guia.md) · [`docs/dimensoes-dados-reais.md`](docs/dimensoes-dados-reais.md) | As 10 dimensões e o que cada uma traz da API |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | Diário de trabalho do protótipo (interno) |
 

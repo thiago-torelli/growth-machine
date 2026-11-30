@@ -15,8 +15,10 @@ import { ESTADO, FILTROS, MIN_MOTIVO, SEVERIDADE, dataBR, destino, filtroDoEstad
 // (A variação A · Lista, que abria a ação na própria linha, foi apagada em 27/11/2026.)
 // No protótipo, Aprovar/Descartar só mudam o estado na tela (nada é salvo).
 
-// ── estado local das decisões ────────────────────────────────────────────────
-function useDecisoes() {
+// ── estado das decisões ──────────────────────────────────────────────────────
+// Fica no App (e não aqui dentro) para a aba Conteúdo ver as ações de conteúdo aprovadas na Fila
+// (Thiago, 30/11/2026: a ação só entra em Conteúdo depois de aprovada aqui).
+export function useDecisoes() {
   const [decisoes, setDecisoes] = useState({}) // { [id]: { estado, motivo } }
   const decidir = (a, estado, motivo) => setDecisoes((d) => ({ ...d, [a.id]: { estado, motivo } }))
   const desfazer = (a) =>
@@ -159,7 +161,7 @@ function Severidade({ a }) {
   return <Tag tone={s.tone} label={s.rotulo} dot size="sm" />
 }
 
-function Etiquetas({ a }) {
+export function Etiquetas({ a }) {
   const veio = mesExtenso(a.veio_de?.reference_month)
   return (
     <Flex gap="1.5" flexWrap="wrap" align="center">
@@ -520,7 +522,7 @@ const nTextos = (a) => {
   return n ? `${n} ${n === 1 ? 'texto' : 'textos'}` : null
 }
 
-function Onde({ a, ...rest }) {
+export function Onde({ a, ...rest }) {
   const o = onde(a)
   const textos = nTextos(a)
   return (
@@ -734,7 +736,7 @@ function BlocoJunto({ outras, onIr }) {
 }
 
 // O "porquê" de uma ação (conteúdo organizado por termo; o resto, texto do back)
-function Porque({ a }) {
+export function Porque({ a }) {
   const { detalhe } = partes(a)
   if (a.payload?.tipo === 'conteudo_por_pagina' && a.payload.termos?.length) return <PorqueConteudo a={a} detalhe={detalhe} />
   if (detalhe) return <TextoDoAgente texto={detalhe} />
@@ -747,7 +749,7 @@ function Porque({ a }) {
 
 // Onde a ação acontece: página principal com link + as outras páginas citadas
 const LIMITE_PAGINAS = 5
-function BlocoOnde({ a }) {
+export function BlocoOnde({ a }) {
   const o = onde(a)
   const url = urlDaAcao(a)
   const { lista, omitidas } = paginasDaAcao(a)
@@ -1293,10 +1295,12 @@ function contar(ciclos, decisoes) {
 
 // `ciclos`: a Fila de cada análise (a vigente primeiro), de data/acoes-historico.js.
 // `cicloId`: a análise escolhida no seletor do cabeçalho (cada aba mostra só essa análise).
-export function FilaDeAcoes({ ciclos, cicloId, onCicloChange, usuarioId = null, filtroInicial = 'pendentes' }) {
+// `decisoesCompartilhadas`: o useDecisoes() do App (sem ele, a Fila guarda as decisões sozinha).
+export function FilaDeAcoes({ ciclos, cicloId, onCicloChange, usuarioId = null, filtroInicial = 'pendentes', decisoesCompartilhadas = null }) {
   const [filtro, setFiltro] = useState(filtroInicial)
   const [ordem, setOrdem] = useState('criticas')
-  const { decisoes, decidir, desfazer } = useDecisoes()
+  const locais = useDecisoes()
+  const { decisoes, decidir, desfazer } = decisoesCompartilhadas ?? locais
 
   const vigente = ciclos[0]
   const ciclo = ciclos.find((c) => c.id === cicloId) ?? vigente

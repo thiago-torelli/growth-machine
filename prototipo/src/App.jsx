@@ -7,7 +7,9 @@ import { ProjectHeader, PROJECT_TABS } from './components/project/ProjectHeader.
 import { VisaoGeral } from './components/prontuario/VisaoGeral.jsx'
 import { Dimensoes, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
 import { ID_PODA, Poda } from './components/prontuario/Poda.jsx'
-import { FilaDeAcoes } from './components/acoes/FilaDeAcoes.jsx'
+import { FilaDeAcoes, useDecisoes } from './components/acoes/FilaDeAcoes.jsx'
+import { Conteudo } from './components/conteudo/Conteudo.jsx'
+import { useConteudo } from './components/conteudo/useConteudo.js'
 import { DetalhesTecnicos } from './components/prontuario/DetalhesTecnicos.jsx'
 import { rastreamentos } from './data/rastreamentos.js'
 import {
@@ -39,6 +41,15 @@ export default function App() {
     requestAnimationFrame(() => document.getElementById(ID_PODA)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
   const fonte = useMemo(() => (VISOES.find((v) => v.valor === visao) ?? VISOES[0]).montar(), [visao])
+
+  // Decisões da Fila guardadas aqui: a ação de conteúdo aprovada na Fila entra na aba Conteúdo
+  // (Thiago, 30/11/2026). Só vale para a análise vigente.
+  const decisoes = useDecisoes()
+  const aprovadasDeConteudo = useMemo(() => {
+    const todas = (filaPorCiclo[0]?.secoes ?? []).flatMap((s) => (s.blocos ?? []).flatMap((b) => b.acoes ?? []))
+    return todas.filter((a) => a.gera_no_mpi_plus && decisoes.decisoes[a.id]?.estado === 'approved')
+  }, [decisoes.decisoes])
+  const conteudo = useConteudo({ acoesDaFila: aprovadasDeConteudo, usuario: user.name })
 
   // Dimensões: blocos/lista é escolhido dentro do próprio painel; ordem sempre numérica (decisões do Thiago).
   const dimensoes = montarDimensoes(fonte)
@@ -102,10 +113,11 @@ export default function App() {
               />}
             {/* Poda: recolhível, começa fechada, abaixo das Dimensões (Thiago, 23/11/2026) */}
             {aba === 'prontuario' && <Poda key={visao} dados={fonte.poda} aberta={podaAberta} onAlternar={() => setPodaAberta((v) => !v)} />}
-            {aba === 'acoes' && <FilaDeAcoes ciclos={filaPorCiclo} cicloId={cicloId} onCicloChange={setCicloId} usuarioId={user.id} />}
+            {aba === 'acoes' && <FilaDeAcoes ciclos={filaPorCiclo} cicloId={cicloId} onCicloChange={setCicloId} usuarioId={user.id} decisoesCompartilhadas={decisoes} />}
+            {aba === 'conteudo' && <Conteudo conteudo={conteudo} onIrParaFila={() => setAba('acoes')} />}
             {/* Detalhes técnicos: link discreto no fim do Prontuário, começa fechado (igual ao homolog) */}
             {aba === 'prontuario' && <DetalhesTecnicos rastreamentos={rastreamentos} />}
-            {aba !== 'acoes' && aba !== 'prontuario' && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
+            {aba !== 'acoes' && aba !== 'prontuario' && aba !== 'conteudo' && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
               <Text textStyle="body" color="fg.muted">
                 {`Conteúdo da aba ${rotulo} (fora deste protótipo)`}
               </Text>
