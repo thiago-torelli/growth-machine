@@ -23,9 +23,11 @@ Aprovar a ação  ──▶  1. Checagem de página nova (só algumas)  ──�
 
 **Decisões do Thiago (30/11/2026)**
 1. **A aba Conteúdo mostra só as ações já aprovadas na Fila de Ações.** No homolog, ela mostra todas as ações que geram texto, até as pendentes (ver Problema 1).
-2. **O passo pelo MPI Plus fica**, por enquanto: o texto aprovado vai para o MPI Plus, onde o CS conduz a aprovação do cliente. Se o produto mudar, esse passo pode sair sem afetar o resto.
+2. ~~**O passo pelo MPI Plus fica**, por enquanto: o texto aprovado vai para o MPI Plus, onde o CS conduz a aprovação do cliente.~~ **Mudou em 02/12/2026:** o envio ao MPI Plus **sai da tela**. Aprovar o texto = enviar para a **Fila de Execução**, onde o dev publica. Saíram do protótipo: "Enviando ao MPI Plus…", "Enviado ao MPI Plus", "Falha no envio ao MPI Plus", o botão "Reenviar" e o aviso "A aprovação do cliente é feita no MPI Plus, conduzida pelo CS".
 3. **Depois de pronto, o texto vai para a Fila de Execução**, para o dev publicar. O homolog já faz isso.
 4. **Não existe "cancelar o texto".** Os caminhos são editar, regerar um bloco ou "Solicitar ajuste" (refazer o texto inteiro).
+5. **(02/12/2026) A revisão é por bloco**, como no homolog: Aprovar · Editar · Regerar em cada bloco. **Novo, fora do homolog:** "Desfazer aprovação" num bloco aprovado por engano (evento "Aprovação do bloco desfeita" no histórico).
+6. **(02/12/2026) A tela da aba Conteúdo está fechada** com a informação que temos do projeto. O protótipo tem exemplos fictícios em todos os filtros, para teste (`prototipo/src/data/conteudo.js`, bloco "EXEMPLOS EXTRAS").
 
 ## Mapa da tela (de cima para baixo)
 

@@ -3,7 +3,7 @@ import { acoesConteudo, textoGerado, trabalhoInicial, trabalhoNovo } from '../..
 
 // Estado da aba Conteúdo. Fica no App, para não se perder ao trocar de aba.
 // Regras e textos: docs/conteudo-inventario.md. No protótipo, nada é salvo, e o "MPI Plus" é simulado
-// com um tempo de espera (gerar = 3 s; regerar bloco = 2 s; enviar = 1,5 s).
+// com um tempo de espera (gerar = 3 s; regerar bloco = 2 s).
 
 // Etapa da ação na aba (os filtros do topo)
 export const ETAPAS = [
@@ -11,7 +11,7 @@ export const ETAPAS = [
   { chave: 'gerar', rotulo: 'Para gerar', subtitulo: 'Ações aprovadas na Fila, prontas para pedir o texto ao MPI Plus.' },
   { chave: 'gerando', rotulo: 'Gerando', subtitulo: 'O MPI Plus está escrevendo o texto. Ele volta para revisão quando ficar pronto.' },
   { chave: 'revisar', rotulo: 'Para revisar', subtitulo: 'Leia o texto gerado, ajuste o que for preciso e aprove.' },
-  { chave: 'enviadas', rotulo: 'Enviadas', subtitulo: 'Textos aprovados. O CS leva ao cliente no MPI Plus e, depois, o dev publica pela Fila de Execução.' },
+  { chave: 'enviadas', rotulo: 'Enviadas', subtitulo: 'Textos aprovados e enviados para a Fila de Execução, onde o dev publica.' },
 ]
 
 export function etapaDe(t) {
@@ -80,6 +80,9 @@ export function useConteudo({ acoesDaFila = [], usuario = 'Helena Costa' } = {})
     // Etapas 3 e 4 — revisar e aprovar
     aprovarBloco: (a, id) =>
       mudar(a, (t) => ({ ...t, asset: { ...evento(t, 'block_approved'), conteudo: { ...t.asset.conteudo, blocos: t.asset.conteudo.blocos.map((b) => (b.id === id ? { ...b, aprovado: true } : b)) } } })),
+    // NOVO (não existe no homolog): desfazer a aprovação de um bloco (Thiago, 02/12/2026)
+    desaprovarBloco: (a, id) =>
+      mudar(a, (t) => ({ ...t, asset: { ...evento(t, 'block_unapproved'), conteudo: { ...t.asset.conteudo, blocos: t.asset.conteudo.blocos.map((b) => (b.id === id ? { ...b, aprovado: false } : b)) } } })),
     editarBloco: (a, id, texto) =>
       mudar(a, (t) => ({
         ...t,
@@ -97,19 +100,18 @@ export function useConteudo({ acoesDaFila = [], usuario = 'Helena Costa' } = {})
         })),
       )
     },
-    aprovarTexto: (a) => {
+    // Aprovar = enviar para a Fila de Execução (Thiago, 02/12/2026). Sem o envio ao MPI Plus do homolog.
+    aprovarTexto: (a) =>
       mudar(a, (t) => ({
         ...t,
-        geracao: { ...t.geracao, asset_status: 'approved', sync_status: 'pending' },
+        geracao: { ...t.geracao, asset_status: 'approved' },
         asset: {
           ...evento(t, 'approved'),
           estado: 'approved',
           conteudo: { ...t.asset.conteudo, blocos: t.asset.conteudo.blocos.map((b) => ({ ...b, aprovado: true })) },
-          liberacao: { aprovado_por: usuario, aprovado_em: agora(), sync_status: 'pending' },
+          liberacao: { aprovado_por: usuario, aprovado_em: agora() },
         },
-      }))
-      depois(1500, () => mudar(a, (t) => ({ ...t, geracao: { ...t.geracao, sync_status: 'sent' }, asset: { ...t.asset, liberacao: { ...t.asset.liberacao, sync_status: 'sent' } } })))
-    },
+      })),
     solicitarAjuste: (a, motivo) =>
       mudar(a, (t) => ({
         ...t,
@@ -117,10 +119,6 @@ export function useConteudo({ acoesDaFila = [], usuario = 'Helena Costa' } = {})
         geracao: { ...t.geracao, asset_status: 'changes_requested' },
         asset: { ...evento(t, 'changes_requested'), estado: 'changes_requested', ajuste: { pedido_por: usuario, pedido_em: agora(), motivo } },
       })),
-    reenviar: (a) => {
-      mudar(a, (t) => ({ ...t, geracao: { ...t.geracao, sync_status: 'pending' }, asset: { ...t.asset, liberacao: { ...t.asset.liberacao, sync_status: 'pending' } } }))
-      depois(1500, () => mudar(a, (t) => ({ ...t, geracao: { ...t.geracao, sync_status: 'sent' }, asset: { ...t.asset, liberacao: { ...t.asset.liberacao, sync_status: 'sent' } } })))
-    },
   }
 
   return { acoes, de, ...acoesDeTrabalho }

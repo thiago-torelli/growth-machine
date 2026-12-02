@@ -9,7 +9,8 @@ import { ETAPAS, etapaDe } from './useConteudo.js'
 // Aba Conteúdo — redesenho (Thiago, 30/11/2026). Sem Figma: segue as regras e os textos do homolog
 // (docs/conteudo-inventario.md) e as decisões do Thiago:
 //   1. só entram ações JÁ APROVADAS na Fila de Ações;
-//   2. o texto aprovado vai para o MPI Plus (o CS leva ao cliente) e depois para a Fila de Execução;
+//   2. o texto aprovado vai direto para a Fila de Execução, para o dev publicar (02/12/2026: o envio
+//      ao MPI Plus do homolog sai da tela; antes, em 30/11, ele tinha ficado "por enquanto");
 //   3. não existe "cancelar o texto": editar, regerar um bloco ou solicitar ajuste.
 // Estrutura escolhida (Thiago, 30/11/2026): IGUAL À FILA — filtros por etapa em cima, lista à esquerda,
 // painel de trabalho à direita (mesmas peças da Fila: Etiquetas, BlocoOnde, Porque).
@@ -24,6 +25,7 @@ const TIPOS_DIFERENCIAL = [
 const EVENTO = {
   version_created: 'Texto gerado',
   block_approved: 'Bloco aprovado',
+  block_unapproved: 'Aprovação do bloco desfeita', // NOVO (não existe no homolog)
   block_edited: 'Bloco editado',
   block_regeneration_requested: 'Regeração de bloco pedida',
   block_regeneration_failed: 'Regeração de bloco falhou',
@@ -53,10 +55,7 @@ function situacao(t) {
     const blocos = t.asset?.conteudo?.blocos ?? []
     return { tone: 'neutral', rotulo: `${blocos.filter((b) => b.aprovado).length} de ${blocos.length} blocos`, contagem: true }
   }
-  const s = t.geracao?.sync_status
-  if (s === 'failed') return { tone: 'danger', rotulo: 'Falha no envio' }
-  if (s === 'pending') return { tone: 'info', rotulo: 'Enviando…' }
-  return { tone: 'success', rotulo: 'Enviado ao MPI Plus' }
+  return null // enviadas: todas estão na Fila de Execução (sem etiqueta repetida em cada linha)
 }
 
 const quando = (iso) => (iso ? dataBR(iso, true) : null)
@@ -128,9 +127,9 @@ function Item({ a, t, ativo, onClick }) {
 // As etapas da ação, do começo ao fim (a checagem só para página nova)
 function Passos({ t }) {
   const e = etapaDe(t)
-  const passos = [...(t.portao?.exige ? [{ chave: 'liberar', rotulo: 'Checagem' }] : []), { chave: 'gerar', rotulo: 'Geração' }, { chave: 'revisar', rotulo: 'Revisão' }, { chave: 'enviadas', rotulo: 'Envio ao MPI Plus' }]
+  const passos = [...(t.portao?.exige ? [{ chave: 'liberar', rotulo: 'Checagem' }] : []), { chave: 'gerar', rotulo: 'Geração' }, { chave: 'revisar', rotulo: 'Revisão' }, { chave: 'enviadas', rotulo: 'Fila de Execução' }]
   const atual = passos.findIndex((p) => p.chave === (e === 'gerando' ? 'gerar' : e))
-  const enviado = e === 'enviadas' && t.geracao?.sync_status === 'sent'
+  const enviado = e === 'enviadas'
   return (
     <Flex as="ol" align="center" gap="2" flexWrap="wrap" listStyleType="none" aria-label="Etapas do conteúdo">
       {passos.map((p, i) => {
@@ -296,9 +295,6 @@ function CorpoLiberar({ a, t, form, setForm, onIrParaFila }) {
       </Box>
       <Box>
         <Subtitulo>Diferencial</Subtitulo>
-        <Text textStyle="caption" color="fg.muted" mb="3">
-          O que a Modular Containers tem que os concorrentes não mostram. Vai no pedido do texto, para ele não sair genérico.
-        </Text>
         <Flex direction="column" gap="3">
           <Campo id={`tipo-${a.id}`} rotulo="Tipo do diferencial" erro={!form.tipo && form.diferencial.trim() ? 'Escolha o tipo do diferencial.' : null}>
             <NativeSelect.Root size="sm" maxW="360px">
@@ -329,8 +325,11 @@ function CorpoLiberar({ a, t, form, setForm, onIrParaFila }) {
       </Box>
       <Box>
         <Subtitulo>Volume</Subtitulo>
+        {/* Frases do homolog, sem mudança (Thiago, 02/12/2026). O "mês" fica: é o texto do homolog. */}
         <Text textStyle="bodySm" color="fg">
-          {p.volume?.liberadas_no_mes ?? 0} de {p.volume?.limite ?? '—'} páginas novas liberadas neste mês.
+          {p.volume?.aviso
+            ? `Este site já teve ${p.volume?.liberadas_no_mes ?? 0} páginas novas liberadas neste mês; o limite é ${p.volume?.limite ?? '—'}.`
+            : `Volume sob controle: ${p.volume?.liberadas_no_mes ?? 0} de ${p.volume?.limite ?? '—'} páginas novas liberadas no mês.`}
         </Text>
       </Box>
     </Flex>
@@ -395,7 +394,7 @@ const ESTILO_BLOCO = {
   li: { textStyle: 'bodySm', color: 'fg', ps: '4' },
 }
 
-function Bloco({ b, emRegeracao, ocupado, podeDecidir, onAprovar, onEditar, onRegerar }) {
+function Bloco({ b, emRegeracao, ocupado, podeDecidir, onAprovar, onDesaprovar, onEditar, onRegerar }) {
   const [modo, setModo] = useState(null) // 'editar' | 'regerar'
   const [valor, setValor] = useState('')
   const estilo = ESTILO_BLOCO[b.nivel] ?? ESTILO_BLOCO.p
@@ -405,7 +404,7 @@ function Bloco({ b, emRegeracao, ocupado, podeDecidir, onAprovar, onEditar, onRe
   }
   return (
     <Box
-      role="group"
+      className="group" // o _groupHover do Chakra 3 procura a classe "group" (role="group" não basta)
       position="relative"
       py="2"
       pl="3"
@@ -432,10 +431,16 @@ function Bloco({ b, emRegeracao, ocupado, podeDecidir, onAprovar, onEditar, onRe
           {/* botões do bloco: aparecem ao passar o mouse ou com o foco do teclado */}
           {podeDecidir && !modo && !emRegeracao && (
             <Flex gap="0.5" opacity="0" _groupHover={{ opacity: 1 }} _groupFocusWithin={{ opacity: 1 }} transition="opacity 0.1s">
-              {!b.aprovado && (
+              {!b.aprovado ? (
                 <Button size="xs" variant="ghost" disabled={ocupado} onClick={onAprovar} aria-label="Aprovar o bloco">
                   <Icon name="check" size={12} />
                   Aprovar
+                </Button>
+              ) : (
+                // NOVO (não existe no homolog): desfazer uma aprovação feita por engano (Thiago, 02/12/2026)
+                <Button size="xs" variant="ghost" disabled={ocupado} onClick={onDesaprovar} aria-label="Desfazer a aprovação do bloco">
+                  <Icon name="arrow-left" size={12} />
+                  Desfazer aprovação
                 </Button>
               )}
               <Button size="xs" variant="ghost" disabled={ocupado} onClick={() => abrir('editar')} aria-label="Editar o bloco">
@@ -527,6 +532,7 @@ function TextoGerado({ a, t, podeDecidir, acoes }) {
             emRegeracao={emRegeracao === b.id}
             ocupado={emRegeracao != null}
             onAprovar={() => acoes.aprovarBloco(a, b.id)}
+            onDesaprovar={() => acoes.desaprovarBloco(a, b.id)}
             onEditar={(texto) => acoes.editarBloco(a, b.id, texto)}
             onRegerar={() => acoes.regerarBloco(a, b.id)}
           />
@@ -551,24 +557,15 @@ function TextoGerado({ a, t, podeDecidir, acoes }) {
   )
 }
 
+// Decisão do Thiago (02/12/2026): o texto aprovado vai DIRETO para a Fila de Execução (o dev publica).
+// O envio ao MPI Plus do homolog (sync_status: enviando / enviado / falha no envio / Reenviar) sai da tela.
 function CorpoEnviada({ a, t, acoes }) {
   const l = t.asset?.liberacao ?? {}
-  const s = l.sync_status
   return (
     <Flex direction="column" gap="5">
-      {s === 'failed' ? (
-        <Aviso tone="danger" titulo="Falha no envio ao MPI Plus">
-          Texto aprovado por {l.aprovado_por} em {quando(l.aprovado_em)}, mas o MPI Plus não recebeu. Reenvie.
-        </Aviso>
-      ) : s === 'pending' ? (
-        <Aviso tone="info" icon="clock" titulo="Enviando ao MPI Plus…">
-          Texto aprovado por {l.aprovado_por} em {quando(l.aprovado_em)}.
-        </Aviso>
-      ) : (
-        <Aviso tone="success" icon="check" titulo="Enviado ao MPI Plus">
-          Texto aprovado por {l.aprovado_por} em {quando(l.aprovado_em)}. O CS leva o texto ao cliente no MPI Plus; depois da aprovação do cliente, o dev publica pela Fila de Execução.
-        </Aviso>
-      )}
+      <Aviso tone="success" icon="check" titulo="Enviado para a Fila de Execução">
+        Texto aprovado por {l.aprovado_por} em {quando(l.aprovado_em)}. O dev publica o texto pela Fila de Execução.
+      </Aviso>
       <TextoGerado a={a} t={t} podeDecidir={false} acoes={acoes} />
       <Historico t={t} />
     </Flex>
@@ -640,11 +637,11 @@ function Rodape({ a, t, form, contexto, exigeContexto, acoes }) {
         <Flex direction="column" gap="3">
           <Text textStyle="bodySm" color="fg.heading">
             <Text as="span" fontWeight="600">
-              {pendentes === 0 ? 'Aprovar o texto e enviar ao MPI Plus?' : `${pendentes === 1 ? 'O bloco ainda não aprovado será aprovado' : `Os ${pendentes} blocos ainda não aprovados serão aprovados`} junto.`}
+              {pendentes === 0 ? 'Aprovar o texto e enviar para a Fila de Execução?' : `${pendentes === 1 ? 'O bloco ainda não aprovado será aprovado' : `Os ${pendentes} blocos ainda não aprovados serão aprovados`} junto.`}
             </Text>
           </Text>
           <Text textStyle="caption" color="fg.muted">
-            A aprovação do cliente é feita no MPI Plus, conduzida pelo CS.
+            O texto vai para a Fila de Execução, e o dev publica.
           </Text>
           <Flex gap="2">
             <Button size="sm" onClick={() => acoes.aprovarTexto(a)}>
@@ -667,7 +664,7 @@ function Rodape({ a, t, form, contexto, exigeContexto, acoes }) {
           </Text>
           <Textarea size="sm" rows={2} autoFocus maxLength={LIMITE.motivo} placeholder="Ex.: faltou a tabela de preços por tamanho que a SERP mostra." value={motivo} onChange={(ev) => setMotivo(ev.target.value)} />
           <Text textStyle="caption" color="fg.muted">
-            O texto volta para nova geração. Nada é enviado ao cliente.
+            O texto volta para nova geração. Nada vai para a Fila de Execução.
           </Text>
           <Flex gap="2">
             <Button size="sm" colorPalette="orange" disabled={!motivo.trim()} onClick={() => acoes.solicitarAjuste(a, motivo.trim())}>
@@ -689,23 +686,16 @@ function Rodape({ a, t, form, contexto, exigeContexto, acoes }) {
           Solicitar ajuste
         </Button>
         <Text textStyle="caption" color="fg.muted" ml="1">
-          Depois de aprovado, vai para o MPI Plus.
+          Depois de aprovado, vai para a Fila de Execução.
         </Text>
       </Flex>
     )
   }
 
   // enviadas
-  if (t.geracao?.sync_status === 'failed')
-    return (
-      <Button size="sm" onClick={() => acoes.reenviar(a)}>
-        <Icon name="refresh" size={12} />
-        Reenviar
-      </Button>
-    )
   return (
     <Text textStyle="caption" color="fg.muted">
-      Próximo passo fora desta aba: o CS com o cliente, no MPI Plus.
+      Próximo passo fora desta aba: o dev publica o texto pela Fila de Execução.
     </Text>
   )
 }
@@ -795,7 +785,7 @@ const VAZIO = {
   gerar: ['Nada esperando geração', 'Quando uma ação de conteúdo for aprovada na Fila de Ações, ela aparece aqui.'],
   gerando: ['Nenhum texto sendo gerado', 'Os textos pedidos ao MPI Plus aparecem aqui até ficarem prontos.'],
   revisar: ['Nenhum texto para revisar', 'Os textos gerados pelo MPI Plus aparecem aqui para a sua revisão.'],
-  enviadas: ['Nenhum texto enviado ainda', 'Os textos aprovados aparecem aqui, com a situação do envio ao MPI Plus.'],
+  enviadas: ['Nenhum texto enviado ainda', 'Os textos aprovados aparecem aqui, depois de irem para a Fila de Execução.'],
 }
 
 // `conteudo`: o useConteudo() do App. `onIrParaFila`: abre a aba Fila de Ações.
