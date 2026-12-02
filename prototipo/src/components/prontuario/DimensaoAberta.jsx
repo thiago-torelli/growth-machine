@@ -223,8 +223,14 @@ const ondeParou = (e) => {
 // com bolinha de status ligada à próxima por um traço vertical (mostra onde parou ou deu erro).
 const COR_BARRA = { failed: 'intent.danger.solid', cancelled: 'border.emphasized', completed: 'intent.success.solid' }
 
+// Texto PROPOSTO por cima do que a API manda: tudo é "por ciclo", nada de "mês" (Thiago, 02/12/2026).
+// Na API (dimension-runs, Dimensão 10): "Relatório mensal" · "Leads por canal e tráfego do mês fechado no relatório do MPI Plus".
+const TEXTO_ETAPA = {
+  relatorio: { label: 'Relatório do ciclo', detail: 'Leads por canal e tráfego do ciclo, no relatório do MPI Plus' },
+}
+
 function LinhaDoTempo({ execucao }) {
-  const etapas = execucao.stages ?? []
+  const etapas = (execucao.stages ?? []).map((s) => ({ ...s, ...TEXTO_ETAPA[s.key] }))
   const total = etapas.length
   const concluidas = etapas.filter((s) => ['done', 'failed', 'skipped'].includes(s.status)).length
   const rodando = etapas.findIndex((s) => s.status === 'running')

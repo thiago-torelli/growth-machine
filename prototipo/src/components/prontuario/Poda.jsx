@@ -28,7 +28,7 @@ const MOTIVO_LINHA = {
 // Por que a poda não pôde avaliar (jP do homolog). "Rode" → "Processe", para casar com o botão.
 const MOTIVO_INDISPONIVEL = {
   'sem-crawl': 'Este projeto ainda não tem varredura com páginas HTML. Processe a Dimensão 1 primeiro — a poda lê as páginas da última varredura.',
-  'hard-stop-posicionamento': 'O relatório do MPI Plus veio sem posicionamento no mês fechado (Hard Stop). A poda volta quando ele chegar.',
+  'hard-stop-posicionamento': 'O relatório do MPI Plus veio sem posicionamento neste ciclo (Hard Stop). A poda volta quando ele chegar.',
   'estudo-travado': 'A Dimensão 1 encontrou problema crítico no estudo, e a poda fica bloqueada até o estudo ser refeito no MPI Plus e a Dimensão 1 ser reprocessada sem crítico.',
   'sem-html-no-disco': 'Os arquivos de HTML desta varredura não estão mais guardados (o provedor os mantém por 7 dias). Processe a Dimensão 1 para uma varredura nova e depois a poda.',
   'sem-universo-mpi': 'Nenhuma palavra contratada casou com página do site, então não há páginas para avaliar.',

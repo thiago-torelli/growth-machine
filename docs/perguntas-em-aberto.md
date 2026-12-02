@@ -105,7 +105,8 @@ _Rascunho do Thiago, ainda não decidido. Contexto em `proposta-sem-ciclo.md`. E
 
 **PO-22** ⏳ **Notas gerais.** O Score de Saúde e o Índice MPI hoje são de uma análise. No modelo novo, seriam calculados com a última leitura de cada dimensão?
 
-**PO-23** ⏳ **Dados mensais de verdade.** O "Resultado do mês · real × esperado", os leads e o posicionamento vêm do relatório mensal do MPI Plus. Esses blocos continuam com mês, mesmo que as dimensões não sejam mensais?
+**PO-23** ✅ **Dados mensais de verdade.** O "Resultado do mês · real × esperado", os leads e o posicionamento vêm do relatório mensal do MPI Plus. Esses blocos continuam com mês, mesmo que as dimensões não sejam mensais?
+**Resposta (02/12/2026, trazida pelo Thiago):** não. O resultado é do **ciclo** e se atualiza a cada ciclo. **Tudo fica "por ciclo"** nos textos. No protótipo: "Resultado do ciclo · real × esperado" (Visão geral), "sem posicionamento neste ciclo" (aviso de Hard Stop da Poda) e, na Dimensão 10, a etapa "Relatório do ciclo" (texto proposto por cima do que a API manda).
 
 **PO-24** ⏳ **Dependências entre dimensões.** A Dimensão 1 crítica trava a auditoria das outras, e partes da 8 e da 9 dependem da 5. Isso continua valendo sem o ciclo?
 

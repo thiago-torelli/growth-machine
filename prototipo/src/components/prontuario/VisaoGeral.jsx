@@ -240,7 +240,7 @@ function Layout({ v, onIrParaPoda }) {
           Versão anterior (para voltar): <Text as="h3" textStyle="label" fontWeight="700" color="fg.support" mb="3"> */}
       {/* Ajuste do Thiago: tamanho de H2, mas com peso regular (700 → 400). */}
       <Text as="h2" textStyle="sectionTitle" fontWeight="400" color="fg.heading" mb="4">
-        Resultado do mês · real × esperado
+        Resultado do ciclo · real × esperado
       </Text>
       {v.semResultados ? (
         <SemResultados />
