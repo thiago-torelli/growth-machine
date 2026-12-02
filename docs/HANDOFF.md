@@ -4,7 +4,15 @@ _Atualizado em 25/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 
 ## ▶ Começar aqui
 
-**Onde paramos (25/11/2026):** ajustes da **Fila de Ações (B · Leitura)**, todos em `docs/decisoes-de-design.md` 2d:
+**Onde paramos (02/12/2026, fim do dia):** **Fila Front-end** (menu lateral → "Fila Front-end"), com **3 variações** para o Thiago escolher (botão flutuante: Variação A/B/C e Logado como Dev/Gestor):
+- **A · Comigo + backlog:** seções empilhadas (Comigo · Sem responsável por cliente · Com a equipe · Concluídas); o gestor vê uma seção por dev.
+- **B · Tabela com filtros:** uma tabela com a coluna Responsável; o gestor marca várias e atribui em lote.
+- **C · Lista + painel:** igual à Fila de Ações e à aba Conteúdo.
+- Base do homolog (tela `FrontendScreen`): agrupado por cliente e ciclo; "Concluído" pede URL alterada + observação; "Ver ação" com texto aprovado e "Copiar". **Novo:** responsável da tarefa (pegar / atribuir). Clientes, devs e responsáveis são fictícios (`prototipo/src/data/fila-execucao.js`). Código: `prototipo/src/components/execucao/FilaExecucao.jsx`.
+- **Próximo passo:** o Thiago escolhe a variação; depois, tirar as outras (mostrar a lista antes de apagar).
+- Também em 02/12: textos de "mês" viraram "ciclo" (`docs/mes-para-ciclo.md`); aba Conteúdo fechada (`docs/conteudo-inventario.md`, decisões 2, 5 e 6). Em aberto: como escrever a nota "Mês 2026-10" da Dimensão 10.
+
+**Antes (25/11/2026):** ajustes da **Fila de Ações (B · Leitura)**, todos em `docs/decisoes-de-design.md` 2d:
 - cabeçalho das dimensões **2 · Sobretítulo** (as versões 1 e 3 foram removidas), com o total de ações em semibold, fundo cinza sempre e **fixo no topo** enquanto a lista da dimensão rola (cantos redondos);
 - abrir e fechar as dimensões com a animação do Prontuário; botão **"Ordenar:"** (Mais críticas primeiro · Dimensão 1 a 10). A ordem da API é, na prática, por gravidade;
 - o porquê das ações de conteúdo **organizado por termo** (decisão, gravidade, Na SERP, cobertura, lacunas, leitura do agente), sem o título "Por que esta ação existe";

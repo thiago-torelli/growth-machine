@@ -11,6 +11,8 @@ import { FilaDeAcoes, useDecisoes } from './components/acoes/FilaDeAcoes.jsx'
 import { Conteudo } from './components/conteudo/Conteudo.jsx'
 import { useConteudo } from './components/conteudo/useConteudo.js'
 import { DetalhesTecnicos } from './components/prontuario/DetalhesTecnicos.jsx'
+import { FilaExecucao, VARIANTES_FILA } from './components/execucao/FilaExecucao.jsx'
+import { PERFIS } from './data/fila-execucao.js'
 import { rastreamentos } from './data/rastreamentos.js'
 import {
   filaPorCiclo,
@@ -27,6 +29,17 @@ import { VISOES } from './data/visoes.js'
 // Página de projeto: cabeçalho + aba Prontuário (em construção).
 // Figma: 18:573 — https://www.figma.com/design/gnnlz1np1u7j64ehYJd4Ku/APP---Growth-Machine?node-id=18-573
 export default function App() {
+  // Página aberta pelo menu lateral (Thiago, 02/12/2026): a página do projeto ou a Fila Front-end.
+  // "Painel de Carteira" volta para o projeto; os outros itens do menu ainda não existem no protótipo.
+  const [pagina, setPagina] = useState('projeto')
+  const navegar = (id) => {
+    if (id === 'frontend') setPagina('frontend')
+    if (id === 'carteira') setPagina('projeto')
+    setNavGaveta(false)
+  }
+  // Fila Front-end: variação A/B/C e quem está logado (dev ou gestor) — ferramentas do protótipo
+  const [varianteFila, setVarianteFila] = useState('A')
+  const [perfilFila, setPerfilFila] = useState('dev')
   // Decisão do Thiago: o projeto abre no Prontuário.
   const [aba, setAba] = useState('prontuario')
   // VISÃO (Thiago, 23/11/2026): a mesma empresa fictícia em situações diferentes — típico, tudo com
@@ -76,21 +89,26 @@ export default function App() {
   return (
     <Flex h="100dvh" w="100%" overflow="hidden" bg="bg.canvas">
       <Box display={{ base: 'none', lg: 'block' }} h="100%">
-        <Sidebar colapsada={navColapsada} />
+        <Sidebar colapsada={navColapsada} activeId={pagina === 'frontend' ? 'frontend' : 'carteira'} onNavigate={navegar} />
       </Box>
       <Drawer.Root open={navGaveta} onOpenChange={(e) => setNavGaveta(e.open)} placement="start" size="xs">
         <Portal>
           <Drawer.Backdrop />
           <Drawer.Positioner>
             <Drawer.Content bg="bg.sidebar">
-              <Sidebar onNavigate={() => setNavGaveta(false)} />
+              <Sidebar activeId={pagina === 'frontend' ? 'frontend' : 'carteira'} onNavigate={navegar} />
             </Drawer.Content>
           </Drawer.Positioner>
         </Portal>
       </Drawer.Root>
       <Flex flex="1" direction="column" minW={0}>
         <Topbar user={user} notificacoes={notificacoesTotal} navColapsada={navColapsada} onToggleNav={() => setNavColapsada((v) => !v)} onOpenNav={() => setNavGaveta(true)} />
-        <Box flex="1" overflowY="auto">
+        {pagina === 'frontend' && (
+          <Box flex="1" overflowY="auto">
+            <FilaExecucao variante={varianteFila} perfil={PERFIS[perfilFila]} />
+          </Box>
+        )}
+        <Box flex="1" overflowY="auto" display={pagina === 'projeto' ? 'block' : 'none'}>
           <ProjectHeader
             project={project}
             nomeComercial={nomeComercialProvisorio}
@@ -126,7 +144,23 @@ export default function App() {
         </Box>
       </Flex>
 
-      {aba === 'prontuario' && (
+      {pagina === 'frontend' && (
+        <ComparadorVariantes
+          grupos={[
+            { titulo: 'Variação:', valor: varianteFila, onChange: setVarianteFila, opcoes: VARIANTES_FILA },
+            {
+              titulo: 'Logado como:',
+              valor: perfilFila,
+              onChange: setPerfilFila,
+              opcoes: [
+                { valor: 'dev', rotulo: 'Dev', descricao: 'Lucas Martins (dev): pega tarefas para ele' },
+                { valor: 'gestor', rotulo: 'Gestor', descricao: 'Helena Costa (gestora): atribui tarefas aos devs' },
+              ],
+            },
+          ]}
+        />
+      )}
+      {pagina === 'projeto' && aba === 'prontuario' && (
         <ComparadorVariantes
           grupos={[
             {

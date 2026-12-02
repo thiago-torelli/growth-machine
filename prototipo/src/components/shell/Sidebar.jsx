@@ -80,7 +80,11 @@ export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
               key={item.id}
               as="a"
               href="#"
-              onClick={onNavigate}
+              onClick={(e) => {
+                e.preventDefault()
+                onNavigate?.(item.id)
+              }}
+              aria-current={active ? 'page' : undefined}
               title={c ? item.label : undefined}
               align="center"
               gap="2.5"

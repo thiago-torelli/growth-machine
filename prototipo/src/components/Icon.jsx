@@ -39,6 +39,10 @@ import {
   LuPencil,
   LuRefreshCw,
   LuX,
+  LuCopy,
+  LuUser,
+  LuUserPlus,
+  LuInbox,
 } from 'react-icons/lu'
 
 // Espelha o <Icon name size color> do homolog: nome curto → ícone Lucide (react-icons/lu).
@@ -90,6 +94,11 @@ const ICONS = {
   'trend-up': LuTrendingUp,
   'trend-down': LuTrendingDown,
   'trend-flat': LuMoveRight,
+  // Fila de Execução: copiar o texto (mesmo nome do homolog), responsável, atribuir, sem responsável
+  copy: LuCopy,
+  user: LuUser,
+  'user-plus': LuUserPlus,
+  inbox: LuInbox,
 }
 
 export function Icon({ name, size = 16, color = 'currentColor', ...rest }) {
