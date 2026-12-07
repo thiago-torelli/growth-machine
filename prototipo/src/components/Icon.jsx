@@ -12,6 +12,7 @@ import {
   LuClock,
   LuEllipsis,
   LuExternalLink,
+  LuEye,
   LuFile,
   LuFiles,
   LuGlobe,
@@ -99,6 +100,7 @@ const ICONS = {
   user: LuUser,
   'user-plus': LuUserPlus,
   inbox: LuInbox,
+  eye: LuEye,
 }
 
 export function Icon({ name, size = 16, color = 'currentColor', ...rest }) {

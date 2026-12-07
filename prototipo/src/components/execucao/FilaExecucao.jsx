@@ -1,23 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Button, CloseButton, Dialog, Flex, Grid, Input, NativeSelect, Portal, Table, Text, Textarea, chakra } from '@chakra-ui/react'
+import { Box, Button, CloseButton, Dialog, Drawer, Flex, Grid, IconButton, Input, Menu, NativeSelect, Portal, Table, Text, Textarea, chakra } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
+import { Paginacao } from '../Paginacao.jsx'
+import { menuContent, menuItem, menuItemSelected, menuLinkItem, menuSeparator } from '../project/menuStyles.js'
 import { BlocoOnde, Etiquetas, Onde, Porque } from '../acoes/FilaDeAcoes.jsx'
 import { ORDEM_SEVERIDADE, SEVERIDADE, dataBR, mesCurto, partes, tituloCurto, urlDaAcao } from '../acoes/regras.js'
-import { DEVS, nomeDe, situacaoInicial, tarefas } from '../../data/fila-execucao.js'
+import { DEVS, nomeDe, situacaoInicial, situacaoMuitas, tarefas } from '../../data/fila-execucao.js'
 
 // FILA DE EXECUÇÃO (menu "Fila Front-end") — 3 variações para o Thiago comparar (02/12/2026).
 // Base: a tela do homolog (FrontendScreen): todos os clientes, agrupado por cliente e ciclo; "Concluído"
 // pede a URL alterada e uma observação; "Ver ação" mostra a descrição e o texto aprovado com "Copiar".
 // NOVO (não existe no homolog): RESPONSÁVEL da tarefa — o dev pega para ele; o gestor atribui.
 //   A · Comigo + backlog — seções empilhadas: o que é meu, o que está sem dono, o resto
-//   B · Tabela com filtros — uma tabela só, com a coluna Responsável e atribuição em lote (gestor)
+//   B · Tabelas com filtros — dev: "Atribuídas a mim" + "Sem responsável"; gestor: uma tabela; gaveta ao abrir (v2, 07/12)
 //   C · Lista + painel — igual à Fila de Ações e à aba Conteúdo: contadores, lista e painel de trabalho
 // No protótipo, nada é salvo.
 
 export const VARIANTES_FILA = [
   { valor: 'A', rotulo: 'A', descricao: 'Comigo + backlog: seções empilhadas' },
-  { valor: 'B', rotulo: 'B', descricao: 'Tabela com filtros e atribuição em lote' },
+  { valor: 'B', rotulo: 'B', descricao: 'Tabelas com filtros, status e gaveta da tarefa' },
   { valor: 'C', rotulo: 'C', descricao: 'Lista + painel, como a Fila de Ações' },
 ]
 
@@ -27,8 +29,8 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 const diaMes = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : null)
 
 // ── estado da fila (quem é o responsável, conclusão) ─────────────────────────
-function useFila() {
-  const [sit, setSit] = useState(situacaoInicial)
+function useFila(cenario) {
+  const [sit, setSit] = useState(() => (cenario === 'muitas' ? situacaoMuitas : situacaoInicial))
   const de = (t) => sit[t.id] ?? {}
   const mudar = (ids, fn) =>
     setSit((s) => {
@@ -78,7 +80,7 @@ function porCliente(lista) {
 }
 
 // ── peças em comum ───────────────────────────────────────────────────────────
-function Avatar({ nome, size = 22 }) {
+function Avatar({ nome, size = 28 }) {
   const iniciais = nome.split(' ').map((p) => p[0]).slice(0, 2).join('')
   return (
     <Flex w={`${size}px`} h={`${size}px`} borderRadius="full" bg="accent.500" color="white" align="center" justify="center" flexShrink={0} textStyle="micro" fontWeight="700" title={nome}>
@@ -501,25 +503,6 @@ function VariacaoA({ lista, perfil, fila, onConcluir }) {
   )
 }
 
-// ── Variação B · Tabela com filtros ──────────────────────────────────────────
-function Segmentos({ opcoes, valor, onChange }) {
-  return (
-    <Flex role="group" aria-label="Filtro" display="inline-flex" flexWrap="wrap" gap="0.5" p="0.5" bg="bg.subtle" borderRadius="l2">
-      {opcoes.map((o) => {
-        const sel = o.chave === valor
-        return (
-          <Box key={o.chave} as="button" type="button" onClick={() => onChange(o.chave)} aria-pressed={sel} px="3" h="28px" borderRadius="l1" textStyle="caption" fontWeight={sel ? '600' : '400'} color={sel ? 'fg.heading' : 'fg.muted'} bg={sel ? 'bg.panel' : 'transparent'} boxShadow={sel ? 'xs' : undefined}>
-            {o.rotulo}{' '}
-            <Text as="span" color="fg.muted" fontVariantNumeric="tabular-nums">
-              {o.n}
-            </Text>
-          </Box>
-        )
-      })}
-    </Flex>
-  )
-}
-
 function SelectSimples({ rotulo, valor, onChange, opcoes, w = '200px' }) {
   return (
     <NativeSelect.Root size="sm" w={w}>
@@ -535,115 +518,321 @@ function SelectSimples({ rotulo, valor, onChange, opcoes, w = '200px' }) {
   )
 }
 
-const Marcar = chakra('input')
+// ── Variação B · Tabelas com filtros (versão 3 — pedidos do Thiago, 07/12/2026) ─
+// Dev: duas tabelas — "Atribuídas a mim" e "Sem responsável" —, CADA UMA com os seus filtros.
+// Gestor: uma tabela só, com os filtros no topo.
+// Status: só Pendente, Devolvida e Concluída (o dev só tem uma ação: concluir; não existe "em andamento").
+// Quem atribui: o GESTOR escolhe qualquer dev (seletor). O DEV só pega para ele ("Pegar para mim").
+// Clicar na linha (ou em "Ver detalhes", sempre o último à direita) abre a tarefa numa GAVETA à direita, com o fundo escurecido.
+// Cada tabela mostra no máximo 10 linhas, com a Paginação do homolog.
+const POR_PAGINA = 10
 
-function VariacaoB({ lista, perfil, fila, onConcluir }) {
-  const gestor = perfil.papel === 'gestor'
-  const caixas = CAIXAS[perfil.papel]
-  const [filtro, setFiltro] = useState(caixas[0].chave)
-  const [cliente, setCliente] = useState('')
-  const [dev, setDev] = useState('')
-  const [aberta, setAberta] = useState(null)
-  const [selecionadas, setSelecionadas] = useState(() => new Set())
-  const [destino, setDestino] = useState('')
-  useEffect(() => {
-    setFiltro(CAIXAS[perfil.papel][0].chave)
-    setSelecionadas(new Set())
-  }, [perfil.papel])
+const STATUS_TAREFA = {
+  pendente: { rotulo: 'Pendente', tone: 'neutral' },
+  devolvida: { rotulo: 'Devolvida', tone: 'warning' },
+  concluida: { rotulo: 'Concluída', tone: 'success' },
+}
+const ORDEM_STATUS = ['pendente', 'devolvida', 'concluida']
+// Devolvida = o analista recusou a conclusão (faixa "Devolvida" do homolog) e ela voltou a ser feita
+function statusDe(s) {
+  if (s.concluida) return 'concluida'
+  if (s.devolucao) return 'devolvida'
+  return 'pendente'
+}
 
-  const doCliente = lista.filter((t) => !cliente || String(t.cliente.id) === cliente).filter((t) => !dev || fila.de(t).responsavel === dev)
-  const contagem = (c) => (c === 'todas' ? doCliente.length : doCliente.filter((t) => caixa(fila.de(t), perfil) === c).length)
-  const opcoes = [...caixas, { chave: 'todas', rotulo: 'Todas' }].map((c) => ({ ...c, n: contagem(c.chave) }))
-  const visiveis = ordenar(filtro === 'todas' ? doCliente : doCliente.filter((t) => caixa(fila.de(t), perfil) === filtro))
+function StatusTarefa({ s }) {
+  const st = STATUS_TAREFA[statusDe(s)]
+  return <Tag tone={st.tone} label={st.rotulo} size="sm" />
+}
+
+// Padrão: só o que ainda falta fazer
+const FILTROS_INICIAIS = { busca: '', status: ['pendente', 'devolvida'], responsavel: [], cliente: [], severidade: [] }
+
+// Filtro em menu com várias escolhas (como os do Jira)
+function FiltroMenu({ rotulo, opcoes, selecionados, onChange }) {
+  const n = selecionados.length
+  const resumo = n === 0 ? rotulo : n === 1 ? `${rotulo}: ${opcoes.find((o) => o.valor === selecionados[0])?.rotulo ?? ''}` : `${rotulo}: ${n}`
+  const alternar = (v) => onChange(selecionados.includes(v) ? selecionados.filter((x) => x !== v) : [...selecionados, v])
+  return (
+    <Menu.Root closeOnSelect={false} positioning={{ placement: 'bottom-start' }}>
+      <Menu.Trigger asChild>
+        <Button size="sm" variant="surface" {...(n ? { bg: 'accent.subtle', borderColor: 'accent.border', color: 'accent.fg', _hover: { bg: 'accent.muted' } } : {})}>
+          {resumo}
+          <Icon name="chevron-down" size={14} />
+        </Button>
+      </Menu.Trigger>
+      <Portal>
+        <Menu.Positioner>
+          <Menu.Content {...menuContent} minW="230px">
+            {opcoes.map((o) => {
+              const marcado = selecionados.includes(o.valor)
+              return (
+                <Menu.CheckboxItem key={o.valor} value={o.valor} checked={marcado} onCheckedChange={() => alternar(o.valor)} {...menuItem}>
+                  <Flex w="16px" h="16px" flexShrink={0} borderRadius="l1" borderWidth="1.5px" borderColor={marcado ? 'accent.solid' : 'border.emphasized'} bg={marcado ? 'accent.solid' : 'bg.panel'} color="white" align="center" justify="center">
+                    {marcado && <Icon name="check" size={11} />}
+                  </Flex>
+                  <Box flex="1" minW={0}>{o.conteudo ?? <Text textStyle="bodySm">{o.rotulo}</Text>}</Box>
+                  {o.n != null && (
+                    <Text textStyle="caption" color="fg.muted" fontVariantNumeric="tabular-nums">
+                      {o.n}
+                    </Text>
+                  )}
+                </Menu.CheckboxItem>
+              )
+            })}
+            {n > 0 && (
+              <>
+                <Menu.Separator {...menuSeparator} />
+                <Menu.Item value="limpar" onClick={() => onChange([])} {...menuLinkItem} textStyle="bodySm">
+                  Limpar
+                </Menu.Item>
+              </>
+            )}
+          </Menu.Content>
+        </Menu.Positioner>
+      </Portal>
+    </Menu.Root>
+  )
+}
+
+// `campos`: quais filtros esta barra mostra além da busca, do cliente e da severidade
+function BarraFiltros({ filtros, setFiltros, lista, fila, campos = {}, inicial }) {
+  const mudar = (k) => (v) => setFiltros((f) => ({ ...f, [k]: v }))
+  const conta = (fn) => lista.filter(fn).length
   const clientes = [...new Map(lista.map((t) => [t.cliente.id, t.cliente])).values()]
-  const marcar = (id) =>
-    setSelecionadas((s) => {
-      const n = new Set(s)
-      n.has(id) ? n.delete(id) : n.add(id)
-      return n
-    })
-  const todasMarcadas = visiveis.length > 0 && visiveis.every((t) => selecionadas.has(t.id))
-  const colunas = gestor ? 8 : 7
+  const alterado = JSON.stringify(filtros) !== JSON.stringify(inicial)
+  return (
+    <Flex gap="2" align="center" flexWrap="wrap">
+      <Box position="relative" w={{ base: '100%', md: '260px' }}>
+        <Box position="absolute" left="2.5" top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" display="flex">
+          <Icon name="search" size={15} />
+        </Box>
+        <Input size="sm" ps="8" value={filtros.busca} onChange={(e) => mudar('busca')(e.target.value)} placeholder="Buscar ação, página ou cliente" aria-label="Buscar" />
+      </Box>
+      {campos.status && (
+        <FiltroMenu
+          rotulo="Status"
+          selecionados={filtros.status}
+          onChange={mudar('status')}
+          opcoes={ORDEM_STATUS.map((k) => ({ valor: k, rotulo: STATUS_TAREFA[k].rotulo, n: conta((t) => statusDe(fila.de(t)) === k) }))}
+        />
+      )}
+      {campos.responsavel && (
+        <FiltroMenu
+          rotulo="Responsável"
+          selecionados={filtros.responsavel}
+          onChange={mudar('responsavel')}
+          opcoes={[
+            { valor: 'sem', rotulo: 'Sem responsável', n: conta((t) => !fila.de(t).responsavel) },
+            ...DEVS.map((d) => ({
+              valor: d.id,
+              rotulo: d.nome,
+              n: conta((t) => fila.de(t).responsavel === d.id),
+              conteudo: (
+                <Flex align="center" gap="2">
+                  <Avatar nome={d.nome} size={24} />
+                  <Text textStyle="bodySm">{d.nome}</Text>
+                </Flex>
+              ),
+            })),
+          ]}
+        />
+      )}
+      <FiltroMenu rotulo="Cliente" selecionados={filtros.cliente} onChange={mudar('cliente')} opcoes={clientes.map((c) => ({ valor: String(c.id), rotulo: c.nome, n: conta((t) => t.cliente.id === c.id) }))} />
+      <FiltroMenu rotulo="Severidade" selecionados={filtros.severidade} onChange={mudar('severidade')} opcoes={ORDEM_SEVERIDADE.map((k) => ({ valor: k, rotulo: SEVERIDADE[k].rotulo, n: conta((t) => t.severidade === k) }))} />
+      {alterado && (
+        <Box as="button" type="button" onClick={() => setFiltros(inicial)} textStyle="bodySm" fontWeight="600" color="fg.link" px="2" _hover={{ textDecoration: 'underline' }}>
+          Restaurar filtros
+        </Box>
+      )}
+    </Flex>
+  )
+}
+
+function aplicarFiltros(lista, f, fila) {
+  const termo = f.busca.trim().toLowerCase()
+  return lista.filter((t) => {
+    const s = fila.de(t)
+    if (f.status.length && !f.status.includes(statusDe(s))) return false
+    if (f.responsavel.length && !f.responsavel.includes(s.responsavel ?? 'sem')) return false
+    if (f.cliente.length && !f.cliente.includes(String(t.cliente.id))) return false
+    if (f.severidade.length && !f.severidade.includes(t.severidade)) return false
+    if (termo && ![tituloCurto(t), urlDaAcao(t) ?? '', t.cliente.nome].some((x) => x.toLowerCase().includes(termo))) return false
+    return true
+  })
+}
+
+// GESTOR — seletor de responsável no MESMO desenho do botão "Analista" do cabeçalho do projeto:
+// círculo tracejado + "Atribuir" quando vazio; menu com "Sem responsável", os devs e um rodapé.
+function EscolherResponsavel({ valor, onChange }) {
+  const nome = valor ? nomeDe(valor) : null
+  return (
+    <Menu.Root positioning={{ placement: 'bottom-start' }} onSelect={(d) => onChange(d.value === 'sem' || d.value === valor ? null : d.value)}>
+      <Menu.Trigger asChild>
+        <Flex as="button" type="button" onClick={(e) => e.stopPropagation()} align="center" gap="2" h="36px" ps="1" pe="2.5" borderRadius="l2" borderWidth="1px" borderColor="transparent" textAlign="left" maxW="100%" _hover={{ bg: 'bg.panel', borderColor: 'border.emphasized' }} aria-label={nome ? `Responsável: ${nome}. Trocar` : 'Atribuir responsável'}>
+          {nome ? (
+            <Avatar nome={nome} />
+          ) : (
+            <Flex w="28px" h="28px" borderRadius="full" borderWidth="1.5px" borderStyle="dashed" borderColor="border.emphasized" align="center" justify="center" color="fg.muted" flexShrink={0}>
+              <Icon name="plus" size={14} />
+            </Flex>
+          )}
+          <Text textStyle="caption" fontWeight="600" color={nome ? 'fg' : 'fg.link'} truncate>
+            {nome ?? 'Atribuir'}
+          </Text>
+          <Icon name="chevron-down" size={12} color="fg.muted" />
+        </Flex>
+      </Menu.Trigger>
+      <Portal>
+        <Menu.Positioner>
+          <Menu.Content {...menuContent} minW="250px" onClick={(e) => e.stopPropagation()}>
+            <Menu.Item value="sem" {...menuItem} {...(!valor ? menuItemSelected : {})}>
+              <Flex w="28px" h="28px" borderRadius="full" borderWidth="1.5px" borderStyle="dashed" borderColor="border.emphasized" flexShrink={0} />
+              <Text textStyle="bodySm" flex="1" fontWeight={!valor ? '600' : '400'}>
+                Sem responsável
+              </Text>
+              {!valor && <Icon name="check" size={14} color="accent.solid" />}
+            </Menu.Item>
+            <Menu.Separator {...menuSeparator} />
+            {DEVS.map((d) => (
+              <Menu.Item key={d.id} value={d.id} {...menuItem} {...(valor === d.id ? menuItemSelected : {})}>
+                <Avatar nome={d.nome} />
+                <Text textStyle="bodySm" flex="1" fontWeight={valor === d.id ? '600' : '400'}>
+                  {d.nome}
+                </Text>
+                {valor === d.id && <Icon name="check" size={14} color="accent.solid" />}
+              </Menu.Item>
+            ))}
+            <Menu.Separator {...menuSeparator} />
+            <Text textStyle="caption" color="fg.muted" px="2.5" py="2">
+              Só aparecem devs ativos da equipe de front-end.
+            </Text>
+          </Menu.Content>
+        </Menu.Positioner>
+      </Portal>
+    </Menu.Root>
+  )
+}
+
+// `base`: as tarefas da tabela antes dos filtros. Filtros: `filtrosDeFora` (gestor, barra no topo)
+// ou a barra própria da tabela (dev), com os campos de `campos`.
+function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, campos, selecao, divisorias = false }) {
+  const [filtrosProprios, setFiltrosProprios] = useState(FILTROS_INICIAIS)
+  const filtros = filtrosDeFora ?? filtrosProprios
+  const [pagina, setPagina] = useState(1)
+  const chaveFiltros = JSON.stringify(filtros)
+  useEffect(() => setPagina(1), [chaveFiltros])
+  const ordenadas = ordenar(aplicarFiltros(base, filtros, fila))
+  const ultima = Math.max(1, Math.ceil(ordenadas.length / POR_PAGINA))
+  const atual = Math.min(pagina, ultima)
+  const daPagina = ordenadas.slice((atual - 1) * POR_PAGINA, atual * POR_PAGINA)
+  const minhas = modo === 'minhas'
+  const dev = perfil.papel === 'dev' // coluna de botões só na visão do dev
+  const colunas = 6 + (dev ? 1 : 0) + (selecao ? 1 : 0)
+  const todasMarcadas = selecao && daPagina.length > 0 && daPagina.every((t) => selecao.marcadas.has(t.id))
+
+  // Telas menores: a tabela rola na horizontal e a coluna de ações fica FIXA à direita.
+  // Enquanto houver conteúdo escondido atrás dela, aparece um esmaecido na borda esquerda da coluna.
+  const rolagemRef = useRef(null)
+  const [escondeConteudo, setEscondeConteudo] = useState(false)
+  useEffect(() => {
+    const el = rolagemRef.current
+    if (!el) return
+    const medir = () => setEscondeConteudo(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
+    medir()
+    el.addEventListener('scroll', medir, { passive: true })
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => {
+      el.removeEventListener('scroll', medir)
+      ro.disconnect()
+    }
+  }, [])
+  // coluna fixa: o fundo herda o da linha (inclusive no hover)
+  const fixa = {
+    position: 'sticky',
+    right: 0,
+    zIndex: 1,
+    bg: 'inherit',
+    _before: escondeConteudo
+      ? { content: '""', position: 'absolute', top: 0, bottom: 0, left: '-24px', w: '24px', pointerEvents: 'none', bgGradient: 'to-r', gradientFrom: 'transparent', gradientTo: 'rgba(15, 23, 42, 0.10)' }
+      : undefined,
+    ...(divisorias || escondeConteudo ? { borderLeftWidth: '1px', borderLeftColor: 'border' } : {}),
+  }
+  // divisórias entre colunas (versão "com marcação")
+  const div = divisorias ? { borderRightWidth: '1px', borderRightColor: 'border.subtle' } : {}
 
   return (
-    <Flex direction="column" gap="3">
-      <Flex gap="3" align="center" flexWrap="wrap" justify="space-between">
-        <Segmentos opcoes={opcoes} valor={filtro} onChange={setFiltro} />
-        <Flex gap="2" flexWrap="wrap">
-          <SelectSimples rotulo="Cliente" valor={cliente} onChange={setCliente} opcoes={[{ valor: '', rotulo: 'Todos os clientes' }, ...clientes.map((c) => ({ valor: String(c.id), rotulo: c.nome }))]} w="220px" />
-          {gestor && <SelectSimples rotulo="Responsável" valor={dev} onChange={setDev} opcoes={[{ valor: '', rotulo: 'Todos os responsáveis' }, ...DEVS.map((d) => ({ valor: d.id, rotulo: d.nome }))]} />}
-        </Flex>
-      </Flex>
-
-      {gestor && selecionadas.size > 0 && (
-        <Flex align="center" gap="3" flexWrap="wrap" px="4" py="2.5" borderRadius="l2" bg="intent.info.surface" borderWidth="1px" borderColor="intent.info.border">
-          <Text textStyle="bodySm" fontWeight="600" color="intent.info.fg">
-            {plural(selecionadas.size, 'tarefa selecionada', 'tarefas selecionadas')}
+    <Box as="section" aria-label={titulo}>
+      <Flex align="baseline" gap="2" mb="2.5" flexWrap="wrap">
+        <Text as="h2" textStyle="sectionTitle" color="fg.heading">
+          {titulo}
+        </Text>
+        <Text textStyle="bodySm" color="fg.muted" fontVariantNumeric="tabular-nums">
+          {ordenadas.length === base.length ? base.length : `${ordenadas.length} de ${base.length}`}
+        </Text>
+        {ajuda && (
+          <Text textStyle="caption" color="fg.muted">
+            · {ajuda}
           </Text>
-          <SelectSimples rotulo="Atribuir a" valor={destino} onChange={setDestino} opcoes={[{ valor: '', rotulo: 'Atribuir a…' }, ...DEVS.map((d) => ({ valor: d.id, rotulo: d.nome })), { valor: 'ninguem', rotulo: 'Sem responsável' }]} />
-          <Button
-            size="sm"
-            disabled={!destino}
-            onClick={() => {
-              fila.atribuir([...selecionadas], destino === 'ninguem' ? null : destino, perfil)
-              setSelecionadas(new Set())
-              setDestino('')
-            }}
-          >
-            Atribuir
-          </Button>
-          <Box as="button" type="button" onClick={() => setSelecionadas(new Set())} textStyle="caption" fontWeight="600" color="fg.link" _hover={{ textDecoration: 'underline' }}>
-            Limpar seleção
-          </Box>
-        </Flex>
+        )}
+      </Flex>
+      {!filtrosDeFora && (
+        <Box mb="2.5">
+          <BarraFiltros filtros={filtrosProprios} setFiltros={setFiltrosProprios} lista={base} fila={fila} campos={campos} inicial={FILTROS_INICIAIS} />
+        </Box>
       )}
-
       <Box layerStyle="panel" overflow="hidden">
-        <Box overflowX="auto">
-          <Table.Root size="sm" interactive aria-label="Fila de Execução">
+        <Box ref={rolagemRef} overflowX="auto">
+          <Table.Root size="sm" interactive aria-label={titulo} tableLayout="fixed" minW="1060px" css={divisorias ? { '& th:not(:last-child), & td:not(:last-child)': div } : undefined}>
             <Table.Header>
               <Table.Row>
-                {gestor && (
+                {selecao && (
                   <Table.ColumnHeader w="36px" ps="4">
-                    <Marcar type="checkbox" aria-label="Selecionar todas" checked={todasMarcadas} onChange={() => setSelecionadas(todasMarcadas ? new Set() : new Set(visiveis.map((t) => t.id)))} />
+                    <Marcar type="checkbox" aria-label="Selecionar as tarefas desta página" checked={!!todasMarcadas} onChange={() => selecao.definir(daPagina.map((t) => t.id), !todasMarcadas)} />
                   </Table.ColumnHeader>
                 )}
-                <Table.ColumnHeader ps={gestor ? undefined : '4'}>Ação</Table.ColumnHeader>
-                <Table.ColumnHeader>Cliente</Table.ColumnHeader>
-                <Table.ColumnHeader>Severidade</Table.ColumnHeader>
-                <Table.ColumnHeader>Responsável</Table.ColumnHeader>
-                <Table.ColumnHeader>Aprovada</Table.ColumnHeader>
-                <Table.ColumnHeader textAlign="end" />
-                <Table.ColumnHeader w="36px" pe="4" />
+                {/* larguras fixas: as colunas das duas tabelas do dev ficam alinhadas */}
+                <Table.ColumnHeader ps={selecao ? undefined : '4'}>Ação</Table.ColumnHeader>
+                <Table.ColumnHeader w="170px">Cliente</Table.ColumnHeader>
+                <Table.ColumnHeader w="104px">Severidade</Table.ColumnHeader>
+                <Table.ColumnHeader w="112px">Status</Table.ColumnHeader>
+                <Table.ColumnHeader w={dev ? "156px" : "176px"}>Responsável</Table.ColumnHeader>
+                <Table.ColumnHeader w="112px" pe={dev ? undefined : "4"}>Aprovada</Table.ColumnHeader>
+                {dev && <Table.ColumnHeader w="208px" pe="4" {...fixa} bg="bg.muted" />}
               </Table.Row>
             </Table.Header>
             <Table.Body>
-              {visiveis.length === 0 && (
-                <Table.Row>
-                  <Table.Cell colSpan={colunas}>
-                    <Vazio texto={caixas.find((c) => c.chave === filtro)?.vazio ?? 'Nenhuma tarefa com esses filtros.'} />
+              {daPagina.length === 0 && (
+                <Table.Row _hover={{ bg: 'transparent' }}>
+                  <Table.Cell colSpan={colunas} p="0">
+                    <Vazio texto={vazio} />
                   </Table.Cell>
                 </Table.Row>
               )}
-              {visiveis.map((t) => {
+              {daPagina.map((t) => {
                 const s = fila.de(t)
-                const ab = aberta === t.id
-                return [
-                  <Table.Row key={t.id} onClick={() => setAberta(ab ? null : t.id)} cursor="pointer" bg={ab || selecionadas.has(t.id) ? 'bg.subtle' : undefined}>
-                    {gestor && (
+                const marcada = selecao?.marcadas.has(t.id)
+                const responsavel = s.concluida || minhas
+                  ? <Responsavel s={s} perfil={perfil} />
+                  : dev
+                    ? <Responsavel s={s} perfil={perfil} />
+                    : <EscolherResponsavel valor={s.responsavel} onChange={(d) => fila.atribuir([t.id], d, perfil)} />
+                return (
+                  <Table.Row key={t.id} onClick={() => onAbrir(t.id)} cursor="pointer" bg={marcada ? 'bg.subtle' : undefined}>
+                    {selecao && (
                       <Table.Cell ps="4" onClick={(e) => e.stopPropagation()}>
-                        <Marcar type="checkbox" aria-label={`Selecionar ${tituloCurto(t)}`} checked={selecionadas.has(t.id)} onChange={() => marcar(t.id)} />
+                        <Marcar type="checkbox" aria-label={`Selecionar ${tituloCurto(t)}`} checked={!!marcada} onChange={() => selecao.definir([t.id], !marcada)} />
                       </Table.Cell>
                     )}
-                    <Table.Cell ps={gestor ? undefined : '4'} maxW="420px">
+                    <Table.Cell ps={selecao ? undefined : '4'}>
                       <Text textStyle="bodySm" fontWeight="600" color="fg.heading" lineClamp={2}>
                         {tituloCurto(t)}
                       </Text>
                       <Onde a={t} mt="0.5" />
-                      <Devolvida s={s} />
                     </Table.Cell>
                     <Table.Cell>
-                      <Text textStyle="bodySm" color="fg" whiteSpace="nowrap">
+                      <Text textStyle="bodySm" color="fg" truncate title={t.cliente.nome}>
                         {t.cliente.nome}
                       </Text>
                       <Text textStyle="caption" color="fg.muted">
@@ -654,36 +843,143 @@ function VariacaoB({ lista, perfil, fila, onConcluir }) {
                       <Severidade t={t} />
                     </Table.Cell>
                     <Table.Cell>
-                      <Responsavel s={s} perfil={perfil} />
+                      <StatusTarefa s={s} />
                     </Table.Cell>
-                    <Table.Cell>
-                      <Text textStyle="caption" color="fg.muted" whiteSpace="nowrap">
+                    <Table.Cell>{responsavel}</Table.Cell>
+                    <Table.Cell pe={dev ? undefined : '4'}>
+                      <Text textStyle="bodySm" color="fg" fontVariantNumeric="tabular-nums">
                         {diaMes(t.aprovada_em)}
-                        {t.aprovada_por ? ` · ${t.aprovada_por}` : ''}
                       </Text>
+                      {t.aprovada_por && (
+                        <Text textStyle="caption" color="fg.muted" truncate>
+                          {t.aprovada_por}
+                        </Text>
+                      )}
                     </Table.Cell>
-                    <Table.Cell textAlign="end" whiteSpace="nowrap">
-                      <Flex justify="flex-end">
-                        <AcoesDaTarefa t={t} s={s} perfil={perfil} fila={fila} onConcluir={onConcluir} compacto />
-                      </Flex>
-                    </Table.Cell>
-                    <Table.Cell pe="4">
-                      <Icon name="chevron-down" size={16} color="fg.muted" transform={ab ? 'rotate(180deg)' : undefined} transition="transform 0.15s" />
-                    </Table.Cell>
-                  </Table.Row>,
-                  ab && (
-                    <Table.Row key={`${t.id}-detalhe`} bg="bg.subtle" _hover={{ bg: 'bg.subtle' }}>
-                      <Table.Cell colSpan={colunas} px="4">
-                        <Detalhe t={t} s={s} />
+                    {dev && (
+                      <Table.Cell ps="3" pe="4" onClick={(e) => e.stopPropagation()} {...fixa}>
+                        {/* A ação principal da tabela fica sempre no mesmo lugar (Concluir / Pegar para mim);
+                            "Ver detalhes" sempre colado à direita. Mesma largura nas duas tabelas → colunas alinhadas. */}
+                        <Flex gap="2" justify="flex-end" align="center">
+                          {minhas && !s.concluida && (
+                            <Button size="xs" variant="surface" onClick={() => onConcluir(t)}>
+                              <Icon name="check" size={12} />
+                              Concluir
+                            </Button>
+                          )}
+                          {!minhas && !s.responsavel && (
+                            <Button size="xs" variant="surface" onClick={() => fila.atribuir([t.id], perfil.id, perfil)}>
+                              <Icon name="user-plus" size={12} />
+                              Pegar para mim
+                            </Button>
+                          )}
+                          <IconButton size="xs" variant="surface" aria-label="Ver detalhes" title="Ver detalhes" onClick={() => onAbrir(t.id)}>
+                            <Icon name="eye" size={14} />
+                          </IconButton>
+                        </Flex>
                       </Table.Cell>
-                    </Table.Row>
-                  ),
-                ]
+                    )}
+                  </Table.Row>
+                )
               })}
             </Table.Body>
           </Table.Root>
         </Box>
+        {ordenadas.length > POR_PAGINA && (
+          <Flex align="center" justify="space-between" gap="3" flexWrap="wrap" px="4" py="4" borderTopWidth="1px" borderColor="border.subtle">
+            <Text textStyle="caption" color="fg.muted" fontVariantNumeric="tabular-nums">
+              {(atual - 1) * POR_PAGINA + 1}–{Math.min(atual * POR_PAGINA, ordenadas.length)} de {ordenadas.length}
+            </Text>
+            <Paginacao pagina={atual} ultimaPagina={ultima} onChange={setPagina} />
+          </Flex>
+        )}
       </Box>
+    </Box>
+  )
+}
+
+// Gaveta da tarefa: abre à direita, por cima da página, e escurece o fundo
+function GavetaTarefa({ t, perfil, fila, onFechar, onConcluir }) {
+  return (
+    <Drawer.Root open={!!t} onOpenChange={(e) => !e.open && onFechar()} placement="end" size="lg">
+      <Portal>
+        <Drawer.Backdrop />
+        <Drawer.Positioner>
+          <Drawer.Content bg="bg.panel" maxW="680px">
+            {t && <PainelC t={t} s={fila.de(t)} perfil={perfil} fila={fila} onConcluir={onConcluir} gaveta />}
+            <Drawer.CloseTrigger asChild>
+              <CloseButton size="sm" position="absolute" top="3" right="3" />
+            </Drawer.CloseTrigger>
+          </Drawer.Content>
+        </Drawer.Positioner>
+      </Portal>
+    </Drawer.Root>
+  )
+}
+
+const Marcar = chakra('input')
+
+function VariacaoB({ lista, perfil, fila, onConcluir, divisorias }) {
+  const gestor = perfil.papel === 'gestor'
+  const [filtros, setFiltros] = useState(FILTROS_INICIAIS) // só o gestor usa (barra no topo)
+  const [abertaId, setAbertaId] = useState(null)
+  const [marcadas, setMarcadas] = useState(() => new Set())
+  const [destino, setDestino] = useState('')
+  useEffect(() => {
+    setFiltros(FILTROS_INICIAIS)
+    setMarcadas(new Set())
+  }, [perfil.papel])
+
+  const aberta = lista.find((t) => t.id === abertaId) ?? null
+  const comuns = { perfil, fila, onAbrir: setAbertaId, onConcluir, divisorias }
+  const selecao = {
+    marcadas,
+    definir: (ids, marcar) =>
+      setMarcadas((m) => {
+        const n = new Set(m)
+        for (const id of ids) marcar ? n.add(id) : n.delete(id)
+        return n
+      }),
+  }
+
+  return (
+    <Flex direction="column" gap="7">
+      {gestor ? (
+        <Flex direction="column" gap="4">
+          <BarraFiltros filtros={filtros} setFiltros={setFiltros} lista={lista} fila={fila} campos={{ status: true, responsavel: true }} inicial={FILTROS_INICIAIS} />
+          {marcadas.size > 0 && (
+            <Flex align="center" gap="3" flexWrap="wrap" px="4" py="2.5" borderRadius="l2" bg="intent.info.surface" borderWidth="1px" borderColor="intent.info.border">
+              <Text textStyle="bodySm" fontWeight="600" color="intent.info.fg">
+                {plural(marcadas.size, 'tarefa selecionada', 'tarefas selecionadas')}
+              </Text>
+              <SelectSimples rotulo="Atribuir a" valor={destino} onChange={setDestino} opcoes={[{ valor: '', rotulo: 'Atribuir a…' }, ...DEVS.map((d) => ({ valor: d.id, rotulo: d.nome })), { valor: 'ninguem', rotulo: 'Sem responsável' }]} />
+              <Button
+                size="sm"
+                disabled={!destino}
+                onClick={() => {
+                  fila.atribuir([...marcadas], destino === 'ninguem' ? null : destino, perfil)
+                  setMarcadas(new Set())
+                  setDestino('')
+                }}
+              >
+                Atribuir
+              </Button>
+              <Box as="button" type="button" onClick={() => setMarcadas(new Set())} textStyle="caption" fontWeight="600" color="fg.link" _hover={{ textDecoration: 'underline' }}>
+                Limpar seleção
+              </Box>
+            </Flex>
+          )}
+          <TabelaTarefas titulo="Tarefas" ajuda="escolha quem vai fazer cada uma" base={lista} modo="atribuir" vazio="Nenhuma tarefa com esses filtros." filtrosDeFora={filtros} selecao={selecao} {...comuns} />
+        </Flex>
+      ) : (
+        <Flex direction="column" gap="10">
+          <TabelaTarefas titulo="Atribuídas a mim" base={lista.filter((t) => fila.de(t).responsavel === perfil.id)} modo="minhas" campos={{ status: true }} vazio="Nada com você com esses filtros. Pegue uma tarefa sem responsável." {...comuns} />
+          <Box as="hr" borderTopWidth="1px" borderColor="border" />
+          <TabelaTarefas titulo="Sem responsável" ajuda="pegue uma tarefa para você" base={lista.filter((t) => !fila.de(t).responsavel)} modo="atribuir" vazio="Nenhuma tarefa sem responsável com esses filtros." {...comuns} />
+        </Flex>
+      )}
+
+      <GavetaTarefa t={aberta} perfil={perfil} fila={fila} onFechar={() => setAbertaId(null)} onConcluir={onConcluir} />
     </Flex>
   )
 }
@@ -732,12 +1028,14 @@ function ItemC({ t, s, perfil, ativo, onClick }) {
   )
 }
 
-function PainelC({ t, s, perfil, fila, onConcluir }) {
+// `gaveta`: o mesmo painel dentro da gaveta da variação B (sem moldura; responsável no seletor novo)
+function PainelC({ t, s, perfil, fila, onConcluir, gaveta = false }) {
   const gestor = perfil.papel === 'gestor'
   const meu = s.responsavel === perfil.id
+  const moldura = gaveta ? { h: '100%' } : { layerStyle: 'panel', position: { lg: 'sticky' }, top: '4', maxH: { lg: 'calc(100dvh - 56px - 32px)' } }
   return (
-    <Flex layerStyle="panel" direction="column" position={{ lg: 'sticky' }} top="4" maxH={{ lg: 'calc(100dvh - 56px - 32px)' }} overflow="hidden">
-      <Flex direction="column" gap="4" px={{ base: '4', md: '6' }} pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
+    <Flex {...moldura} direction="column" overflow="hidden">
+      <Flex direction="column" gap="4" ps={{ base: '4', md: '6' }} pe={gaveta ? '14' : { base: '4', md: '6' }} pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
         <Flex direction="column" gap="2">
           <Text textStyle="caption" color="fg.muted">
             <Text as="span" fontWeight="600" color="fg.support">
@@ -757,9 +1055,9 @@ function PainelC({ t, s, perfil, fila, onConcluir }) {
             <Text textStyle="caption" color="fg.muted">
               Responsável
             </Text>
-            <Responsavel s={s} perfil={perfil} />
+            {gaveta && gestor && !s.concluida ? <EscolherResponsavel valor={s.responsavel} onChange={(dev) => fila.atribuir([t.id], dev, perfil)} /> : <Responsavel s={s} perfil={perfil} />}
           </Flex>
-          {gestor && !s.concluida && <SeletorResponsavel valor={s.responsavel} onChange={(dev) => fila.atribuir([t.id], dev, perfil)} rotulo="Atribuir a" />}
+          {!gaveta && gestor && !s.concluida && <SeletorResponsavel valor={s.responsavel} onChange={(dev) => fila.atribuir([t.id], dev, perfil)} rotulo="Atribuir a" />}
           {!gestor && !s.responsavel && (
             <Button size="xs" variant="outline" onClick={() => fila.atribuir([t.id], perfil.id, perfil)}>
               <Icon name="user-plus" size={12} />
@@ -802,7 +1100,7 @@ function PainelC({ t, s, perfil, fila, onConcluir }) {
           <Flex align="center" gap="3" flexWrap="wrap">
             <Button size="sm" onClick={() => onConcluir(t)}>
               <Icon name="check" size={12} />
-              Concluído
+              Concluir
             </Button>
             <Text textStyle="caption" color="fg.muted">
               Informe a página alterada. Depois, o analista valida.
@@ -864,8 +1162,8 @@ function VariacaoC({ lista, perfil, fila, onConcluir }) {
 }
 
 // ── Página ───────────────────────────────────────────────────────────────────
-export function FilaExecucao({ variante = 'A', perfil }) {
-  const fila = useFila()
+export function FilaExecucao({ variante = 'A', perfil, divisorias = false }) {
+  const fila = useFila(perfil.cenario)
   const [concluindo, setConcluindo] = useState(null)
   const abertas = tarefas.filter((t) => !fila.de(t).concluida)
   const nClientes = new Set(abertas.map((t) => t.cliente.id)).size
@@ -878,7 +1176,7 @@ export function FilaExecucao({ variante = 'A', perfil }) {
   )
 
   return (
-    <Box p={{ base: '4', md: '6' }} maxW="1600px">
+    <Box p={{ base: '4', md: '6' }} pb={{ base: '24', md: '24' }} maxW="1600px">
       {/* cabeçalho da página (homolog: PageHeader "Fila de Execução" + "N ações em M clientes") */}
       <Flex align="flex-end" justify="space-between" gap="3" flexWrap="wrap" mb="5">
         <Box>
@@ -891,7 +1189,7 @@ export function FilaExecucao({ variante = 'A', perfil }) {
         </Box>
       </Flex>
       {variante === 'A' && <VariacaoA {...props} />}
-      {variante === 'B' && <VariacaoB {...props} />}
+      {variante === 'B' && <VariacaoB {...props} divisorias={divisorias} />}
       {variante === 'C' && <VariacaoC {...props} />}
       <ConcluirDialog
         alvo={concluindo}

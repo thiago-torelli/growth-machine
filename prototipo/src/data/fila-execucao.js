@@ -21,6 +21,8 @@ export const DEVS = [
 // Quem está logado (botão "Logado como" do protótipo)
 export const PERFIS = {
   dev: { id: 'dev-lucas', nome: 'Lucas Martins', papel: 'dev' },
+  // mesmo dev, outro cenário: muitas tarefas com ele (a tabela "Atribuídas a mim" já pagina)
+  devMuitas: { id: 'dev-lucas', nome: 'Lucas Martins', papel: 'dev', cenario: 'muitas' },
   gestor: { id: 'gestor-helena', nome: 'Helena Costa', papel: 'gestor' },
 }
 export const nomeDe = (id) => DEVS.find((d) => d.id === id)?.nome ?? (id === PERFIS.gestor.id ? PERFIS.gestor.nome : null)
@@ -124,4 +126,15 @@ export const situacaoInicial = {
   '518-993': ini('dev-rafael'),
   '518-981': ini('dev-rafael', { concluida: { por: 'Rafael Gomes', em: dia('12-02', '10:15'), url: 'https://www.hidrobombasvale.com.br/', observacao: '' } }),
   977: ini('dev-bruna'),
+}
+
+// ⚠️ FICTÍCIO: cenário "Dev com muitas tarefas" — as 12 primeiras tarefas sem responsável também vão para o Lucas.
+export const situacaoMuitas = {
+  ...situacaoInicial,
+  ...Object.fromEntries(
+    tarefas
+      .filter((t) => !situacaoInicial[t.id])
+      .slice(0, 12)
+      .map((t) => [t.id, ini('dev-lucas')]),
+  ),
 }

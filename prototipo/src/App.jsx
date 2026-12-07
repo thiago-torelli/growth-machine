@@ -38,8 +38,9 @@ export default function App() {
     setNavGaveta(false)
   }
   // Fila Front-end: variação A/B/C e quem está logado (dev ou gestor) — ferramentas do protótipo
-  const [varianteFila, setVarianteFila] = useState('A')
+  const [varianteFila, setVarianteFila] = useState('B')
   const [perfilFila, setPerfilFila] = useState('dev')
+  const [divisoriasFila, setDivisoriasFila] = useState('sem') // variação B: linhas entre as colunas
   // Decisão do Thiago: o projeto abre no Prontuário.
   const [aba, setAba] = useState('prontuario')
   // VISÃO (Thiago, 23/11/2026): a mesma empresa fictícia em situações diferentes — típico, tudo com
@@ -105,7 +106,7 @@ export default function App() {
         <Topbar user={user} notificacoes={notificacoesTotal} navColapsada={navColapsada} onToggleNav={() => setNavColapsada((v) => !v)} onOpenNav={() => setNavGaveta(true)} />
         {pagina === 'frontend' && (
           <Box flex="1" overflowY="auto">
-            <FilaExecucao variante={varianteFila} perfil={PERFIS[perfilFila]} />
+            <FilaExecucao key={perfilFila} variante={varianteFila} perfil={PERFIS[perfilFila]} divisorias={divisoriasFila === 'com'} />
           </Box>
         )}
         <Box flex="1" overflowY="auto" display={pagina === 'projeto' ? 'block' : 'none'}>
@@ -148,12 +149,26 @@ export default function App() {
         <ComparadorVariantes
           grupos={[
             { titulo: 'Variação:', valor: varianteFila, onChange: setVarianteFila, opcoes: VARIANTES_FILA },
+            ...(varianteFila === 'B'
+              ? [
+                  {
+                    titulo: 'Divisórias:',
+                    valor: divisoriasFila,
+                    onChange: setDivisoriasFila,
+                    opcoes: [
+                      { valor: 'sem', rotulo: 'Sem', descricao: 'Sem linhas entre as colunas' },
+                      { valor: 'com', rotulo: 'Com', descricao: 'Com linhas entre as colunas' },
+                    ],
+                  },
+                ]
+              : []),
             {
               titulo: 'Logado como:',
               valor: perfilFila,
               onChange: setPerfilFila,
               opcoes: [
-                { valor: 'dev', rotulo: 'Dev', descricao: 'Lucas Martins (dev): pega tarefas para ele' },
+                { valor: 'dev', rotulo: 'Dev', descricao: 'Lucas Martins (dev) com poucas tarefas: pega tarefas para ele' },
+                { valor: 'devMuitas', rotulo: 'Dev com muitas', descricao: 'Lucas Martins (dev) com 16 tarefas: "Atribuídas a mim" já pagina' },
                 { valor: 'gestor', rotulo: 'Gestor', descricao: 'Helena Costa (gestora): atribui tarefas aos devs' },
               ],
             },
