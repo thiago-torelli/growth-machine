@@ -11,7 +11,7 @@ import { FilaDeAcoes, useDecisoes } from './components/acoes/FilaDeAcoes.jsx'
 import { Conteudo } from './components/conteudo/Conteudo.jsx'
 import { useConteudo } from './components/conteudo/useConteudo.js'
 import { DetalhesTecnicos } from './components/prontuario/DetalhesTecnicos.jsx'
-import { FilaExecucao, VARIANTES_FILA } from './components/execucao/FilaExecucao.jsx'
+import { FilaExecucao } from './components/execucao/FilaExecucao.jsx'
 import { PERFIS } from './data/fila-execucao.js'
 import { rastreamentos } from './data/rastreamentos.js'
 import {
@@ -38,9 +38,7 @@ export default function App() {
     setNavGaveta(false)
   }
   // Fila Front-end: variação A/B/C e quem está logado (dev ou gestor) — ferramentas do protótipo
-  const [varianteFila, setVarianteFila] = useState('B')
   const [perfilFila, setPerfilFila] = useState('dev')
-  const [divisoriasFila, setDivisoriasFila] = useState('sem') // variação B: linhas entre as colunas
   // Decisão do Thiago: o projeto abre no Prontuário.
   const [aba, setAba] = useState('prontuario')
   // VISÃO (Thiago, 23/11/2026): a mesma empresa fictícia em situações diferentes — típico, tudo com
@@ -106,7 +104,7 @@ export default function App() {
         <Topbar user={user} notificacoes={notificacoesTotal} navColapsada={navColapsada} onToggleNav={() => setNavColapsada((v) => !v)} onOpenNav={() => setNavGaveta(true)} />
         {pagina === 'frontend' && (
           <Box flex="1" overflowY="auto">
-            <FilaExecucao key={perfilFila} variante={varianteFila} perfil={PERFIS[perfilFila]} divisorias={divisoriasFila === 'com'} />
+            <FilaExecucao key={perfilFila} perfil={PERFIS[perfilFila]} />
           </Box>
         )}
         <Box flex="1" overflowY="auto" display={pagina === 'projeto' ? 'block' : 'none'}>
@@ -148,20 +146,6 @@ export default function App() {
       {pagina === 'frontend' && (
         <ComparadorVariantes
           grupos={[
-            { titulo: 'Variação:', valor: varianteFila, onChange: setVarianteFila, opcoes: VARIANTES_FILA },
-            ...(varianteFila === 'B'
-              ? [
-                  {
-                    titulo: 'Divisórias:',
-                    valor: divisoriasFila,
-                    onChange: setDivisoriasFila,
-                    opcoes: [
-                      { valor: 'sem', rotulo: 'Sem', descricao: 'Sem linhas entre as colunas' },
-                      { valor: 'com', rotulo: 'Com', descricao: 'Com linhas entre as colunas' },
-                    ],
-                  },
-                ]
-              : []),
             {
               titulo: 'Logado como:',
               valor: perfilFila,

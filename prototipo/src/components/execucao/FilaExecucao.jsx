@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Button, CloseButton, Dialog, Drawer, Flex, Grid, IconButton, Input, Menu, NativeSelect, Portal, Table, Text, Textarea, chakra } from '@chakra-ui/react'
+import { Box, Button, CloseButton, Dialog, Drawer, Flex, IconButton, Input, Menu, NativeSelect, Portal, Table, Text, Textarea, chakra } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
 import { Paginacao } from '../Paginacao.jsx'
@@ -8,20 +8,13 @@ import { BlocoOnde, Etiquetas, Onde, Porque } from '../acoes/FilaDeAcoes.jsx'
 import { ORDEM_SEVERIDADE, SEVERIDADE, dataBR, mesCurto, partes, tituloCurto, urlDaAcao } from '../acoes/regras.js'
 import { DEVS, nomeDe, situacaoInicial, situacaoMuitas, tarefas } from '../../data/fila-execucao.js'
 
-// FILA DE EXECUÇÃO (menu "Fila Front-end") — 3 variações para o Thiago comparar (02/12/2026).
-// Base: a tela do homolog (FrontendScreen): todos os clientes, agrupado por cliente e ciclo; "Concluído"
-// pede a URL alterada e uma observação; "Ver ação" mostra a descrição e o texto aprovado com "Copiar".
+// FILA DE EXECUÇÃO (menu "Fila Front-end").
+// Base: a tela do homolog (FrontendScreen): todos os clientes; "Concluir" pede a URL alterada e uma observação;
+// os detalhes mostram a descrição e o texto aprovado com "Copiar".
 // NOVO (não existe no homolog): RESPONSÁVEL da tarefa — o dev pega para ele; o gestor atribui.
-//   A · Comigo + backlog — seções empilhadas: o que é meu, o que está sem dono, o resto
-//   B · Tabelas com filtros — dev: "Atribuídas a mim" + "Sem responsável"; gestor: uma tabela; gaveta ao abrir (v2, 07/12)
-//   C · Lista + painel — igual à Fila de Ações e à aba Conteúdo: contadores, lista e painel de trabalho
+// Desenho escolhido pelo Thiago em 07/12/2026 (era a variação B). As variações A (Comigo + backlog) e
+// C (lista + painel) foram removidas; estão no commit 36ef1fc, se precisar recuperar.
 // No protótipo, nada é salvo.
-
-export const VARIANTES_FILA = [
-  { valor: 'A', rotulo: 'A', descricao: 'Comigo + backlog: seções empilhadas' },
-  { valor: 'B', rotulo: 'B', descricao: 'Tabelas com filtros, status e gaveta da tarefa' },
-  { valor: 'C', rotulo: 'C', descricao: 'Lista + painel, como a Fila de Ações' },
-]
 
 const MAX_OBS = 2000 // homolog
 const agora = () => new Date().toISOString()
@@ -46,38 +39,8 @@ function useFila(cenario) {
   }
 }
 
-// Em que "caixa" a tarefa está, do ponto de vista de quem está logado
-function caixa(s, perfil) {
-  if (s.concluida) return 'concluidas'
-  if (!s.responsavel) return 'sem'
-  if (perfil.papel === 'dev') return s.responsavel === perfil.id ? 'comigo' : 'equipe'
-  return 'atribuidas'
-}
-const CAIXAS = {
-  dev: [
-    { chave: 'comigo', rotulo: 'Comigo', vazio: 'Nada com você agora. Pegue uma tarefa sem responsável.' },
-    { chave: 'sem', rotulo: 'Sem responsável', vazio: 'Todas as tarefas já têm responsável.' },
-    { chave: 'equipe', rotulo: 'Com a equipe', vazio: 'Ninguém mais está com tarefas.' },
-    { chave: 'concluidas', rotulo: 'Concluídas', vazio: 'Nenhuma tarefa concluída esperando validação.' },
-  ],
-  gestor: [
-    { chave: 'sem', rotulo: 'Sem responsável', vazio: 'Todas as tarefas já têm responsável.' },
-    { chave: 'atribuidas', rotulo: 'Atribuídas', vazio: 'Nenhuma tarefa atribuída.' },
-    { chave: 'concluidas', rotulo: 'Concluídas', vazio: 'Nenhuma tarefa concluída esperando validação.' },
-  ],
-}
-
 // Mais grave primeiro; na mesma gravidade, a aprovada há mais tempo primeiro
 const ordenar = (lista) => [...lista].sort((a, b) => ORDEM_SEVERIDADE.indexOf(a.severidade) - ORDEM_SEVERIDADE.indexOf(b.severidade) || String(a.aprovada_em).localeCompare(String(b.aprovada_em)))
-function porCliente(lista) {
-  const grupos = new Map()
-  for (const t of lista) {
-    const k = `${t.cliente.id}-${t.ciclo}`
-    if (!grupos.has(k)) grupos.set(k, { chave: k, cliente: t.cliente, ciclo: t.ciclo, itens: [] })
-    grupos.get(k).itens.push(t)
-  }
-  return [...grupos.values()]
-}
 
 // ── peças em comum ───────────────────────────────────────────────────────────
 function Avatar({ nome, size = 28 }) {
@@ -113,54 +76,6 @@ function Responsavel({ s, perfil, soAvatar = false }) {
 function Severidade({ t }) {
   const s = SEVERIDADE[t.severidade] ?? SEVERIDADE.low
   return <Tag tone={s.tone} label={s.rotulo} dot size="sm" />
-}
-
-// Seletor de responsável (gestor). "Sem responsável" devolve a tarefa ao backlog.
-function SeletorResponsavel({ valor, onChange, rotulo = 'Responsável', w = '170px' }) {
-  return (
-    <NativeSelect.Root size="xs" w={w} onClick={(e) => e.stopPropagation()}>
-      <NativeSelect.Field aria-label={rotulo} value={valor ?? ''} onChange={(e) => onChange(e.target.value || null)}>
-        <option value="">Sem responsável</option>
-        {DEVS.map((d) => (
-          <option key={d.id} value={d.id}>
-            {d.nome}
-          </option>
-        ))}
-      </NativeSelect.Field>
-      <NativeSelect.Indicator />
-    </NativeSelect.Root>
-  )
-}
-
-// Botões da tarefa conforme quem está logado
-function AcoesDaTarefa({ t, s, perfil, fila, onConcluir, compacto = false }) {
-  const parar = (fn) => (e) => {
-    e.stopPropagation()
-    fn()
-  }
-  if (s.concluida) return <Tag tone="success" label="Aguardando validação" size="sm" />
-  if (perfil.papel === 'gestor') return <SeletorResponsavel valor={s.responsavel} onChange={(dev) => fila.atribuir([t.id], dev, perfil)} />
-  if (!s.responsavel)
-    return (
-      <Button size="xs" variant="outline" onClick={parar(() => fila.atribuir([t.id], perfil.id, perfil))}>
-        <Icon name="user-plus" size={12} />
-        Pegar para mim
-      </Button>
-    )
-  if (s.responsavel !== perfil.id) return compacto ? null : <Responsavel s={s} perfil={perfil} />
-  return (
-    <Flex gap="1" align="center">
-      <Button size="xs" variant="surface" onClick={parar(() => onConcluir(t))}>
-        <Icon name="check" size={12} />
-        Concluído
-      </Button>
-      {!compacto && (
-        <Button size="xs" variant="ghost" onClick={parar(() => fila.atribuir([t.id], null, perfil))} title="Devolver para as tarefas sem responsável">
-          Soltar
-        </Button>
-      )}
-    </Flex>
-  )
 }
 
 // Faixa de devolução (homolog: "Devolvida: motivo — por X em dd/mm")
@@ -238,33 +153,6 @@ function ConteudoAprovado({ t }) {
           ))}
         </Flex>
       </Campo>
-    </Flex>
-  )
-}
-
-// Detalhe da tarefa (aberto na linha, nas variações A e B)
-function Detalhe({ t, s }) {
-  return (
-    <Flex direction="column" gap="4" py="2" maxW="900px">
-      {urlDaAcao(t) && <BlocoOnde a={t} />}
-      <Box>
-        <Text textStyle="label" color="fg.heading" mb="1.5">
-          O que fazer
-        </Text>
-        <Text textStyle="bodySm" color="fg" mb="2">
-          {partes(t).resumo}
-        </Text>
-        <Porque a={t} />
-      </Box>
-      {t.conteudo && (
-        <Box>
-          <Text textStyle="label" color="fg.heading" mb="1.5">
-            Conteúdo aprovado
-          </Text>
-          <ConteudoAprovado t={t} />
-        </Box>
-      )}
-      <Historico t={t} s={s} />
     </Flex>
   )
 }
@@ -350,156 +238,11 @@ function ConcluirDialog({ alvo, onClose, onConfirmar }) {
   )
 }
 
-function CabecalhoCliente({ g, extra }) {
-  return (
-    <Flex align="baseline" justify="space-between" gap="3" flexWrap="wrap" px="4" py="2.5" bg="bg.subtle" borderBottomWidth="1px" borderColor="border.subtle">
-      <Text textStyle="bodySm" color="fg.heading">
-        <Text as="span" fontWeight="600">
-          {g.cliente.nome}
-        </Text>
-        <Text as="span" color="fg.muted">
-          {' '}
-          — {g.cliente.site} · Ciclo {mesCurto(g.ciclo)}
-        </Text>
-      </Text>
-      <Text textStyle="caption" color="fg.muted">
-        {extra ?? plural(g.itens.length, 'ação', 'ações')}
-      </Text>
-    </Flex>
-  )
-}
-
 function Vazio({ texto }) {
   return (
     <Text textStyle="bodySm" color="fg.muted" px="4" py="5">
       {texto}
     </Text>
-  )
-}
-
-// ── Variação A · Comigo + backlog ────────────────────────────────────────────
-// Linha de tarefa com detalhe que abre embaixo (como o "Ver ação" do homolog)
-function LinhaA({ t, s, perfil, fila, aberta, onAlternar, onConcluir, mostrarCliente }) {
-  return (
-    <Box borderTopWidth="1px" borderColor="border.subtle" _first={{ borderTopWidth: 0 }}>
-      <Flex as="div" role="button" tabIndex={0} onClick={onAlternar} onKeyDown={(e) => e.key === 'Enter' && onAlternar()} gap="3" align="center" px="4" py="2.5" cursor="pointer" bg={aberta ? 'bg.subtle' : undefined} _hover={{ bg: 'bg.subtle' }}>
-        <Box minW={0} flex="1">
-          <Text textStyle="bodySm" fontWeight="600" color="fg.heading" lineClamp={2}>
-            {tituloCurto(t)}
-          </Text>
-          <Flex gap="2" align="center" mt="0.5" minW={0} flexWrap="wrap">
-            {mostrarCliente && (
-              <Text textStyle="caption" color="fg.support" fontWeight="600" flexShrink={0}>
-                {t.cliente.nome}
-              </Text>
-            )}
-            <Onde a={t} />
-            <Text textStyle="caption" color="fg.muted" flexShrink={0}>
-              · Dimensão {t.dimensao}
-            </Text>
-          </Flex>
-          <Devolvida s={s} />
-        </Box>
-        <Box flexShrink={0}>
-          <Severidade t={t} />
-        </Box>
-        <Text textStyle="caption" color="fg.muted" w="88px" flexShrink={0} display={{ base: 'none', md: 'block' }} title="Aprovada em">
-          {diaMes(t.aprovada_em)}
-        </Text>
-        <Flex flexShrink={0} justify="flex-end" minW={{ md: '190px' }}>
-          <AcoesDaTarefa t={t} s={s} perfil={perfil} fila={fila} onConcluir={onConcluir} />
-        </Flex>
-        <Icon name="chevron-down" size={16} color="fg.muted" transform={aberta ? 'rotate(180deg)' : undefined} transition="transform 0.15s" />
-      </Flex>
-      {aberta && (
-        <Box px="4" pb="4" bg="bg.subtle">
-          <Detalhe t={t} s={s} />
-        </Box>
-      )}
-    </Box>
-  )
-}
-
-function SecaoA({ titulo, n, ajuda, children, recolhivel = false, inicialAberta = true }) {
-  const [aberta, setAberta] = useState(inicialAberta)
-  return (
-    <Box>
-      <Flex as={recolhivel ? 'button' : 'div'} type={recolhivel ? 'button' : undefined} onClick={recolhivel ? () => setAberta((v) => !v) : undefined} align="baseline" gap="2" mb="2" aria-expanded={recolhivel ? aberta : undefined}>
-        {recolhivel && <Icon name="chevron-right" size={14} color="fg.muted" transform={aberta ? 'rotate(90deg)' : undefined} transition="transform 0.15s" alignSelf="center" />}
-        <Text as="h3" textStyle="label" color="fg.heading">
-          {titulo}
-        </Text>
-        <Text textStyle="caption" color="fg.muted">
-          {n}
-        </Text>
-        {ajuda && (
-          <Text textStyle="caption" color="fg.muted" display={{ base: 'none', md: 'inline' }}>
-            · {ajuda}
-          </Text>
-        )}
-      </Flex>
-      {aberta && children}
-    </Box>
-  )
-}
-
-function VariacaoA({ lista, perfil, fila, onConcluir }) {
-  const [aberta, setAberta] = useState(null)
-  const alternar = (id) => setAberta((v) => (v === id ? null : id))
-  const daCaixa = (c) => ordenar(lista.filter((t) => caixa(fila.de(t), perfil) === c))
-  const linha = (t, mostrarCliente) => <LinhaA key={t.id} t={t} s={fila.de(t)} perfil={perfil} fila={fila} aberta={aberta === t.id} onAlternar={() => alternar(t.id)} onConcluir={onConcluir} mostrarCliente={mostrarCliente} />
-  const painelPorCliente = (itens) =>
-    porCliente(itens).map((g) => (
-      <Box key={g.chave} layerStyle="panel" overflow="hidden">
-        <CabecalhoCliente g={g} />
-        {g.itens.map((t) => linha(t, false))}
-      </Box>
-    ))
-  const sem = daCaixa('sem')
-  const concluidas = daCaixa('concluidas')
-
-  if (perfil.papel === 'dev') {
-    const comigo = daCaixa('comigo')
-    const equipe = daCaixa('equipe')
-    return (
-      <Flex direction="column" gap="6">
-        <SecaoA titulo="Comigo" n={comigo.length} ajuda="o que você pegou ou recebeu">
-          <Box layerStyle="panel" overflow="hidden">{comigo.length ? comigo.map((t) => linha(t, true)) : <Vazio texto={CAIXAS.dev[0].vazio} />}</Box>
-        </SecaoA>
-        <SecaoA titulo="Sem responsável" n={sem.length} ajuda="pegue uma tarefa para você">
-          <Flex direction="column" gap="3">
-            {sem.length ? painelPorCliente(sem) : <Box layerStyle="panel"><Vazio texto={CAIXAS.dev[1].vazio} /></Box>}
-          </Flex>
-        </SecaoA>
-        <SecaoA titulo="Com a equipe" n={equipe.length} recolhivel inicialAberta={false}>
-          <Box layerStyle="panel" overflow="hidden">{equipe.length ? equipe.map((t) => linha(t, true)) : <Vazio texto={CAIXAS.dev[2].vazio} />}</Box>
-        </SecaoA>
-        <SecaoA titulo="Concluídas — aguardando validação" n={concluidas.length} recolhivel inicialAberta={false}>
-          <Box layerStyle="panel" overflow="hidden">{concluidas.length ? concluidas.map((t) => linha(t, true)) : <Vazio texto={CAIXAS.dev[3].vazio} />}</Box>
-        </SecaoA>
-      </Flex>
-    )
-  }
-  // gestor: o backlog primeiro; depois, uma seção por dev (carga de cada um)
-  return (
-    <Flex direction="column" gap="6">
-      <SecaoA titulo="Sem responsável" n={sem.length} ajuda="escolha quem vai fazer">
-        <Flex direction="column" gap="3">
-          {sem.length ? painelPorCliente(sem) : <Box layerStyle="panel"><Vazio texto={CAIXAS.gestor[0].vazio} /></Box>}
-        </Flex>
-      </SecaoA>
-      {DEVS.map((d) => {
-        const doDev = ordenar(lista.filter((t) => fila.de(t).responsavel === d.id && !fila.de(t).concluida))
-        return (
-          <SecaoA key={d.id} titulo={d.nome} n={plural(doDev.length, 'tarefa', 'tarefas')} recolhivel>
-            <Box layerStyle="panel" overflow="hidden">{doDev.length ? doDev.map((t) => linha(t, true)) : <Vazio texto="Nenhuma tarefa com esta pessoa." />}</Box>
-          </SecaoA>
-        )
-      })}
-      <SecaoA titulo="Concluídas — aguardando validação" n={concluidas.length} recolhivel inicialAberta={false}>
-        <Box layerStyle="panel" overflow="hidden">{concluidas.length ? concluidas.map((t) => linha(t, true)) : <Vazio texto={CAIXAS.gestor[2].vazio} />}</Box>
-      </SecaoA>
-    </Flex>
   )
 }
 
@@ -518,7 +261,7 @@ function SelectSimples({ rotulo, valor, onChange, opcoes, w = '200px' }) {
   )
 }
 
-// ── Variação B · Tabelas com filtros (versão 3 — pedidos do Thiago, 07/12/2026) ─
+// ── Tabelas com filtros (pedidos do Thiago, 07/12/2026) ─────────────────────
 // Dev: duas tabelas — "Atribuídas a mim" e "Sem responsável" —, CADA UMA com os seus filtros.
 // Gestor: uma tabela só, com os filtros no topo.
 // Status: só Pendente, Devolvida e Concluída (o dev só tem uma ação: concluir; não existe "em andamento").
@@ -716,7 +459,7 @@ function EscolherResponsavel({ valor, onChange }) {
 
 // `base`: as tarefas da tabela antes dos filtros. Filtros: `filtrosDeFora` (gestor, barra no topo)
 // ou a barra própria da tabela (dev), com os campos de `campos`.
-function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, campos, selecao, divisorias = false }) {
+function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, campos, selecao }) {
   const [filtrosProprios, setFiltrosProprios] = useState(FILTROS_INICIAIS)
   const filtros = filtrosDeFora ?? filtrosProprios
   const [pagina, setPagina] = useState(1)
@@ -757,10 +500,8 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
     _before: escondeConteudo
       ? { content: '""', position: 'absolute', top: 0, bottom: 0, left: '-24px', w: '24px', pointerEvents: 'none', bgGradient: 'to-r', gradientFrom: 'transparent', gradientTo: 'rgba(15, 23, 42, 0.10)' }
       : undefined,
-    ...(divisorias || escondeConteudo ? { borderLeftWidth: '1px', borderLeftColor: 'border' } : {}),
+    ...(escondeConteudo ? { borderLeftWidth: '1px', borderLeftColor: 'border' } : {}),
   }
-  // divisórias entre colunas (versão "com marcação")
-  const div = divisorias ? { borderRightWidth: '1px', borderRightColor: 'border.subtle' } : {}
 
   return (
     <Box as="section" aria-label={titulo}>
@@ -784,7 +525,7 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
       )}
       <Box layerStyle="panel" overflow="hidden">
         <Box ref={rolagemRef} overflowX="auto">
-          <Table.Root size="sm" interactive aria-label={titulo} tableLayout="fixed" minW="1060px" css={divisorias ? { '& th:not(:last-child), & td:not(:last-child)': div } : undefined}>
+          <Table.Root size="sm" interactive aria-label={titulo} tableLayout="fixed" minW="1060px">
             <Table.Header>
               <Table.Row>
                 {selecao && (
@@ -906,7 +647,7 @@ function GavetaTarefa({ t, perfil, fila, onFechar, onConcluir }) {
         <Drawer.Backdrop />
         <Drawer.Positioner>
           <Drawer.Content bg="bg.panel" maxW="680px">
-            {t && <PainelC t={t} s={fila.de(t)} perfil={perfil} fila={fila} onConcluir={onConcluir} gaveta />}
+            {t && <PainelTarefa t={t} s={fila.de(t)} perfil={perfil} fila={fila} onConcluir={onConcluir} />}
             <Drawer.CloseTrigger asChild>
               <CloseButton size="sm" position="absolute" top="3" right="3" />
             </Drawer.CloseTrigger>
@@ -919,7 +660,7 @@ function GavetaTarefa({ t, perfil, fila, onFechar, onConcluir }) {
 
 const Marcar = chakra('input')
 
-function VariacaoB({ lista, perfil, fila, onConcluir, divisorias }) {
+function Tabelas({ lista, perfil, fila, onConcluir }) {
   const gestor = perfil.papel === 'gestor'
   const [filtros, setFiltros] = useState(FILTROS_INICIAIS) // só o gestor usa (barra no topo)
   const [abertaId, setAbertaId] = useState(null)
@@ -931,7 +672,7 @@ function VariacaoB({ lista, perfil, fila, onConcluir, divisorias }) {
   }, [perfil.papel])
 
   const aberta = lista.find((t) => t.id === abertaId) ?? null
-  const comuns = { perfil, fila, onAbrir: setAbertaId, onConcluir, divisorias }
+  const comuns = { perfil, fila, onAbrir: setAbertaId, onConcluir }
   const selecao = {
     marcadas,
     definir: (ids, marcar) =>
@@ -984,58 +725,13 @@ function VariacaoB({ lista, perfil, fila, onConcluir, divisorias }) {
   )
 }
 
-// ── Variação C · Lista + painel (igual à Fila de Ações e à aba Conteúdo) ─────
-function Contadores({ opcoes, valor, onChange }) {
-  return (
-    <Flex gap="2" flexWrap="wrap">
-      {opcoes.map((f) => {
-        const sel = f.chave === valor
-        return (
-          <Flex key={f.chave} as="button" type="button" onClick={() => onChange(f.chave)} aria-pressed={sel} direction="column" align="flex-start" minW="112px" px="3" py="2" borderRadius="l2" borderWidth="1px" borderColor={sel ? 'border.emphasized' : 'border.subtle'} bg={sel ? 'bg.subtle' : 'bg.panel'} _hover={sel ? undefined : { borderColor: 'border' }}>
-            <Text textStyle="metric" color="fg.heading" fontVariantNumeric="tabular-nums">
-              {f.n}
-            </Text>
-            <Text textStyle="caption" color="fg.muted">
-              {f.rotulo}
-            </Text>
-          </Flex>
-        )
-      })}
-    </Flex>
-  )
-}
-
-function ItemC({ t, s, perfil, ativo, onClick }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    if (ativo) ref.current?.scrollIntoView({ block: 'nearest' })
-  }, [ativo])
-  const sev = SEVERIDADE[t.severidade] ?? SEVERIDADE.low
-  return (
-    <Flex ref={ref} as="button" type="button" onClick={onClick} aria-current={ativo || undefined} w="100%" gap="2.5" align="flex-start" px="4" py="2.5" textAlign="left" borderTopWidth="1px" borderColor="border.subtle" borderLeftWidth="3px" borderLeftColor={ativo ? 'accent.500' : 'transparent'} bg={ativo ? 'bg.muted' : 'transparent'} _hover={{ bg: ativo ? 'bg.muted' : 'bg.subtle' }}>
-      <Box w="8px" h="8px" mt="6px" borderRadius="full" bg={`intent.${sev.tone}.solid`} flexShrink={0} title={sev.rotulo} />
-      <Box minW={0} flex="1">
-        <Text textStyle="bodySm" fontWeight={ativo ? '600' : '400'} color="fg.heading" lineClamp={2}>
-          {tituloCurto(t)}
-        </Text>
-        <Onde a={t} mt="0.5" />
-        {s.devolucao && !s.concluida && <Tag tone="attention" label="Devolvida" size="sm" mt="1" />}
-      </Box>
-      <Box mt="2px">
-        <Responsavel s={s} perfil={perfil} soAvatar />
-      </Box>
-    </Flex>
-  )
-}
-
-// `gaveta`: o mesmo painel dentro da gaveta da variação B (sem moldura; responsável no seletor novo)
-function PainelC({ t, s, perfil, fila, onConcluir, gaveta = false }) {
+// Conteúdo da gaveta da tarefa
+function PainelTarefa({ t, s, perfil, fila, onConcluir }) {
   const gestor = perfil.papel === 'gestor'
   const meu = s.responsavel === perfil.id
-  const moldura = gaveta ? { h: '100%' } : { layerStyle: 'panel', position: { lg: 'sticky' }, top: '4', maxH: { lg: 'calc(100dvh - 56px - 32px)' } }
   return (
-    <Flex {...moldura} direction="column" overflow="hidden">
-      <Flex direction="column" gap="4" ps={{ base: '4', md: '6' }} pe={gaveta ? '14' : { base: '4', md: '6' }} pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
+    <Flex h="100%" direction="column" overflow="hidden">
+      <Flex direction="column" gap="4" ps={{ base: '4', md: '6' }} pe="14" pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
         <Flex direction="column" gap="2">
           <Text textStyle="caption" color="fg.muted">
             <Text as="span" fontWeight="600" color="fg.support">
@@ -1055,11 +751,10 @@ function PainelC({ t, s, perfil, fila, onConcluir, gaveta = false }) {
             <Text textStyle="caption" color="fg.muted">
               Responsável
             </Text>
-            {gaveta && gestor && !s.concluida ? <EscolherResponsavel valor={s.responsavel} onChange={(dev) => fila.atribuir([t.id], dev, perfil)} /> : <Responsavel s={s} perfil={perfil} />}
+            {gestor && !s.concluida ? <EscolherResponsavel valor={s.responsavel} onChange={(dev) => fila.atribuir([t.id], dev, perfil)} /> : <Responsavel s={s} perfil={perfil} />}
           </Flex>
-          {!gaveta && gestor && !s.concluida && <SeletorResponsavel valor={s.responsavel} onChange={(dev) => fila.atribuir([t.id], dev, perfil)} rotulo="Atribuir a" />}
           {!gestor && !s.responsavel && (
-            <Button size="xs" variant="outline" onClick={() => fila.atribuir([t.id], perfil.id, perfil)}>
+            <Button size="xs" variant="surface" onClick={() => fila.atribuir([t.id], perfil.id, perfil)}>
               <Icon name="user-plus" size={12} />
               Pegar para mim
             </Button>
@@ -1116,53 +811,8 @@ function PainelC({ t, s, perfil, fila, onConcluir, gaveta = false }) {
   )
 }
 
-function VariacaoC({ lista, perfil, fila, onConcluir }) {
-  const caixas = CAIXAS[perfil.papel]
-  const [filtro, setFiltro] = useState(caixas[0].chave)
-  useEffect(() => setFiltro(CAIXAS[perfil.papel][0].chave), [perfil.papel])
-  // a tarefa que mudou de caixa (ex.: acabou de pegar) continua à vista até trocar de filtro
-  const [mantidas, setMantidas] = useState(() => new Set())
-  const trocar = (f) => {
-    setFiltro(f)
-    setMantidas(new Set())
-  }
-  const opcoes = caixas.map((c) => ({ ...c, n: lista.filter((t) => caixa(fila.de(t), perfil) === c.chave).length }))
-  const visiveis = ordenar(lista.filter((t) => caixa(fila.de(t), perfil) === filtro || mantidas.has(t.id)))
-  const [ativaId, setAtivaId] = useState(null)
-  const ativa = visiveis.find((t) => t.id === ativaId) ?? visiveis[0]
-  useEffect(() => {
-    if (ativa && !mantidas.has(ativa.id)) setMantidas((m) => new Set([...m, ativa.id]))
-  }, [ativa?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  const grupos = porCliente(visiveis)
-
-  return (
-    <Flex direction="column" gap="4">
-      <Contadores opcoes={opcoes} valor={filtro} onChange={trocar} />
-      {visiveis.length === 0 ? (
-        <Box layerStyle="panel">
-          <Vazio texto={caixas.find((c) => c.chave === filtro)?.vazio} />
-        </Box>
-      ) : (
-        <Grid templateColumns={{ base: '1fr', lg: 'minmax(300px, 2fr) 3fr' }} gap="4" alignItems="start">
-          <Box layerStyle="panel" overflow="hidden">
-            {grupos.map((g) => (
-              <Box key={g.chave}>
-                <CabecalhoCliente g={g} extra={String(g.itens.length)} />
-                {g.itens.map((t) => (
-                  <ItemC key={t.id} t={t} s={fila.de(t)} perfil={perfil} ativo={t.id === ativa?.id} onClick={() => setAtivaId(t.id)} />
-                ))}
-              </Box>
-            ))}
-          </Box>
-          {ativa && <PainelC key={ativa.id} t={ativa} s={fila.de(ativa)} perfil={perfil} fila={fila} onConcluir={onConcluir} />}
-        </Grid>
-      )}
-    </Flex>
-  )
-}
-
 // ── Página ───────────────────────────────────────────────────────────────────
-export function FilaExecucao({ variante = 'A', perfil, divisorias = false }) {
+export function FilaExecucao({ perfil }) {
   const fila = useFila(perfil.cenario)
   const [concluindo, setConcluindo] = useState(null)
   const abertas = tarefas.filter((t) => !fila.de(t).concluida)
@@ -1188,9 +838,7 @@ export function FilaExecucao({ variante = 'A', perfil, divisorias = false }) {
           </Text>
         </Box>
       </Flex>
-      {variante === 'A' && <VariacaoA {...props} />}
-      {variante === 'B' && <VariacaoB {...props} divisorias={divisorias} />}
-      {variante === 'C' && <VariacaoC {...props} />}
+      <Tabelas {...props} />
       <ConcluirDialog
         alvo={concluindo}
         onClose={() => setConcluindo(null)}
