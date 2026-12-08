@@ -3,7 +3,8 @@ import { Box, Button, CloseButton, Dialog, Drawer, Flex, IconButton, Input, Menu
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
 import { Paginacao } from '../Paginacao.jsx'
-import { menuContent, menuItem, menuItemSelected, menuLinkItem, menuSeparator } from '../project/menuStyles.js'
+import { BarraFiltrosOrdenacao, filtrar, ordenar } from './FiltrosOrdenacao.jsx'
+import { menuContent, menuItem, menuItemSelected, menuSeparator } from '../project/menuStyles.js'
 import { BlocoOnde, Etiquetas, Onde, Porque } from '../acoes/FilaDeAcoes.jsx'
 import { ORDEM_SEVERIDADE, SEVERIDADE, dataBR, mesCurto, partes, tituloCurto, urlDaAcao } from '../acoes/regras.js'
 import { DEVS, nomeDe, situacaoInicial, situacaoMuitas, tarefas } from '../../data/fila-execucao.js'
@@ -39,8 +40,9 @@ function useFila(cenario) {
   }
 }
 
-// Mais grave primeiro; na mesma gravidade, a aprovada há mais tempo primeiro
-const ordenar = (lista) => [...lista].sort((a, b) => ORDEM_SEVERIDADE.indexOf(a.severidade) - ORDEM_SEVERIDADE.indexOf(b.severidade) || String(a.aprovada_em).localeCompare(String(b.aprovada_em)))
+// Ordem padrão (sem ordenação escolhida, e para desempatar): mais grave primeiro; na mesma gravidade,
+// a aprovada há mais tempo primeiro
+const ordemPadrao = (a, b) => ORDEM_SEVERIDADE.indexOf(a.severidade) - ORDEM_SEVERIDADE.indexOf(b.severidade) || String(a.aprovada_em).localeCompare(String(b.aprovada_em))
 
 // ── peças em comum ───────────────────────────────────────────────────────────
 function Avatar({ nome, size = 28 }) {
@@ -288,121 +290,63 @@ function StatusTarefa({ s }) {
   return <Tag tone={st.tone} label={st.rotulo} size="sm" />
 }
 
-// Padrão: só o que ainda falta fazer
-const FILTROS_INICIAIS = { busca: '', status: ['pendente', 'devolvida'], responsavel: [], cliente: [], severidade: [] }
+// Filtro e ordenação no estilo do Notion (Thiago, 08/12/2026): components/execucao/FiltrosOrdenacao.jsx.
+// Padrão: sem nenhum filtro nem ordenação (Thiago, 08/12/2026). Antes vinha com Status = Pendente + Devolvida.
+// A tabela "Sem responsável" do dev continua mostrando só o que falta fazer (ver Tabelas).
+const estadoInicial = () => ({ busca: '', regras: [], ordens: [] })
+const textoDaBusca = (t) => [tituloCurto(t), urlDaAcao(t) ?? '', t.cliente.nome]
+const porNome = (fn) => (a, b) => fn(a).localeCompare(fn(b), 'pt-BR')
 
-// Filtro em menu com várias escolhas (como os do Jira)
-function FiltroMenu({ rotulo, opcoes, selecionados, onChange }) {
-  const n = selecionados.length
-  const resumo = n === 0 ? rotulo : n === 1 ? `${rotulo}: ${opcoes.find((o) => o.valor === selecionados[0])?.rotulo ?? ''}` : `${rotulo}: ${n}`
-  const alternar = (v) => onChange(selecionados.includes(v) ? selecionados.filter((x) => x !== v) : [...selecionados, v])
-  return (
-    <Menu.Root closeOnSelect={false} positioning={{ placement: 'bottom-start' }}>
-      <Menu.Trigger asChild>
-        <Button size="sm" variant="surface" {...(n ? { bg: 'accent.subtle', borderColor: 'accent.border', color: 'accent.fg', _hover: { bg: 'accent.muted' } } : {})}>
-          {resumo}
-          <Icon name="chevron-down" size={14} />
-        </Button>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content {...menuContent} minW="230px">
-            {opcoes.map((o) => {
-              const marcado = selecionados.includes(o.valor)
-              return (
-                <Menu.CheckboxItem key={o.valor} value={o.valor} checked={marcado} onCheckedChange={() => alternar(o.valor)} {...menuItem}>
-                  <Flex w="16px" h="16px" flexShrink={0} borderRadius="l1" borderWidth="1.5px" borderColor={marcado ? 'accent.solid' : 'border.emphasized'} bg={marcado ? 'accent.solid' : 'bg.panel'} color="white" align="center" justify="center">
-                    {marcado && <Icon name="check" size={11} />}
-                  </Flex>
-                  <Box flex="1" minW={0}>{o.conteudo ?? <Text textStyle="bodySm">{o.rotulo}</Text>}</Box>
-                  {o.n != null && (
-                    <Text textStyle="caption" color="fg.muted" fontVariantNumeric="tabular-nums">
-                      {o.n}
-                    </Text>
-                  )}
-                </Menu.CheckboxItem>
-              )
-            })}
-            {n > 0 && (
-              <>
-                <Menu.Separator {...menuSeparator} />
-                <Menu.Item value="limpar" onClick={() => onChange([])} {...menuLinkItem} textStyle="bodySm">
-                  Limpar
-                </Menu.Item>
-              </>
-            )}
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
-  )
-}
-
-// `campos`: quais filtros esta barra mostra além da busca, do cliente e da severidade
-function BarraFiltros({ filtros, setFiltros, lista, fila, campos = {}, inicial }) {
-  const mudar = (k) => (v) => setFiltros((f) => ({ ...f, [k]: v }))
+// Colunas que dá para filtrar e ordenar em cada tabela. `campos`: { status, responsavel } visíveis
+function colunasDaTabela(lista, fila, campos = {}) {
   const conta = (fn) => lista.filter(fn).length
-  const clientes = [...new Map(lista.map((t) => [t.cliente.id, t.cliente])).values()]
-  const alterado = JSON.stringify(filtros) !== JSON.stringify(inicial)
-  return (
-    <Flex gap="2" align="center" flexWrap="wrap">
-      <Box position="relative" w={{ base: '100%', md: '260px' }}>
-        <Box position="absolute" left="2.5" top="50%" transform="translateY(-50%)" color="fg.muted" pointerEvents="none" display="flex">
-          <Icon name="search" size={15} />
-        </Box>
-        <Input size="sm" ps="8" value={filtros.busca} onChange={(e) => mudar('busca')(e.target.value)} placeholder="Buscar ação, página ou cliente" aria-label="Buscar" />
-      </Box>
-      {campos.status && (
-        <FiltroMenu
-          rotulo="Status"
-          selecionados={filtros.status}
-          onChange={mudar('status')}
-          opcoes={ORDEM_STATUS.map((k) => ({ valor: k, rotulo: STATUS_TAREFA[k].rotulo, n: conta((t) => statusDe(fila.de(t)) === k) }))}
-        />
-      )}
-      {campos.responsavel && (
-        <FiltroMenu
-          rotulo="Responsável"
-          selecionados={filtros.responsavel}
-          onChange={mudar('responsavel')}
-          opcoes={[
-            { valor: 'sem', rotulo: 'Sem responsável', n: conta((t) => !fila.de(t).responsavel) },
-            ...DEVS.map((d) => ({
-              valor: d.id,
-              rotulo: d.nome,
-              n: conta((t) => fila.de(t).responsavel === d.id),
-              conteudo: (
-                <Flex align="center" gap="2">
-                  <Avatar nome={d.nome} size={24} />
-                  <Text textStyle="bodySm">{d.nome}</Text>
-                </Flex>
-              ),
-            })),
-          ]}
-        />
-      )}
-      <FiltroMenu rotulo="Cliente" selecionados={filtros.cliente} onChange={mudar('cliente')} opcoes={clientes.map((c) => ({ valor: String(c.id), rotulo: c.nome, n: conta((t) => t.cliente.id === c.id) }))} />
-      <FiltroMenu rotulo="Severidade" selecionados={filtros.severidade} onChange={mudar('severidade')} opcoes={ORDEM_SEVERIDADE.map((k) => ({ valor: k, rotulo: SEVERIDADE[k].rotulo, n: conta((t) => t.severidade === k) }))} />
-      {alterado && (
-        <Box as="button" type="button" onClick={() => setFiltros(inicial)} textStyle="bodySm" fontWeight="600" color="fg.link" px="2" _hover={{ textDecoration: 'underline' }}>
-          Restaurar filtros
-        </Box>
-      )}
-    </Flex>
-  )
-}
-
-function aplicarFiltros(lista, f, fila) {
-  const termo = f.busca.trim().toLowerCase()
-  return lista.filter((t) => {
-    const s = fila.de(t)
-    if (f.status.length && !f.status.includes(statusDe(s))) return false
-    if (f.responsavel.length && !f.responsavel.includes(s.responsavel ?? 'sem')) return false
-    if (f.cliente.length && !f.cliente.includes(String(t.cliente.id))) return false
-    if (f.severidade.length && !f.severidade.includes(t.severidade)) return false
-    if (termo && ![tituloCurto(t), urlDaAcao(t) ?? '', t.cliente.nome].some((x) => x.toLowerCase().includes(termo))) return false
-    return true
-  })
+  const clientes = [...new Map(lista.map((t) => [t.cliente.id, t.cliente])).values()].sort(porNome((c) => c.nome))
+  const filtro = [
+    {
+      chave: 'status',
+      rotulo: 'Status',
+      oculto: !campos.status,
+      valorDe: (t) => statusDe(fila.de(t)),
+      opcoes: ORDEM_STATUS.map((k) => ({ valor: k, rotulo: STATUS_TAREFA[k].rotulo, n: conta((t) => statusDe(fila.de(t)) === k) })),
+    },
+    {
+      chave: 'responsavel',
+      rotulo: 'Responsável',
+      oculto: !campos.responsavel,
+      valorDe: (t) => fila.de(t).responsavel ?? 'sem',
+      opcoes: [
+        { valor: 'sem', rotulo: 'Sem responsável', n: conta((t) => !fila.de(t).responsavel) },
+        ...DEVS.map((d) => ({
+          valor: d.id,
+          rotulo: d.nome,
+          n: conta((t) => fila.de(t).responsavel === d.id),
+          conteudo: (
+            <Flex align="center" gap="2">
+              <Avatar nome={d.nome} size={24} />
+              <Text textStyle="bodySm">{d.nome}</Text>
+            </Flex>
+          ),
+        })),
+      ],
+    },
+    { chave: 'cliente', rotulo: 'Cliente', buscavel: true, valorDe: (t) => String(t.cliente.id), opcoes: clientes.map((c) => ({ valor: String(c.id), rotulo: c.nome, n: conta((t) => t.cliente.id === c.id) })) },
+    { chave: 'severidade', rotulo: 'Severidade', valorDe: (t) => t.severidade, opcoes: ORDEM_SEVERIDADE.map((k) => ({ valor: k, rotulo: SEVERIDADE[k].rotulo, n: conta((t) => t.severidade === k) })) },
+  ]
+  const ordem = [
+    { chave: 'acao', rotulo: 'Ação', comparar: porNome(tituloCurto), direcoes: ['A → Z', 'Z → A'] },
+    { chave: 'cliente', rotulo: 'Cliente', comparar: porNome((t) => t.cliente.nome), direcoes: ['A → Z', 'Z → A'] },
+    { chave: 'severidade', rotulo: 'Severidade', comparar: (a, b) => ORDEM_SEVERIDADE.indexOf(a.severidade) - ORDEM_SEVERIDADE.indexOf(b.severidade), direcoes: ['Mais grave primeiro', 'Menos grave primeiro'] },
+    campos.status && {
+      chave: 'status',
+      rotulo: 'Status',
+      comparar: (a, b) => ORDEM_STATUS.indexOf(statusDe(fila.de(a))) - ORDEM_STATUS.indexOf(statusDe(fila.de(b))),
+      direcoes: ['Pendente primeiro', 'Concluída primeiro'],
+    },
+    // Sem responsável fica por último em A → Z
+    campos.responsavel && { chave: 'responsavel', rotulo: 'Responsável', comparar: porNome((t) => (fila.de(t).responsavel ? nomeDe(fila.de(t).responsavel) : '￿')), direcoes: ['A → Z', 'Z → A'] },
+    { chave: 'aprovada', rotulo: 'Aprovada', comparar: porNome((t) => String(t.aprovada_em)), direcoes: ['Mais antiga primeiro', 'Mais recente primeiro'] },
+  ].filter(Boolean)
+  return { filtro, ordem }
 }
 
 // GESTOR — seletor de responsável no MESMO desenho do botão "Analista" do cabeçalho do projeto:
@@ -459,13 +403,14 @@ function EscolherResponsavel({ valor, onChange }) {
 
 // `base`: as tarefas da tabela antes dos filtros. Filtros: `filtrosDeFora` (gestor, barra no topo)
 // ou a barra própria da tabela (dev), com os campos de `campos`.
-function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, campos, selecao }) {
-  const [filtrosProprios, setFiltrosProprios] = useState(FILTROS_INICIAIS)
+function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, colunasDeFora, campos, selecao }) {
+  const [filtrosProprios, setFiltrosProprios] = useState(estadoInicial)
   const filtros = filtrosDeFora ?? filtrosProprios
+  const colunas_ = colunasDeFora ?? colunasDaTabela(base, fila, campos)
   const [pagina, setPagina] = useState(1)
   const chaveFiltros = JSON.stringify(filtros)
   useEffect(() => setPagina(1), [chaveFiltros])
-  const ordenadas = ordenar(aplicarFiltros(base, filtros, fila))
+  const ordenadas = ordenar(filtrar(base, filtros, colunas_.filtro, textoDaBusca), filtros.ordens, colunas_.ordem, ordemPadrao)
   const ultima = Math.max(1, Math.ceil(ordenadas.length / POR_PAGINA))
   const atual = Math.min(pagina, ultima)
   const daPagina = ordenadas.slice((atual - 1) * POR_PAGINA, atual * POR_PAGINA)
@@ -520,7 +465,7 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
       </Flex>
       {!filtrosDeFora && (
         <Box mb="2.5">
-          <BarraFiltros filtros={filtrosProprios} setFiltros={setFiltrosProprios} lista={base} fila={fila} campos={campos} inicial={FILTROS_INICIAIS} />
+          <BarraFiltrosOrdenacao estado={filtrosProprios} setEstado={setFiltrosProprios} inicial={estadoInicial()} camposFiltro={colunas_.filtro} camposOrdem={colunas_.ordem} placeholderBusca="Buscar ação, página ou cliente" />
         </Box>
       )}
       <Box layerStyle="panel" overflow="hidden">
@@ -662,12 +607,13 @@ const Marcar = chakra('input')
 
 function Tabelas({ lista, perfil, fila, onConcluir }) {
   const gestor = perfil.papel === 'gestor'
-  const [filtros, setFiltros] = useState(FILTROS_INICIAIS) // só o gestor usa (barra no topo)
+  const [filtros, setFiltros] = useState(estadoInicial) // só o gestor usa (barra no topo)
+  const colunasGestor = colunasDaTabela(lista, fila, { status: true, responsavel: true })
   const [abertaId, setAbertaId] = useState(null)
   const [marcadas, setMarcadas] = useState(() => new Set())
   const [destino, setDestino] = useState('')
   useEffect(() => {
-    setFiltros(FILTROS_INICIAIS)
+    setFiltros(estadoInicial())
     setMarcadas(new Set())
   }, [perfil.papel])
 
@@ -687,7 +633,7 @@ function Tabelas({ lista, perfil, fila, onConcluir }) {
     <Flex direction="column" gap="7">
       {gestor ? (
         <Flex direction="column" gap="4">
-          <BarraFiltros filtros={filtros} setFiltros={setFiltros} lista={lista} fila={fila} campos={{ status: true, responsavel: true }} inicial={FILTROS_INICIAIS} />
+          <BarraFiltrosOrdenacao estado={filtros} setEstado={setFiltros} inicial={estadoInicial()} camposFiltro={colunasGestor.filtro} camposOrdem={colunasGestor.ordem} placeholderBusca="Buscar ação, página ou cliente" />
           {marcadas.size > 0 && (
             <Flex align="center" gap="3" flexWrap="wrap" px="4" py="2.5" borderRadius="l2" bg="intent.info.surface" borderWidth="1px" borderColor="intent.info.border">
               <Text textStyle="bodySm" fontWeight="600" color="intent.info.fg">
@@ -710,13 +656,13 @@ function Tabelas({ lista, perfil, fila, onConcluir }) {
               </Box>
             </Flex>
           )}
-          <TabelaTarefas titulo="Tarefas" ajuda="escolha quem vai fazer cada uma" base={lista} modo="atribuir" vazio="Nenhuma tarefa com esses filtros." filtrosDeFora={filtros} selecao={selecao} {...comuns} />
+          <TabelaTarefas titulo="Tarefas" ajuda="escolha quem vai fazer cada uma" base={lista} modo="atribuir" vazio="Nenhuma tarefa com esses filtros." filtrosDeFora={filtros} colunasDeFora={colunasGestor} selecao={selecao} {...comuns} />
         </Flex>
       ) : (
         <Flex direction="column" gap="10">
           <TabelaTarefas titulo="Atribuídas a mim" base={lista.filter((t) => fila.de(t).responsavel === perfil.id)} modo="minhas" campos={{ status: true }} vazio="Nada com você com esses filtros. Pegue uma tarefa sem responsável." {...comuns} />
           <Box as="hr" borderTopWidth="1px" borderColor="border" />
-          <TabelaTarefas titulo="Sem responsável" ajuda="pegue uma tarefa para você" base={lista.filter((t) => !fila.de(t).responsavel)} modo="atribuir" vazio="Nenhuma tarefa sem responsável com esses filtros." {...comuns} />
+          <TabelaTarefas titulo="Sem responsável" ajuda="pegue uma tarefa para você" base={lista.filter((t) => !fila.de(t).responsavel && statusDe(fila.de(t)) !== 'concluida')} modo="atribuir" vazio="Nenhuma tarefa sem responsável com esses filtros." {...comuns} />
         </Flex>
       )}
 

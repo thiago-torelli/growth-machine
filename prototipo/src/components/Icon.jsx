@@ -44,6 +44,9 @@ import {
   LuUser,
   LuUserPlus,
   LuInbox,
+  LuListFilter,
+  LuGripVertical,
+  LuTrash2,
 } from 'react-icons/lu'
 
 // Espelha o <Icon name size color> do homolog: nome curto → ícone Lucide (react-icons/lu).
@@ -101,6 +104,10 @@ const ICONS = {
   'user-plus': LuUserPlus,
   inbox: LuInbox,
   eye: LuEye,
+  // Fila Front-end: filtro e ordenação no estilo do Notion (Thiago, 08/12/2026)
+  filter: LuListFilter,
+  grip: LuGripVertical,
+  trash: LuTrash2,
 }
 
 export function Icon({ name, size = 16, color = 'currentColor', ...rest }) {
