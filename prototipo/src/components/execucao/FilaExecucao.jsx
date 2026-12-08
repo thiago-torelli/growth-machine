@@ -426,11 +426,15 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
   // Telas menores: a tabela rola na horizontal e a coluna de ações fica FIXA à direita.
   // Enquanto houver conteúdo escondido atrás dela, aparece um esmaecido na borda esquerda da coluna.
   const rolagemRef = useRef(null)
-  const [escondeConteudo, setEscondeConteudo] = useState(false)
+  // Quanto da tabela ainda está escondido à direita (px). A sombra da coluna fixa vai de 0 a 100% conforme
+  // isso vai de 0 a 24px — o mesmo comportamento da sombra do cabeçalho do detalhe da Fila de Ações
+  // (Thiago, 08/12/2026: padronizar). Antes: liga/desliga.
+  const [restante, setRestante] = useState(0)
+  const escondeConteudo = restante > 1
   useEffect(() => {
     const el = rolagemRef.current
     if (!el) return
-    const medir = () => setEscondeConteudo(el.scrollLeft + el.clientWidth < el.scrollWidth - 1)
+    const medir = () => setRestante(Math.max(0, el.scrollWidth - el.clientWidth - el.scrollLeft))
     medir()
     el.addEventListener('scroll', medir, { passive: true })
     const ro = new ResizeObserver(medir)
@@ -446,9 +450,10 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
     right: 0,
     zIndex: 1,
     bg: 'inherit',
-    _before: escondeConteudo
-      ? { content: '""', position: 'absolute', top: 0, bottom: 0, left: '-24px', w: '24px', pointerEvents: 'none', bgGradient: 'to-r', gradientFrom: 'transparent', gradientTo: 'rgba(15, 23, 42, 0.10)' }
-      : undefined,
+    // sombra à esquerda da coluna: mesma cor e intensidade da SOMBRA_CABECALHO (rgba 5,25,55 a .12, 12px de
+    // desfoque), feita com degradê numa faixa de 12px para não marcar emendas entre as linhas.
+    // Antes: faixa de 24px, rgba(15, 23, 42, .10), sem transição.
+    _before: { content: '""', position: 'absolute', top: 0, bottom: 0, left: '-12px', w: '12px', pointerEvents: 'none', bgGradient: 'to-r', gradientFrom: 'transparent', gradientTo: 'rgba(5, 25, 55, 0.12)', opacity: Math.min(1, restante / 24) },
     ...(escondeConteudo ? { borderLeftWidth: '1px', borderLeftColor: 'border' } : {}),
   }
 
