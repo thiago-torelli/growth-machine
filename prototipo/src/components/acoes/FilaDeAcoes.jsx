@@ -161,14 +161,36 @@ function Severidade({ a }) {
   return <Tag tone={s.tone} label={s.rotulo} dot size="sm" />
 }
 
-export function Etiquetas({ a }) {
+// `veioComoDica` (Thiago, 08/12/2026, cabeçalho do detalhe da Fila): a etiqueta "Referente à análise anterior"
+// vira só um ícone ⓘ ao lado da gravidade, com o texto numa dica ao passar o mouse.
+export function Etiquetas({ a, veioComoDica = false, flexWrap = 'wrap' }) {
   const veio = mesExtenso(a.veio_de?.reference_month)
   return (
-    <Flex gap="1.5" flexWrap="wrap" align="center">
+    <Flex gap="1.5" flexWrap={flexWrap} align="center">
       <Severidade a={a} />
       {a.macroatividade && <Tag tone="neutral" label="Recorrente" size="sm" title="O mesmo problema aparece em várias páginas: tratar no template." />}
-      {veio && <Tag tone="neutral" label={`Referente à análise anterior: ${veio}`} size="sm" title="Ação que ficou pendente de uma análise anterior." />}
+      {veio && !veioComoDica && <Tag tone="neutral" label={`Referente à análise anterior: ${veio}`} size="sm" title="Ação que ficou pendente de uma análise anterior." />}
+      {veio && veioComoDica && <DicaVeio texto={`Referente à análise anterior: ${veio}. Ação que ficou pendente de uma análise anterior.`} />}
     </Flex>
+  )
+}
+
+function DicaVeio({ texto }) {
+  return (
+    <Tooltip.Root openDelay={150} closeDelay={50} positioning={{ placement: 'top' }}>
+      <Tooltip.Trigger asChild>
+        <Box as="span" display="inline-flex" color="fg.muted" cursor="help" tabIndex={0} aria-label={texto} _hover={{ color: 'fg.heading' }}>
+          <Icon name="info" size={14} />
+        </Box>
+      </Tooltip.Trigger>
+      <Portal>
+        <Tooltip.Positioner>
+          <Tooltip.Content maxW="260px" textStyle="caption">
+            {texto}
+          </Tooltip.Content>
+        </Tooltip.Positioner>
+      </Portal>
+    </Tooltip.Root>
   )
 }
 
@@ -415,7 +437,8 @@ function CabecalhoSecao({ s, aberta, onAlternar, pendentes, empilhado = false, p
       </Text>
     )
     const pontos = (
-      <Flex align="center" gap="3" flexWrap="wrap" textStyle="caption" color="fg.muted">
+      // gap 12 → 10px (Thiago, 08/12/2026): ajuda a contagem caber numa linha só
+      <Flex align="center" columnGap="2.5" rowGap="1" flexWrap="wrap" textStyle="caption" color="fg.muted">
         {/* Total de ações em semibold, para ter mais peso (Thiago, 25/11/2026) */}
         <Text as="span" color="fg.support" fontWeight="600">
           {nAcoes}
@@ -440,24 +463,30 @@ function CabecalhoSecao({ s, aberta, onAlternar, pendentes, empilhado = false, p
             </Text>
           </Text>
           {nome}
-          <Box mt="0.5">{pontos}</Box>
         </Flex>
       </Flex>
     )
+    // A contagem ("54 ações · 22 críticas · 22 médias · 10 baixas") fica FORA da coluna do título e usa a
+    // largura toda do cabeçalho, inclusive embaixo da "Causa raiz" (Thiago, 08/12/2026: as "10 baixas"
+    // quebravam para uma 2ª linha). Recuo de 24px = chevron (16px) + gap (8px), alinhada ao título.
     return (
-      <Flex as="button" type="button" onClick={onAlternar} aria-expanded={aberta} w="100%" align="flex-start" justify="space-between" gap="3" px="4" py="3.5" textAlign="left"
+      <Flex as="button" type="button" onClick={onAlternar} aria-expanded={aberta} w="100%" direction="column" gap="1.5" px="4" py="3.5" textAlign="left"
         // fundo bg.subtle aberta OU fechada (Thiago, 25/11/2026): separa as dimensões dos itens de ação,
         // que ficam no branco do painel. Hover um tom acima (bg.muted).
         bg="bg.subtle"
         // preso no topo (SecaoB): vira o "topo do card", com borda e cantos redondos iguais aos do painel
-        {...(preso ? { borderWidth: '1px', borderBottomWidth: 0, borderColor: 'border', borderTopRadius: 'l3' } : {})}
+        // preso: a borda cai em cima da borda do card, por isso a mesma cor dela (border.emphasized desde 08/12/2026)
+        {...(preso ? { borderWidth: '1px', borderBottomWidth: 0, borderColor: 'border.emphasized', borderTopRadius: 'l3' } : {})}
         _hover={{ bg: 'bg.muted' }}>
-        {corpo}
-        {s.causa_raiz && (
-          <Box flexShrink={0}>
-            <Tag tone="severe" variant="solid" bg="red.700" label="Causa raiz" size="sm" />
-          </Box>
-        )}
+        <Flex w="100%" align="flex-start" justify="space-between" gap="3">
+          {corpo}
+          {s.causa_raiz && (
+            <Box flexShrink={0}>
+              <Tag tone="severe" variant="solid" bg="red.700" label="Causa raiz" size="sm" />
+            </Box>
+          )}
+        </Flex>
+        <Box pl="6">{pontos}</Box>
       </Flex>
     )
   }
@@ -513,8 +542,12 @@ function Gaveta({ aberta, children }) {
 //   3. rolagem: a página rola a lista inteira; o card de detalhe tem a altura do próprio texto e fica
 //      preso no topo (sticky, 16px). Testamos limitar a rolagem ao fim do card e o Thiago preferiu este.
 // Altura máxima do card = tela − barra do topo (56px) − 16px em cima − 16px embaixo; passando disso,
-// o "porquê" rola por dentro e a decisão fica fixa no rodapé.
+// o "porquê" rola por dentro. A decisão vem no fim do texto e rola junto (08/12/2026; antes ficava fixa no rodapé).
 const ALTURA_MAX_B = 'calc(100dvh - 56px - 32px)'
+// Sombra do cabeçalho do detalhe ao rolar (Thiago, 08/12/2026: "um pouco mais suave" que a `overlay`).
+// ⚠️ VALOR NOVO, não existe no tema do homolog: mesma cor das sombras do tema (rgba 5,25,55), menor e mais clara.
+// A `overlay` do tema é 0 10px 30px -6px rgba(5, 25, 55, .22).
+const SOMBRA_CABECALHO = '0 4px 12px -4px rgba(5, 25, 55, .12)'
 
 // Quantos textos a ação de conteúdo vai gerar (1 por termo) — o "página · 4 textos" do homolog
 const nTextos = (a) => {
@@ -749,7 +782,37 @@ export function Porque({ a }) {
 
 // Onde a ação acontece: página principal com link + as outras páginas citadas
 const LIMITE_PAGINAS = 5
-export function BlocoOnde({ a }) {
+// Página da ação no canto superior direito do painel, na linha da dimensão (Thiago, 08/12/2026):
+// o próprio caminho é o link (abre o site em outra aba) e só a seta indica isso — sem "Abrir no site".
+// Sem URL (template, site inteiro), o texto aparece sem link. Ações com várias páginas usam o BlocoOnde.
+const variasPaginas = (a) => paginasDaAcao(a).lista.length > 1
+
+function PaginaNoTopo({ a }) {
+  const o = onde(a)
+  const url = urlDaAcao(a)
+  const conteudo = (
+    <>
+      <Icon name={o.icone} size={14} color="fg.muted" style={{ flexShrink: 0 }} />
+      <Text as="span" truncate title={o.texto}>
+        {o.texto}
+      </Text>
+      {url && <Icon name="external-link" size={12} style={{ flexShrink: 0 }} />}
+    </>
+  )
+  const base = { align: 'center', gap: '1.5', minW: 0, flexShrink: 1, ms: 'auto', textStyle: 'caption', fontWeight: '600' }
+  return url ? (
+    <Flex as="a" href={url} target="_blank" rel="noreferrer" title={`Abrir ${o.texto} no site`} color="fg.link" _hover={{ textDecoration: 'underline' }} {...base}>
+      {conteudo}
+    </Flex>
+  ) : (
+    <Flex color="fg.heading" {...base}>
+      {conteudo}
+    </Flex>
+  )
+}
+
+// `compacto` (Thiago, 08/12/2026): sem a caixa cinza, só a linha da página — usado no cabeçalho do painel
+export function BlocoOnde({ a, compacto = false }) {
   const o = onde(a)
   const url = urlDaAcao(a)
   const { lista, omitidas } = paginasDaAcao(a)
@@ -757,10 +820,10 @@ export function BlocoOnde({ a }) {
   const varias = lista.length > 1
   const visiveis = todas ? lista : lista.slice(0, LIMITE_PAGINAS)
   return (
-    <Box p="3" bg="bg.subtle" borderRadius="l2">
-      <Flex align="center" justify="space-between" gap="3">
+    <Box {...(compacto ? {} : { p: '3', bg: 'bg.subtle', borderRadius: 'l2' })}>
+      <Flex align="center" justify={compacto ? 'flex-start' : 'space-between'} gap="3">
         <Flex align="center" gap="2" minW={0}>
-          <Icon name={o.icone} size={16} color="fg.muted" style={{ flexShrink: 0 }} />
+          <Icon name={o.icone} size={compacto ? 14 : 16} color="fg.muted" style={{ flexShrink: 0 }} />
           <Text textStyle="bodySm" fontWeight="600" color="fg.heading" truncate title={o.texto}>
             {o.texto}
           </Text>
@@ -858,6 +921,13 @@ function VariacaoLeitura({ secoes, decisoes, filtro, leitura = () => false, roda
   const todas = secoes.flatMap((s) => s.acoes)
   const [ativaId, setAtivaId] = useState(todas[0]?.id)
   const ativa = todas.find((a) => a.id === ativaId) ?? todas[0]
+  // Cabeçalho do detalhe em destaque (Thiago, 08/12/2026: "tudo muito igual", principalmente ao rolar).
+  // Escolhida a C de 3 variações: fundo cinza (bg.subtle, o mesmo do cabeçalho da dimensão na lista) +
+  // sombra suave só quando o texto está rolado. As outras (A · só cinza, B · só sombra) foram removidas.
+  // A sombra acompanha a rolagem (08/12/2026: com liga/desliga ela demorava e entrava "dura"): vai de 0 a
+  // 100% nos primeiros 24px rolados, sem esperar uma animação.
+  const [rolado, setRolado] = useState(0)
+  useEffect(() => setRolado(0), [ativa?.id])
   // Depois de decidir, pula para a próxima ainda sem decisão (triagem rápida)
   const proxima = (atual) => {
     const i = todas.findIndex((a) => a.id === atual.id)
@@ -888,7 +958,8 @@ function VariacaoLeitura({ secoes, decisoes, filtro, leitura = () => false, roda
     <Grid templateColumns={{ base: '1fr', lg: 'minmax(300px, 2fr) 3fr' }} gap="4" alignItems="start">
       {/* overflow "clip" (e não "hidden"): corta os cantos do mesmo jeito, mas deixa o cabeçalho fixo funcionar */}
       <Flex direction="column" gap="3" minW={0}>
-      <Box layerStyle="panel" overflow="clip" style={{ overflowClipMargin: '1px' }}>
+      {/* borda do card um tom mais escura (border.emphasized), igual ao card de detalhe (Thiago, 08/12/2026) */}
+      <Box layerStyle="panel" borderColor="border.emphasized" overflow="clip" style={{ overflowClipMargin: '1px' }}>
         {secoes.map((s) => (
           <SecaoB key={s.chave} s={s} aberta={!fechadas.has(s.chave)} onAlternar={() => alternar(s.chave)}>
             {s.grupos.map((g) => {
@@ -907,28 +978,50 @@ function VariacaoLeitura({ secoes, decisoes, filtro, leitura = () => false, roda
       {rodapeLista}
       </Flex>
       {ativa && (
-        <Flex layerStyle="panel" direction="column" position={{ lg: 'sticky' }} top="4" maxH={{ lg: ALTURA_MAX_B }} overflow="hidden">
-          {/* topo fixo, em 3 grupos com respiro entre eles (Thiago, 23/11/2026):
-              1. contexto (dimensão + etiquetas) · 2. o quê (título) · 3. onde.
-              O "para onde vai" fica no rodapé, ao lado do Aprovar (Thiago, 27/11/2026) */}
-          <Flex direction="column" gap="4" px={{ base: '4', md: '6' }} pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
-            <Flex direction="column" gap="2">
-              <Text textStyle="caption" color="fg.muted">
-                Dimensão {ativa.dimensao} · {ativa.dimensao_nome}
-              </Text>
-              <Etiquetas a={ativa} />
+        // Borda do card um tom mais escura (border.emphasized no lugar de border), para destacar do fundo
+        // (Thiago, 08/12/2026)
+        <Flex layerStyle="panel" borderColor="border.emphasized" direction="column" position={{ lg: 'sticky' }} top="4" maxH={{ lg: ALTURA_MAX_B }} overflow="hidden">
+          {/* topo fixo, COMPACTO (Thiago, 08/12/2026 — na tela do notebook sobrava pouco espaço para ler):
+              1. dimensão + etiquetas na mesma linha · 2. título · 3. a página numa linha só, sem a caixa cinza.
+              Antes (23/11): 3 grupos empilhados com respiro (gap 16px, padding 24px) e a página numa caixa cinza. */}
+          <Flex
+            direction="column"
+            gap="2"
+            // margens maiores (Thiago, 08/12/2026: "muito próximo da borda"): 24 → 32px dos lados, 16/12 → 20/16px
+            px={{ base: '5', md: '8' }}
+            pt="5"
+            pb="4"
+            borderBottomWidth="1px"
+            borderColor="border"
+            bg="bg.subtle"
+            position="relative"
+            zIndex="1"
+          >
+            <Box position="absolute" inset="0" pointerEvents="none" boxShadow={SOMBRA_CABECALHO} opacity={rolado} aria-hidden="true" />
+            {/* SEMPRE 2 linhas (Thiago, 08/12/2026): a linha de cima nunca quebra; quem encolhe é a página
+                à direita, que corta com "…" e mostra o caminho inteiro ao passar o mouse */}
+            <Flex align="center" gap="3">
+              <Flex align="center" gap="2" flexWrap="nowrap" flexShrink={0} whiteSpace="nowrap">
+                <Text textStyle="caption" color="fg.muted">
+                  Dimensão {ativa.dimensao} · {ativa.dimensao_nome}
+                </Text>
+                <Etiquetas a={ativa} veioComoDica flexWrap="nowrap" />
+              </Flex>
+              {!variasPaginas(ativa) && <PaginaNoTopo a={ativa} />}
             </Flex>
             <Text as="h3" textStyle="sectionTitle" color="fg.heading">
               {resumo}
             </Text>
-            <Flex direction="column" gap="2.5">
-              <BlocoOnde key={ativa.id} a={ativa} />
-              <BlocoJunto outras={juntoCom(ativa)} onIr={setAtivaId} />
-            </Flex>
+            {(variasPaginas(ativa) || juntoCom(ativa).length > 0) && (
+              <Flex direction="column" gap="2">
+                {variasPaginas(ativa) && <BlocoOnde key={ativa.id} a={ativa} compacto />}
+                <BlocoJunto outras={juntoCom(ativa)} onIr={setAtivaId} />
+              </Flex>
+            )}
           </Flex>
           {/* meio: o porquê, rola por dentro. Sem o título "Por que esta ação existe" (Thiago, 25/11/2026):
               o texto já tem hierarquia própria */}
-          <Box key={ativa.id} flex="1" minH="80px" overflowY="auto" px={{ base: '4', md: '6' }} py="5">
+          <Box key={ativa.id} flex="1" minH="80px" overflowY="auto" px={{ base: '5', md: '8' }} pt="6" pb="6" onScroll={(e) => setRolado(Math.min(1, e.currentTarget.scrollTop / 24))}>
             {/* fora de Pendentes, o histórico da decisão vem primeiro (Thiago, 27/11/2026) */}
             {ativa.historico?.length > 0 && (
               <Box pb="5" mb="5" borderBottomWidth="1px" borderColor="border">
@@ -941,14 +1034,15 @@ function VariacaoLeitura({ secoes, decisoes, filtro, leitura = () => false, roda
               </Box>
             )}
             <Porque a={ativa} />
-          </Box>
-          {/* rodapé fixo: decisão (Pendentes) ou situação + o que dá para fazer (demais abas) */}
-          <Box px={{ base: '4', md: '6' }} py="4" borderTopWidth="1px" borderColor="border.subtle">
-            {ativa.estado === 'pending' || decisoes[ativa.id] ? (
-              <Decisao key={ativa.id} a={ativa} decisoes={decisoes} {...dec} decidir={decidir} tamanho="sm" cheio comDestino />
-            ) : (
-              <Situacao key={ativa.id} a={ativa} leitura={leitura(ativa)} decidir={decidir} usuarioId={usuarioId} />
-            )}
+            {/* decisão (Pendentes) ou situação + o que dá para fazer (demais abas): NÃO fica mais fixa no
+                rodapé (Thiago, 08/12/2026) — vem no fim do texto e rola junto, para sobrar espaço de leitura */}
+            <Box mt="5" pt="4" borderTopWidth="1px" borderColor="border.subtle">
+              {ativa.estado === 'pending' || decisoes[ativa.id] ? (
+                <Decisao key={ativa.id} a={ativa} decisoes={decisoes} {...dec} decidir={decidir} tamanho="sm" cheio comDestino />
+              ) : (
+                <Situacao key={ativa.id} a={ativa} leitura={leitura(ativa)} decidir={decidir} usuarioId={usuarioId} />
+              )}
+            </Box>
           </Box>
         </Flex>
       )}

@@ -95,8 +95,9 @@ function ChipFiltro({ campo, regra, aberto, onAbrir, onMudar, onRemover }) {
   const alternar = (v) => onMudar({ ...regra, valores: regra.valores.includes(v) ? regra.valores.filter((x) => x !== v) : [...regra.valores, v] })
   const [busca, setBusca] = useState('')
   const termo = busca.trim().toLowerCase()
+  // `fixo`: opção que fica sempre no topo, fora da ordem alfabética (ex.: "Sem responsável")
   const opcoes = campo.buscavel
-    ? [...campo.opcoes].sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR')).filter((o) => !termo || o.rotulo.toLowerCase().includes(termo))
+    ? [...campo.opcoes.filter((o) => o.fixo), ...campo.opcoes.filter((o) => !o.fixo).sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))].filter((o) => !termo || o.rotulo.toLowerCase().includes(termo))
     : campo.opcoes
   return (
     <Popover.Root
@@ -133,7 +134,7 @@ function ChipFiltro({ campo, regra, aberto, onAbrir, onMudar, onRemover }) {
                 <Icon name="trash" size={14} />
               </IconButton>
             </Flex>
-            {/* Campo com busca (Cliente — Thiago, 08/12/2026): campo de texto em cima, lista em ordem alfabética
+            {/* Campo com busca (Cliente e Responsável — Thiago, 08/12/2026): campo de texto em cima, lista em ordem alfabética
                 com no máximo 5 opções visíveis; passou disso, rola */}
             {campo.buscavel && (
               <Box position="relative" px="1" pb="1">

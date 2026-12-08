@@ -16,6 +16,7 @@ import {
   LuFile,
   LuFiles,
   LuGlobe,
+  LuInfo,
   LuLayoutTemplate,
   LuLink,
   LuLayoutDashboard,
@@ -87,6 +88,7 @@ const ICONS = {
   globe: LuGlobe,
   template: LuLayoutTemplate,
   'external-link': LuExternalLink,
+  info: LuInfo,
   'arrow-up-down': LuArrowUpDown, // botão "Ordenar"
   link: LuLink, // elo entre ações "Executar junto"
   'arrow-left': LuArrowLeft, // "Reabrir", "Devolver ao executor" (igual ao homolog)

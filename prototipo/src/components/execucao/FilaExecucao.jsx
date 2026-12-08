@@ -9,7 +9,7 @@ import { BlocoOnde, Etiquetas, Onde, Porque } from '../acoes/FilaDeAcoes.jsx'
 import { ORDEM_SEVERIDADE, SEVERIDADE, dataBR, mesCurto, partes, tituloCurto, urlDaAcao } from '../acoes/regras.js'
 import { DEVS, nomeDe, situacaoInicial, situacaoMuitas, tarefas } from '../../data/fila-execucao.js'
 
-// FILA DE EXECUÇÃO (menu "Fila Front-end").
+// FILA DE EXECUÇÃO (menu "Fila de Execução"; até 08/12/2026, "Fila Front-end").
 // Base: a tela do homolog (FrontendScreen): todos os clientes; "Concluir" pede a URL alterada e uma observação;
 // os detalhes mostram a descrição e o texto aprovado com "Copiar".
 // NOVO (não existe no homolog): RESPONSÁVEL da tarefa — o dev pega para ele; o gestor atribui.
@@ -313,9 +313,10 @@ function colunasDaTabela(lista, fila, campos = {}) {
       chave: 'responsavel',
       rotulo: 'Responsável',
       oculto: !campos.responsavel,
+      buscavel: true, // busca igual à do Cliente (Thiago, 08/12/2026)
       valorDe: (t) => fila.de(t).responsavel ?? 'sem',
       opcoes: [
-        { valor: 'sem', rotulo: 'Sem responsável', n: conta((t) => !fila.de(t).responsavel) },
+        { valor: 'sem', rotulo: 'Sem responsável', fixo: true, n: conta((t) => !fila.de(t).responsavel) },
         ...DEVS.map((d) => ({
           valor: d.id,
           rotulo: d.nome,
