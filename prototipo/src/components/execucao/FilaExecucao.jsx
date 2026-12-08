@@ -401,9 +401,10 @@ function EscolherResponsavel({ valor, onChange }) {
   )
 }
 
-// `base`: as tarefas da tabela antes dos filtros. Filtros: `filtrosDeFora` (gestor, barra no topo)
-// ou a barra própria da tabela (dev), com os campos de `campos`.
-function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, colunasDeFora, campos, selecao }) {
+// `base`: as tarefas da tabela antes dos filtros. Filtros: `filtrosDeFora` + `setFiltrosDeFora` (gestor: o estado fica em
+// Tabelas, porque a seleção em lote depende dele) ou o estado próprio da tabela (dev), com os campos de `campos`.
+// A barra fica sempre logo abaixo do título da tabela, nos dois perfis (Thiago, 08/12/2026).
+function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, setFiltrosDeFora, colunasDeFora, campos, selecao }) {
   const [filtrosProprios, setFiltrosProprios] = useState(estadoInicial)
   const filtros = filtrosDeFora ?? filtrosProprios
   const colunas_ = colunasDeFora ?? colunasDaTabela(base, fila, campos)
@@ -465,11 +466,9 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
           </Text>
         )}
       </Flex>
-      {!filtrosDeFora && (
-        <Box mb="2.5">
-          <BarraFiltrosOrdenacao estado={filtrosProprios} setEstado={setFiltrosProprios} inicial={estadoInicial()} camposFiltro={colunas_.filtro} camposOrdem={colunas_.ordem} placeholderBusca="Buscar ação, página ou cliente" />
-        </Box>
-      )}
+      <Box mb="2.5">
+        <BarraFiltrosOrdenacao estado={filtros} setEstado={setFiltrosDeFora ?? setFiltrosProprios} inicial={estadoInicial()} camposFiltro={colunas_.filtro} camposOrdem={colunas_.ordem} placeholderBusca="Buscar ação, página ou cliente" />
+      </Box>
       <Box layerStyle="panel" overflow="hidden">
         <Box ref={rolagemRef} overflowX="auto">
           <Table.Root size="sm" interactive aria-label={titulo} tableLayout="fixed" minW="1060px">
@@ -635,7 +634,6 @@ function Tabelas({ lista, perfil, fila, onConcluir }) {
     <Flex direction="column" gap="7">
       {gestor ? (
         <Flex direction="column" gap="4">
-          <BarraFiltrosOrdenacao estado={filtros} setEstado={setFiltros} inicial={estadoInicial()} camposFiltro={colunasGestor.filtro} camposOrdem={colunasGestor.ordem} placeholderBusca="Buscar ação, página ou cliente" />
           {marcadas.size > 0 && (
             <Flex align="center" gap="3" flexWrap="wrap" px="4" py="2.5" borderRadius="l2" bg="intent.info.surface" borderWidth="1px" borderColor="intent.info.border">
               <Text textStyle="bodySm" fontWeight="600" color="intent.info.fg">
@@ -658,7 +656,7 @@ function Tabelas({ lista, perfil, fila, onConcluir }) {
               </Box>
             </Flex>
           )}
-          <TabelaTarefas titulo="Tarefas" ajuda="escolha quem vai fazer cada uma" base={lista} modo="atribuir" vazio="Nenhuma tarefa com esses filtros." filtrosDeFora={filtros} colunasDeFora={colunasGestor} selecao={selecao} {...comuns} />
+          <TabelaTarefas titulo="Tarefas" ajuda="escolha quem vai fazer cada uma" base={lista} modo="atribuir" vazio="Nenhuma tarefa com esses filtros." filtrosDeFora={filtros} setFiltrosDeFora={setFiltros} colunasDeFora={colunasGestor} selecao={selecao} {...comuns} />
         </Flex>
       ) : (
         <Flex direction="column" gap="10">
