@@ -236,10 +236,9 @@ function Layout({ v, onIrParaPoda }) {
         )}
       </Grid>
       <Box h="1px" bg="border.subtle" my="6" />
-      {/* TESTE pedido pelo Thiago: título no mesmo estilo de H2 do "Visão geral" (`sectionTitle`, 16px negrito).
-          Versão anterior (para voltar): <Text as="h3" textStyle="label" fontWeight="700" color="fg.support" mb="3"> */}
-      {/* Ajuste do Thiago: tamanho de H2, mas com peso regular (700 → 400). */}
-      <Text as="h2" textStyle="sectionTitle" fontWeight="400" color="fg.heading" mb="4">
+      {/* Subtítulo dentro do painel "Visão geral" (Thiago, 08/12/2026): `cardTitle` puro, sem trocar o peso.
+          Antes: <Text as="h2" textStyle="sectionTitle" fontWeight="400" ...> (destoava do resto). */}
+      <Text as="h3" textStyle="cardTitle" color="fg.heading" mb="4">
         Resultado do ciclo · real × esperado
       </Text>
       {v.semResultados ? (
