@@ -6,11 +6,13 @@ Mudanças de design feitas no protótipo em 08/12/2026, depois da reunião. Cada
 
 Motivo geral: em telas menores (notebook), o cabeçalho e o rodapé fixos deixavam pouco espaço para ler o texto da ação.
 
+**Vale para todas as etapas da Fila** (Pendentes, Aprovadas, Descartadas etc.): elas usam o mesmo card. Fora de Pendentes, o que vai para o fim do texto é a situação da ação e os botões dela.
+
 | # | O que mudou | Antes | Agora |
 | --- | --- | --- | --- |
 | 1.1 | **Decisão no fim do texto** | Aprovar / Descartar / "Ao aprovar, vai para…" (e, fora de Pendentes, a situação) num rodapé fixo, fora da área que rola | O bloco vem no fim do conteúdo e rola junto com ele. Separado por `borderTop 1px border.subtle`, `mt 20px`, `pt 16px` |
 | 1.2 | **Dimensão + etiquetas numa linha** | "Dimensão N · nome" numa linha e as etiquetas (gravidade, "Referente à análise anterior") na linha de baixo | Os dois na mesma linha (`gap 8px`), **sem quebrar** (`nowrap`, `flex-shrink: 0`). O cabeçalho tem **sempre 2 linhas**: esta e o título (exceção: ação com 2 ou mais páginas, ver abaixo) |
-| 1.2b | **"Referente à análise anterior" vira dica** | Etiqueta cinza "Referente à análise anterior: setembro/2026" | Só um ícone ⓘ (`info`, 14px, `fg.muted`, hover `fg.heading`) ao lado da gravidade. Ao passar o mouse (ou focar com o teclado), uma dica (Tooltip, acima) mostra "Referente à análise anterior: setembro/2026. Ação que ficou pendente de uma análise anterior." Só no cabeçalho do detalhe; a aba Conteúdo e a Fila de Execução continuam com a etiqueta |
+| 1.2b | **"Referente à análise anterior" vira dica** | Etiqueta cinza "Referente à análise anterior: setembro/2026" | Só um ícone ⓘ (`info`, 14px, `fg.muted`, hover `fg.heading`) ao lado da gravidade. Ao passar o mouse (ou focar com o teclado), uma dica (Tooltip, acima) mostra "Referente à análise anterior: setembro/2026. Ação que ficou pendente de uma análise anterior." Vale no cabeçalho do detalhe da Fila e da aba Conteúdo; a Fila de Execução continua com a etiqueta |
 | 1.3 | **Página no canto superior direito** | Caixa cinza (`bg.subtle`) embaixo do título, com o caminho e o link "Abrir no site" | Na mesma linha da dimensão, sempre alinhada à direita (`margin-left: auto`). É ela quem encolhe quando falta espaço (`min-width: 0`, `flex-shrink: 1`): corta com reticências, quanto for preciso, e mostra o caminho inteiro ao passar o mouse (`title`). O **próprio caminho é o link** (`fg.link`, `caption` 600, abre em nova aba) e só o ícone `external-link` (12px) indica isso. O texto "Abrir no site" saiu |
 | 1.4 | **Destaque do cabeçalho** | Fundo branco, igual ao resto do card | Fundo `bg.subtle` (o mesmo do cabeçalho da dimensão na lista) e borda de baixo `border` |
 | 1.5 | **Sombra do cabeçalho ao rolar** | Não tinha | Sombra embaixo do cabeçalho quando o texto está rolado. A opacidade acompanha a rolagem: vai de 0 a 1 nos primeiros 24px (`opacity = min(1, scrollTop / 24)`), sem `transition`. Volta a 0 ao trocar de ação |
@@ -30,6 +32,17 @@ Motivo geral: em telas menores (notebook), o cabeçalho e o rodapé fixos deixav
 - `PaginaNoTopo`: a página no canto (1.3);
 - `BlocoOnde` com `compacto`: a lista de várias páginas, sem a caixa cinza;
 - `Etiquetas` com `veioComoDica` e `DicaVeio`: o ⓘ com a dica (1.2b). O ícone `info` (`LuInfo`, do lucide) entrou em `components/Icon.jsx`.
+
+## 1b. Aba Conteúdo: o mesmo card de detalhe
+
+O painel de trabalho da aba Conteúdo recebeu as mesmas mudanças do item 1, em todas as etapas (Liberar, Gerar, Gerando, Revisar, Enviadas): 1.1 (a ação da etapa no fim do texto), 1.2, 1.2b, 1.3, 1.4, 1.5, 1.6 e 1.7. A borda do card da lista também passou para `border.emphasized` (como o 2.1).
+
+Diferenças em relação à Fila:
+- **Etapas (Geração — Revisão — Fila de Execução):** saíram do cabeçalho e são a 1ª coisa da área que rola (20px de respiro embaixo); rolam junto com o texto. Assim o cabeçalho do Conteúdo também tem sempre 2 linhas.
+- **Página nova (sem endereço):** no canto direito, no lugar do link, aparece "+ Página nova · “termo”", sem link, cortando com reticências; o texto inteiro aparece ao passar o mouse. Antes era uma caixa cinza "Página nova para a busca “termo”" embaixo do título.
+- **Etapa sem ação** (ex.: checagem em andamento): o bloco do fim some, sem deixar a linha divisória solta (`:empty { display: none }`).
+
+**Código:** `components/conteudo/Conteudo.jsx`, componente `Painel` (usa `PaginaNoTopo`, `SOMBRA_CABECALHO` e `variasPaginas`, exportados de `FilaDeAcoes.jsx`) e o card da lista no componente `Conteudo`.
 
 ## 2. Fila de Ações: lista (à esquerda)
 

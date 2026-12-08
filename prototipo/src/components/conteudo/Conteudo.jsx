@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box, Button, Flex, Grid, NativeSelect, Spinner, Text, Textarea } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 import { Tag } from '../Tag.jsx'
-import { BlocoOnde, Etiquetas, Onde, Porque } from '../acoes/FilaDeAcoes.jsx'
+import { BlocoOnde, Etiquetas, Onde, PaginaNoTopo, Porque, SOMBRA_CABECALHO, variasPaginas } from '../acoes/FilaDeAcoes.jsx'
 import { SEVERIDADE, dataBR, partes, tituloCurto, urlDaAcao } from '../acoes/regras.js'
 import { ETAPAS, etapaDe } from './useConteudo.js'
 
@@ -708,36 +708,51 @@ function Painel({ a, t, acoes, onIrParaFila }) {
   // homolog: as informações técnicas são obrigatórias quando a ação não tem o diferencial da checagem
   const exigeContexto = !t.portao?.liberacao?.diferencial
   const { resumo } = partes(a)
+  // Sombra do cabeçalho acompanha a rolagem (igual à Fila de Ações, 08/12/2026)
+  const [rolado, setRolado] = useState(0)
+  const varias = urlDaAcao(a) && variasPaginas(a)
   return (
-    <Flex layerStyle="panel" direction="column" position={{ lg: 'sticky' }} top="4" maxH={{ lg: ALTURA_MAX }} overflow="hidden">
-      {/* topo: contexto · o quê · onde · etapas */}
-      <Flex direction="column" gap="4" px={{ base: '4', md: '6' }} pt={{ base: '4', md: '6' }} pb="5" borderBottomWidth="1px" borderColor="border.subtle">
-        <Flex direction="column" gap="2">
-          <Text textStyle="caption" color="fg.muted">
-            Dimensão {a.dimensao} · {a.dimensao_nome}
-          </Text>
-          <Etiquetas a={a} />
+    // Mesmo layout do detalhe da Fila de Ações (Thiago, 08/12/2026; ver docs/ajustes-2026-12-08-dev.md):
+    // borda border.emphasized; cabeçalho cinza, compacto e com sombra ao rolar; margens maiores; a ação da
+    // etapa no fim do texto (não mais fixa no rodapé).
+    <Flex layerStyle="panel" borderColor="border.emphasized" direction="column" position={{ lg: 'sticky' }} top="4" maxH={{ lg: ALTURA_MAX }} overflow="hidden">
+      {/* topo: 1. dimensão + etiquetas + página (à direita) · 2. título. As etapas saíram daqui (08/12/2026) */}
+      <Flex direction="column" gap="2" px={{ base: '5', md: '8' }} pt="5" pb="4" borderBottomWidth="1px" borderColor="border" bg="bg.subtle" position="relative" zIndex="1">
+        <Box position="absolute" inset="0" pointerEvents="none" boxShadow={SOMBRA_CABECALHO} opacity={rolado} aria-hidden="true" />
+        <Flex align="center" gap="3">
+          <Flex align="center" gap="2" flexWrap="nowrap" flexShrink={0} whiteSpace="nowrap">
+            <Text textStyle="caption" color="fg.muted">
+              Dimensão {a.dimensao} · {a.dimensao_nome}
+            </Text>
+            <Etiquetas a={a} veioComoDica flexWrap="nowrap" />
+          </Flex>
+          {urlDaAcao(a) ? (
+            !varias && <PaginaNoTopo a={a} />
+          ) : (
+            // Página nova (ainda sem endereço): no mesmo canto, sem link
+            <Flex align="center" gap="1.5" minW={0} flexShrink={1} ms="auto" textStyle="caption" color="fg.heading" title={`Página nova para a busca “${termoPrincipal(a)}”`}>
+              <Icon name="plus" size={14} color="fg.muted" style={{ flexShrink: 0 }} />
+              <Text as="span" truncate>
+                <Text as="span" fontWeight="600">
+                  Página nova
+                </Text>{' '}
+                · “{termoPrincipal(a)}”
+              </Text>
+            </Flex>
+          )}
         </Flex>
         <Text as="h3" textStyle="sectionTitle" color="fg.heading">
           {resumo}
         </Text>
-        {urlDaAcao(a) ? (
-          <BlocoOnde a={a} />
-        ) : (
-          <Flex align="center" gap="2" p="3" bg="bg.subtle" borderRadius="l2">
-            <Icon name="plus" size={16} color="fg.muted" />
-            <Text textStyle="bodySm" color="fg.heading">
-              <Text as="span" fontWeight="600">
-                Página nova
-              </Text>{' '}
-              para a busca “{termoPrincipal(a)}”
-            </Text>
-          </Flex>
-        )}
-        <Passos t={t} />
+        {varias && <BlocoOnde a={a} compacto />}
       </Flex>
-      {/* meio: rola por dentro */}
-      <Box flex="1" minH="80px" overflowY="auto" px={{ base: '4', md: '6' }} py="5">
+      {/* meio: rola por dentro, com a ação da etapa no fim */}
+      <Box key={a.id} flex="1" minH="80px" overflowY="auto" px={{ base: '5', md: '8' }} pt="6" pb="6" onScroll={(ev) => setRolado(Math.min(1, ev.currentTarget.scrollTop / 24))}>
+        {/* etapas (Geração — Revisão — Fila de Execução): 1ª coisa do texto, rolam junto (Thiago, 08/12/2026:
+            no cabeçalho ocupavam espaço demais) */}
+        <Box mb="5">
+          <Passos t={t} />
+        </Box>
         {e === 'liberar' && <CorpoLiberar a={a} t={t} form={form} setForm={setForm} onIrParaFila={onIrParaFila} />}
         {e === 'gerar' && <CorpoGerar a={a} t={t} contexto={contexto} setContexto={setContexto} exigeContexto={exigeContexto} />}
         {e === 'gerando' && (
@@ -771,10 +786,11 @@ function Painel({ a, t, acoes, onIrParaFila }) {
           </Flex>
         )}
         {e === 'enviadas' && <CorpoEnviada a={a} t={t} acoes={acoes} />}
-      </Box>
-      {/* rodapé fixo: a ação da etapa */}
-      <Box px={{ base: '4', md: '6' }} py="4" borderTopWidth="1px" borderColor="border.subtle">
-        <Rodape key={`${a.id}-${e}`} a={a} t={t} form={form} contexto={contexto} exigeContexto={exigeContexto} acoes={acoes} />
+        {/* a ação da etapa: no fim do texto, rola junto (antes: rodapé fixo). Some quando a etapa não tem
+            ação (ex.: checagem em andamento), para não sobrar a linha solta */}
+        <Box mt="5" pt="4" borderTopWidth="1px" borderColor="border.subtle" _empty={{ display: 'none' }}>
+          <Rodape key={`${a.id}-${e}`} a={a} t={t} form={form} contexto={contexto} exigeContexto={exigeContexto} acoes={acoes} />
+        </Box>
       </Box>
     </Flex>
   )
@@ -835,7 +851,8 @@ export function Conteudo({ conteudo, onIrParaFila }) {
         </Flex>
       ) : (
         <Grid templateColumns={{ base: '1fr', lg: 'minmax(300px, 2fr) 3fr' }} gap="4" alignItems="start">
-          <Box layerStyle="panel" overflow="hidden">
+          {/* borda um tom mais escura (border.emphasized), igual à Fila de Ações (Thiago, 08/12/2026) */}
+          <Box layerStyle="panel" borderColor="border.emphasized" overflow="hidden">
             {visiveis.map((a) => (
               <Item key={a.id} a={a} t={de(a)} ativo={a.id === ativa?.id} onClick={() => setAtivaId(a.id)} />
             ))}

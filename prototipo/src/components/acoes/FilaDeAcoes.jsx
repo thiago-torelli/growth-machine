@@ -547,7 +547,7 @@ const ALTURA_MAX_B = 'calc(100dvh - 56px - 32px)'
 // Sombra do cabeçalho do detalhe ao rolar (Thiago, 08/12/2026: "um pouco mais suave" que a `overlay`).
 // ⚠️ VALOR NOVO, não existe no tema do homolog: mesma cor das sombras do tema (rgba 5,25,55), menor e mais clara.
 // A `overlay` do tema é 0 10px 30px -6px rgba(5, 25, 55, .22).
-const SOMBRA_CABECALHO = '0 4px 12px -4px rgba(5, 25, 55, .12)'
+export const SOMBRA_CABECALHO = '0 4px 12px -4px rgba(5, 25, 55, .12)'
 
 // Quantos textos a ação de conteúdo vai gerar (1 por termo) — o "página · 4 textos" do homolog
 const nTextos = (a) => {
@@ -785,9 +785,9 @@ const LIMITE_PAGINAS = 5
 // Página da ação no canto superior direito do painel, na linha da dimensão (Thiago, 08/12/2026):
 // o próprio caminho é o link (abre o site em outra aba) e só a seta indica isso — sem "Abrir no site".
 // Sem URL (template, site inteiro), o texto aparece sem link. Ações com várias páginas usam o BlocoOnde.
-const variasPaginas = (a) => paginasDaAcao(a).lista.length > 1
+export const variasPaginas = (a) => paginasDaAcao(a).lista.length > 1
 
-function PaginaNoTopo({ a }) {
+export function PaginaNoTopo({ a }) {
   const o = onde(a)
   const url = urlDaAcao(a)
   const conteudo = (
