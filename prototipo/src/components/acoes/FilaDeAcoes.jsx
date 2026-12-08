@@ -9,7 +9,7 @@ import { ESTADO, FILTROS, MIN_MOTIVO, SEVERIDADE, dataBR, destino, filtroDoEstad
 // (docs/fila-de-acoes-inventario.md) e a direção aprovada:
 //   1. cada ação em 2–3 linhas (o que fazer, onde, para onde vai); o texto do agente abre só se quiser;
 //   2. Aprovar e Descartar sempre à vista;
-//   3. mostra para onde a ação vai ao ser aprovada (Conteúdo · Fila Front-end · CS com o cliente);
+//   3. mostra para onde a ação vai ao ser aprovada (Conteúdo · Fila de Execução · CS com o cliente);
 //   4. gravidade com um nome só; o cabeçalho da seção mostra TODAS as gravidades.
 // Variação escolhida (Thiago, 23/11/2026): B · Leitura — lista à esquerda, leitura e decisão no painel ao lado.
 // (A variação A · Lista, que abria a ação na própria linha, foi apagada em 27/11/2026.)
@@ -1301,7 +1301,7 @@ function Situacao({ a, leitura, decidir, usuarioId }) {
 // Nada de "mês" nos textos: o ciclo de análise não é necessariamente mensal (Thiago, 27/11/2026). O nome
 // de cada análise é o do seletor do cabeçalho ("nov/2026", de reference_month).
 const SUBTITULO = {
-  pendentes: 'Leia cada ação e decida se faz sentido fazer. Ao aprovar, a ação de conteúdo vai para a aba Conteúdo e as outras vão para a Fila Front-end.',
+  pendentes: 'Leia cada ação e decida se faz sentido fazer. Ao aprovar, a ação de conteúdo vai para a aba Conteúdo e as outras vão para a Fila de Execução.',
   aguardando_cs: 'Remoções de página que esperam o CS confirmar com o cliente.',
   aprovadas: 'O que foi aprovado e espera execução, com quem aprovou e quando.',
   resolvidas: 'A ação chega aqui quando a auditoria não encontra mais o problema — e você confirma se ele sumiu porque foi resolvido.',

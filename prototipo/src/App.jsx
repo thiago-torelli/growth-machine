@@ -29,7 +29,7 @@ import { VISOES } from './data/visoes.js'
 // Página de projeto: cabeçalho + aba Prontuário (em construção).
 // Figma: 18:573 — https://www.figma.com/design/gnnlz1np1u7j64ehYJd4Ku/APP---Growth-Machine?node-id=18-573
 export default function App() {
-  // Página aberta pelo menu lateral (Thiago, 02/12/2026): a página do projeto ou a Fila Front-end.
+  // Página aberta pelo menu lateral (Thiago, 02/12/2026): a página do projeto ou a Fila de Execução.
   // "Painel de Carteira" volta para o projeto; os outros itens do menu ainda não existem no protótipo.
   const [pagina, setPagina] = useState('projeto')
   const navegar = (id) => {
@@ -37,7 +37,7 @@ export default function App() {
     if (id === 'carteira') setPagina('projeto')
     setNavGaveta(false)
   }
-  // Fila Front-end: variação A/B/C e quem está logado (dev ou gestor) — ferramentas do protótipo
+  // Fila de Execução: variação A/B/C e quem está logado (dev ou gestor) — ferramentas do protótipo
   const [perfilFila, setPerfilFila] = useState('dev')
   // Decisão do Thiago: o projeto abre no Prontuário.
   const [aba, setAba] = useState('prontuario')

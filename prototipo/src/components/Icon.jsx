@@ -106,7 +106,7 @@ const ICONS = {
   'user-plus': LuUserPlus,
   inbox: LuInbox,
   eye: LuEye,
-  // Fila Front-end: filtro e ordenação no estilo do Notion (Thiago, 08/12/2026)
+  // Fila de Execução: filtro e ordenação no estilo do Notion (Thiago, 08/12/2026)
   filter: LuListFilter,
   grip: LuGripVertical,
   trash: LuTrash2,

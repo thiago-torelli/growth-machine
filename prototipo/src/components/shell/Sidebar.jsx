@@ -9,7 +9,7 @@ const NAV = [
   { id: 'carteira', icon: 'list', label: 'Painel de Carteira' },
   { id: 'gerencial', icon: 'dashboard', label: 'Painel Gerencial' },
   { id: 'sentinela', icon: 'warning', label: 'Sentinela' },
-  { id: 'frontend', icon: 'tasks', label: 'Fila de Execução' }, // igual ao homolog (Thiago, 08/12/2026; antes "Fila Front-end"),
+  { id: 'frontend', icon: 'tasks', label: 'Fila de Execução' }, // igual ao homolog (Thiago, 08/12/2026; antes "Fila Front-end")
   { group: 'ADMINISTRAÇÃO' },
   { id: 'usuarios', icon: 'users', label: 'Gestão de Usuários' },
   { id: 'parametros', icon: 'settings', label: 'Parametrização' },

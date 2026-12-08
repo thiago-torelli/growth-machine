@@ -1,7 +1,7 @@
 import { acoesDados } from './mock.js'
 import { acoesConteudo, trabalhoInicial } from './conteudo.js'
 
-// Dados da FILA DE EXECUÇÃO (menu "Fila Front-end") — protótipo, 02/12/2026.
+// Dados da FILA DE EXECUÇÃO (menu "Fila de Execução") — protótipo, 02/12/2026.
 //
 // O que é real × inventado:
 //   - Real (homolog, tela FrontendScreen): a fila junta TODOS os clientes, um grupo por cliente e ciclo, com

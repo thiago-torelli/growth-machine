@@ -3,7 +3,7 @@
 //
 // Para que serve a tela (Thiago, 23/11/2026): o analista LÊ o que precisa ser feito e DECIDE se faz
 // sentido — aprova ou descarta. Depois de aprovada, a ação de conteúdo vai para a aba Conteúdo e as
-// outras vão sozinhas para a Fila Front-end.
+// outras vão sozinhas para a Fila de Execução.
 
 // Severidade — rótulos e tons do homolog (LO): Crítica danger · Alta attention · Média warning · Baixa neutral.
 // Um nome só (no homolog aparece "Crítica", "Crítico" e "[CRITICA]").
@@ -51,13 +51,13 @@ export function dataBR(iso, comHora = false) {
 }
 
 // Para onde a ação vai depois de aprovada.
-// ⚠️ A CONFIRMAR COM O PO: o Thiago disse "conteúdo vai para a aba Conteúdo; o resto vai para a Fila
-// Front-end". Aqui "conteúdo" = `gera_no_mpi_plus` (o mesmo campo que o homolog usa para levar à aba
-// Conteúdo). Por isso title/meta e poda "melhorar", que são da D2 mas não geram texto, vão para a Fila Front-end.
+// ⚠️ A CONFIRMAR COM O PO: o Thiago disse "conteúdo vai para a aba Conteúdo; o resto vai para a Fila de
+// Execução". Aqui "conteúdo" = `gera_no_mpi_plus` (o mesmo campo que o homolog usa para levar à aba
+// Conteúdo). Por isso title/meta e poda "melhorar", que são da D2 mas não geram texto, vão para a Fila de Execução.
 export function destino(a) {
   if (a.exige_confirmacao_cs) return { rotulo: 'CS com o cliente', icone: 'users', ajuda: 'Remover página: o CS confirma com o cliente antes.' }
   if (a.gera_no_mpi_plus) return { rotulo: 'Conteúdo', icone: 'tasks', ajuda: 'O texto é gerado na aba Conteúdo.' }
-  return { rotulo: 'Fila Front-end', icone: 'list', ajuda: 'Entra na lista do que fazer da Fila Front-end.' }
+  return { rotulo: 'Fila de Execução', icone: 'list', ajuda: 'Entra na lista do que fazer da Fila de Execução.' }
 }
 
 // Endereço completo → só o caminho (/pagina-x)
