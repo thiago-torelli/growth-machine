@@ -408,7 +408,9 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
   const filtros = filtrosDeFora ?? filtrosProprios
   const colunas_ = colunasDeFora ?? colunasDaTabela(base, fila, campos)
   const [pagina, setPagina] = useState(1)
-  const chaveFiltros = JSON.stringify(filtros)
+  // Volta para a página 1 só quando o resultado muda: um chip ainda vazio (sem nada marcado) não conta
+  // (Thiago, 08/12/2026)
+  const chaveFiltros = JSON.stringify({ ...filtros, regras: filtros.regras.filter((r) => r.valores.length) })
   useEffect(() => setPagina(1), [chaveFiltros])
   const ordenadas = ordenar(filtrar(base, filtros, colunas_.filtro, textoDaBusca), filtros.ordens, colunas_.ordem, ordemPadrao)
   const ultima = Math.max(1, Math.ceil(ordenadas.length / POR_PAGINA))
