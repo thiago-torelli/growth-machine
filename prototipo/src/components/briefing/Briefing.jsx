@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Box, Button, Flex, Grid, Input, Menu, Portal, Text, Textarea, Tooltip } from '@chakra-ui/react'
 import { ComparadorVariantes } from '../ComparadorVariantes.jsx'
 import { Icon } from '../Icon.jsx'
@@ -421,15 +421,48 @@ function LinhaCampo({ chave, ls, editado, descarte, onSalvar, onDescartar }) {
 const SEM_LINHA_NA_PRIMEIRA = { '& > *:first-of-type': { borderTopWidth: '0' } }
 
 // Subtítulo de cada grupo dentro do painel (padrão "Resultado do ciclo" da Visão geral: cardTitle, sem faixa)
+// VARIAÇÕES do resumo "3 campos encontrados em 1 URL" (Thiago, 09/12/2026): o sublinhado vai só até o fim do
+// título, e o resumo sai de baixo dele. Botão flutuante "Resumo:" alterna entre elas.
+//   A · À direita: na mesma linha, encostado na direita do painel
+//   B · Embaixo: legenda logo abaixo do sublinhado
+//   C · Etiqueta: etiqueta cinza ao lado do título
+const VARIACOES_RESUMO = [
+  { valor: 'A', rotulo: 'A · À direita', descricao: 'Resumo na mesma linha, encostado na direita do painel' },
+  { valor: 'B', rotulo: 'B · Embaixo', descricao: 'Resumo como legenda, logo abaixo do sublinhado' },
+  { valor: 'C', rotulo: 'C · Etiqueta', descricao: 'Resumo numa etiqueta cinza ao lado do título' },
+]
+const VariacaoResumo = createContext('A')
+
 function CabecalhoGrupo({ titulo, resumo, primeiro }) {
+  const variacao = useContext(VariacaoResumo)
+  // Espaços (Thiago, 09/12/2026): título → linha 8px (testados 4px, colado, e 12px); entre grupos 40px (era 24px).
+  // Sublinhado na cor do título (fg.heading), 2px, só até o fim do título.
+  // Testados antes: linha na largura toda, em accent.border e accent.300 (fracos), 1px (fino), e sublinhado pegando o resumo.
+  const tituloSublinhado = (
+    <Text as="h3" textStyle="cardTitle" color="fg.heading" w="fit-content" pb="2" borderBottomWidth="2px" borderColor="fg.heading">
+      {titulo}
+    </Text>
+  )
+  const mt = primeiro ? '0' : '10'
+  if (variacao === 'B')
+    return (
+      <Box mt={mt} mb="1">
+        {tituloSublinhado}
+        <Text textStyle="caption" color="fg.muted" mt="1.5">
+          {resumo}
+        </Text>
+      </Box>
+    )
+  if (variacao === 'C')
+    return (
+      <Flex align="center" gap="2" flexWrap="wrap" mt={mt}>
+        {tituloSublinhado}
+        <Tag tone="neutral" label={resumo} size="sm" mb="2" />
+      </Flex>
+    )
   return (
-    // Espaços (Thiago, 09/12/2026): título → linha 8px (testados 4px, colado, e 12px); entre grupos 40px (era 24px).
-    // Sublinhado na cor do título (fg.heading), só até onde há texto (w fit-content), 2px (1px ficou fino).
-    // Testados antes: linha na largura toda, em accent.border e accent.300 (fracos) e fg.heading com 2px.
-    <Flex align="baseline" gap="2" flexWrap="wrap" w="fit-content" maxW="100%" mt={primeiro ? '0' : '10'} pb="2" borderBottomWidth="2px" borderColor="fg.heading">
-      <Text as="h3" textStyle="cardTitle" color="fg.heading">
-        {titulo}
-      </Text>
+    <Flex align="baseline" justify="space-between" gap="3" flexWrap="wrap" mt={mt}>
+      {tituloSublinhado}
       <Text textStyle="caption" color="fg.muted">
         {resumo}
       </Text>
@@ -745,10 +778,16 @@ function Pagina({ situacao }) {
 
 export function Briefing() {
   const [situacao, setSituacao] = useState('varrida')
+  const [resumo, setResumo] = useState('A')
   return (
-    <>
+    <VariacaoResumo.Provider value={resumo}>
       <Pagina key={situacao} situacao={situacao} />
-      <ComparadorVariantes titulo="Situação:" valor={situacao} onChange={setSituacao} opcoes={SITUACOES} />
-    </>
+      <ComparadorVariantes
+        grupos={[
+          { titulo: 'Situação:', valor: situacao, onChange: setSituacao, opcoes: SITUACOES },
+          { titulo: 'Resumo:', valor: resumo, onChange: setResumo, opcoes: VARIACOES_RESUMO },
+        ]}
+      />
+    </VariacaoResumo.Provider>
   )
 }
