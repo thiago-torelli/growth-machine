@@ -7,6 +7,8 @@ import { ProjectHeader, PROJECT_TABS } from './components/project/ProjectHeader.
 import { VisaoGeral } from './components/prontuario/VisaoGeral.jsx'
 import { Dimensoes, montarDimensoes } from './components/prontuario/Dimensoes.jsx'
 import { ID_PODA, Poda } from './components/prontuario/Poda.jsx'
+import { Bonificacao } from './components/prontuario/Bonificacao.jsx'
+import { bonificacaoExemplo } from './data/bonificacao-exemplo.js'
 import { FilaDeAcoes, useDecisoes } from './components/acoes/FilaDeAcoes.jsx'
 import { Conteudo } from './components/conteudo/Conteudo.jsx'
 import { Briefing } from './components/briefing/Briefing.jsx'
@@ -47,6 +49,8 @@ export default function App() {
   const [visao, setVisao] = useState(VISOES[0].valor)
   // Poda recolhível, começa fechada (igual ao homolog). O Peso morto abre e desce até ela.
   const [podaAberta, setPodaAberta] = useState(false)
+  // Sugestões de bonificação: recolhível, começa fechada, como a Poda (Thiago, 09/12/2026)
+  const [bonificacaoAberta, setBonificacaoAberta] = useState(false)
   // Análise escolhida no seletor do cabeçalho: a Fila de Ações mostra as ações dessa análise
   const [cicloId, setCicloId] = useState(ciclos[0]?.id ?? null)
   const irParaPoda = () => {
@@ -131,6 +135,9 @@ export default function App() {
               />}
             {/* Poda: recolhível, começa fechada, abaixo das Dimensões (Thiago, 23/11/2026) */}
             {aba === 'prontuario' && <Poda key={visao} dados={fonte.poda} aberta={podaAberta} onAlternar={() => setPodaAberta((v) => !v)} />}
+            {/* Sugestões de bonificação: logo abaixo da Poda (Thiago, 09/12/2026). Só aparece a partir de um nível de
+                qualidade do projeto — regra em aberto (dev + PO); no protótipo aparece sempre. */}
+            {aba === 'prontuario' && <Bonificacao dados={bonificacaoExemplo} aberta={bonificacaoAberta} onAlternar={() => setBonificacaoAberta((v) => !v)} />}
             {aba === 'acoes' && <FilaDeAcoes ciclos={filaPorCiclo} cicloId={cicloId} onCicloChange={setCicloId} usuarioId={user.id} decisoesCompartilhadas={decisoes} />}
             {aba === 'briefing' && <Briefing />}
             {aba === 'conteudo' && <Conteudo conteudo={conteudo} onIrParaFila={() => setAba('acoes')} />}
