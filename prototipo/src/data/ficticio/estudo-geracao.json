@@ -1,0 +1,11 @@
+{
+ "data": {
+  "decisao_recomendada": "complement",
+  "vagas": 20,
+  "aceitas": 0,
+  "enviadas": 0,
+  "pode": true,
+  "motivo": null,
+  "ultimo_pedido": null
+ }
+}

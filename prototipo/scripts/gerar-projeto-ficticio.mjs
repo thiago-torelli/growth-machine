@@ -35,6 +35,15 @@ const ARQUIVOS = {
   'dimension-runs.json': 'projects_30_dimension_runs.json',
   'user.json': 'user.json',
   'notifications-summary.json': 'notifications_summary.json',
+  // Aba Briefing & Estudo (09/12/2026) — chamadas listadas em mock-api/_index.json
+  'briefing-validacao.json': 'projects_30_briefing_validation.json',
+  'briefing-varredura.json': 'projects_30_briefing_drafts.json',
+  'briefing-atual.json': 'projects_30_briefing_current.json',
+  'briefing-versoes.json': 'projects_30_briefing_snapshots_page_1_per_page_10.json',
+  'briefing-versoes-descartadas.json': 'projects_30_briefing_snapshots_discarded.json',
+  'briefing-tarefas.json': 'task_domains_briefing.json',
+  'bonificacao.json': 'projects_30_bonificacao.json',
+  'estudo-geracao.json': 'projects_30_estudo_geracao.json',
   // Endpoints que a dimensão aberta do homolog busca (coleta de 23/11/2026)
   ...Object.fromEntries(
     [
@@ -58,6 +67,9 @@ const TROCAS = [
   // telefones → número falso no mesmo formato
   [/\(?\b\d{2}\)?\s?9\d{4}-\d{4}\b/g, '(11) 90000-0000'],
   [/\(?\b\d{2}\)?\s?\d{4}-\d{4}\b/g, '(11) 3000-0000'],
+  // endereço do cliente real (briefing) → ⚠️ FICTÍCIO: rua e CEP inventados, mesma cidade
+  [/Av\. Vereador Aroldo Alves Neves/g, 'Av. das Indústrias'],
+  [/09445-400/g, '09400-000'],
 ]
 
 const trocar = (s) => TROCAS.reduce((t, [re, novo]) => t.replace(re, novo), s)
@@ -80,7 +92,7 @@ for (const [destino, origem] of Object.entries(ARQUIVOS)) {
   }
   const dados = anonimizar(JSON.parse(fs.readFileSync(arq, 'utf8')))
   const texto = JSON.stringify(dados, null, 1)
-  for (const m of texto.match(/bras\s?m(?:ó|o|%c3%b3)|\\u00f3dulo/gi) ?? []) sobrou.push(`${destino}: ${m}`)
+  for (const m of texto.match(/bras\s?m(?:ó|o|%c3%b3)|\\u00f3dulo|aroldo alves|09445-400/gi) ?? []) sobrou.push(`${destino}: ${m}`)
   fs.writeFileSync(path.join(SAIDA, destino), texto + '\n')
   console.log(`✓ ${destino}  (${(texto.length / 1024).toFixed(0)} KB)`)
 }

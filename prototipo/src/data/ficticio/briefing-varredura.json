@@ -1,0 +1,288 @@
+{
+ "data": {
+  "contato": {
+   "source": "contato",
+   "input": {
+    "urls": [
+     "https://www.modularcontainers.com.br/contato"
+    ]
+   },
+   "output": {
+    "emails": [
+     {
+      "tipo": "comercial",
+      "email": "atendimento@modularcontainers.com.br",
+      "principal": true
+     }
+    ],
+    "phones": [
+     {
+      "tipo": "telefone",
+      "numero": "(11) 3000-0000"
+     },
+     {
+      "tipo": "telefone",
+      "numero": "(11) 3000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     }
+    ],
+    "addresses": [
+     {
+      "uf": "SP",
+      "cep": "09400-000",
+      "bairro": null,
+      "cidade": "Ribeirão Pires",
+      "numero": "1600",
+      "logradouro": "Av. das Indústrias",
+      "complemento": null
+     }
+    ],
+    "social_links": []
+   },
+   "crawler_output": {
+    "emails": [
+     {
+      "tipo": "comercial",
+      "email": "atendimento@modularcontainers.com.br",
+      "principal": true
+     }
+    ],
+    "phones": [
+     {
+      "tipo": "telefone",
+      "numero": "(11) 3000-0000"
+     },
+     {
+      "tipo": "telefone",
+      "numero": "(11) 3000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     },
+     {
+      "tipo": "celular",
+      "numero": "(11) 90000-0000"
+     }
+    ],
+    "addresses": [
+     {
+      "uf": "SP",
+      "cep": "09400-000",
+      "bairro": null,
+      "cidade": "Ribeirão Pires",
+      "numero": "1600",
+      "logradouro": "Av. das Indústrias",
+      "complemento": null
+     }
+    ],
+    "social_links": []
+   },
+   "reviewed": false,
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "status": "completed",
+   "error_message": null,
+   "flow_run_id": 283,
+   "updated_at": "2026-08-26T14:37:40+00:00"
+  },
+  "empresa": {
+   "source": "empresa",
+   "input": {
+    "urls": [
+     "https://www.modularcontainers.com.br/empresa"
+    ]
+   },
+   "output": {
+    "company_types": [
+     "Fabricante"
+    ],
+    "certifications": "Atende as Normas Regulamentadoras NR18, NR24 e NR35.",
+    "partner_brands": null,
+    "additional_info": "Todos os produtos são fabricados com materiais 100% recicláveis e a empresa está presente em todo o território nacional e na América Latina.",
+    "company_history": "Desde 1992, a Modular Containers opera no mercado, fundada a partir da experiência e do espírito empreendedor de seus sócios.",
+    "current_website": "https://www.modularcontainers.com.br",
+    "target_audience": "Canteiros de obras, indústrias e empresas que necessitam de soluções habitacionais e de armazenagem.",
+    "company_overview": "A Modular Containers é especializada na fabricação de módulos metálicos habitacionais, oferecendo soluções inovadoras para canteiros de obras, alojamentos e armazenagem de materiais da construção civil, indústria automotiva e química, além de eventos.",
+    "business_segments": [
+     "Construção Civil",
+     "Indústria Automotiva",
+     "Indústria Química",
+     "Eventos"
+    ],
+    "years_in_business": 31
+   },
+   "crawler_output": {
+    "company_types": [
+     "Fabricante"
+    ],
+    "certifications": "Atende as Normas Regulamentadoras NR18, NR24 e NR35.",
+    "partner_brands": null,
+    "additional_info": "Todos os produtos são fabricados com materiais 100% recicláveis e a empresa está presente em todo o território nacional e na América Latina.",
+    "company_history": "Desde 1992, a Modular Containers opera no mercado, fundada a partir da experiência e do espírito empreendedor de seus sócios.",
+    "current_website": "https://www.modularcontainers.com.br",
+    "target_audience": "Canteiros de obras, indústrias e empresas que necessitam de soluções habitacionais e de armazenagem.",
+    "company_overview": "A Modular Containers é especializada na fabricação de módulos metálicos habitacionais, oferecendo soluções inovadoras para canteiros de obras, alojamentos e armazenagem de materiais da construção civil, indústria automotiva e química, além de eventos.",
+    "business_segments": [
+     "Construção Civil",
+     "Indústria Automotiva",
+     "Indústria Química",
+     "Eventos"
+    ],
+    "years_in_business": 31
+   },
+   "reviewed": false,
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "status": "completed",
+   "error_message": null,
+   "flow_run_id": 284,
+   "updated_at": "2026-08-26T14:37:42+00:00"
+  },
+  "produtos": {
+   "source": "produtos",
+   "input": {
+    "palavras": [
+     "Aluguel container bilheteria",
+     "Aluguel de container para stand de vendas",
+     "Container acoplado",
+     "Container adaptado para escritório",
+     "Container adaptado para lanchonete",
+     "Container almoxarifado",
+     "Container alojamento obra",
+     "Container banheiro",
+     "Container banheiro preço",
+     "Container bilheteria",
+     "Container chuveiro",
+     "Container com sobreteto",
+     "Container cozinha",
+     "Container dormitório",
+     "Container em painel sandwich",
+     "Container escritório",
+     "Container escritório com banheiro",
+     "Container escritório preço",
+     "Container frigorífico",
+     "Container guarita",
+     "Container habitável",
+     "Container habitável preço",
+     "Container lanchonete",
+     "Container lanchonete à venda",
+     "Container obra",
+     "Container para alojamento",
+     "Container para arquivo morto",
+     "Container para stand de vendas",
+     "Container refeitório",
+     "Container refrigerado",
+     "Container revestido",
+     "Container sala de aula",
+     "Container stand",
+     "Container termo acústico",
+     "Container vestiário",
+     "Fábrica container escritório",
+     "Fábrica de containers habitáveis",
+     "Locação de container",
+     "Módulo habitacional",
+     "Venda de container"
+    ]
+   },
+   "output": {
+    "short_tail_keywords": [
+     "container",
+     "aluguel de container",
+     "venda de container",
+     "fábrica de containers",
+     "container habitável",
+     "módulo habitacional",
+     "container escritório",
+     "container banheiro",
+     "container bilheteria",
+     "container para stand de vendas",
+     "container alojamento",
+     "container obra",
+     "container almoxarifado",
+     "container lanchonete",
+     "container cozinha",
+     "container dormitório",
+     "container refeitório",
+     "container vestiário",
+     "container chuveiro",
+     "container guarita",
+     "container sala de aula",
+     "container para arquivo morto",
+     "container refrigerado",
+     "container frigorífico",
+     "container acoplado",
+     "container adaptado",
+     "container com sobreteto",
+     "container em painel sandwich",
+     "container revestido",
+     "container termo acústico"
+    ]
+   },
+   "crawler_output": {
+    "short_tail_keywords": [
+     "container",
+     "aluguel de container",
+     "venda de container",
+     "fábrica de containers",
+     "container habitável",
+     "módulo habitacional",
+     "container escritório",
+     "container banheiro",
+     "container bilheteria",
+     "container para stand de vendas",
+     "container alojamento",
+     "container obra",
+     "container almoxarifado",
+     "container lanchonete",
+     "container cozinha",
+     "container dormitório",
+     "container refeitório",
+     "container vestiário",
+     "container chuveiro",
+     "container guarita",
+     "container sala de aula",
+     "container para arquivo morto",
+     "container refrigerado",
+     "container frigorífico",
+     "container acoplado",
+     "container adaptado",
+     "container com sobreteto",
+     "container em painel sandwich",
+     "container revestido",
+     "container termo acústico"
+    ]
+   },
+   "reviewed": false,
+   "reviewed_by": null,
+   "reviewed_at": null,
+   "status": "completed",
+   "error_message": null,
+   "flow_run_id": 285,
+   "updated_at": "2026-08-26T14:38:59+00:00"
+  }
+ }
+}

@@ -9,6 +9,7 @@ import { Dimensoes, montarDimensoes } from './components/prontuario/Dimensoes.js
 import { ID_PODA, Poda } from './components/prontuario/Poda.jsx'
 import { FilaDeAcoes, useDecisoes } from './components/acoes/FilaDeAcoes.jsx'
 import { Conteudo } from './components/conteudo/Conteudo.jsx'
+import { Briefing } from './components/briefing/Briefing.jsx'
 import { useConteudo } from './components/conteudo/useConteudo.js'
 import { DetalhesTecnicos } from './components/prontuario/DetalhesTecnicos.jsx'
 import { FilaExecucao } from './components/execucao/FilaExecucao.jsx'
@@ -131,10 +132,11 @@ export default function App() {
             {/* Poda: recolhível, começa fechada, abaixo das Dimensões (Thiago, 23/11/2026) */}
             {aba === 'prontuario' && <Poda key={visao} dados={fonte.poda} aberta={podaAberta} onAlternar={() => setPodaAberta((v) => !v)} />}
             {aba === 'acoes' && <FilaDeAcoes ciclos={filaPorCiclo} cicloId={cicloId} onCicloChange={setCicloId} usuarioId={user.id} decisoesCompartilhadas={decisoes} />}
+            {aba === 'briefing' && <Briefing />}
             {aba === 'conteudo' && <Conteudo conteudo={conteudo} onIrParaFila={() => setAba('acoes')} />}
             {/* Detalhes técnicos: link discreto no fim do Prontuário, começa fechado (igual ao homolog) */}
             {aba === 'prontuario' && <DetalhesTecnicos rastreamentos={rastreamentos} />}
-            {aba !== 'acoes' && aba !== 'prontuario' && aba !== 'conteudo' && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
+            {aba !== 'acoes' && aba !== 'prontuario' && aba !== 'conteudo' && aba !== 'briefing' && <Flex h="160px" align="center" justify="center" borderWidth="1px" borderStyle="dashed" borderColor="border.emphasized" borderRadius="l3">
               <Text textStyle="body" color="fg.muted">
                 {`Conteúdo da aba ${rotulo} (fora deste protótipo)`}
               </Text>

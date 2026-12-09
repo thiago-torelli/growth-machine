@@ -1,0 +1,26 @@
+{
+ "data": {
+  "execucao": {
+   "id": null,
+   "status": "nunca_rodou",
+   "reason": null,
+   "avisos": [],
+   "started_at": null,
+   "finished_at": null,
+   "contadores": null
+  },
+  "vagas": {
+   "pacote": 40,
+   "teto_pct": 50,
+   "limite": 20,
+   "bonificadas": 0,
+   "aceitas_pendentes": 0,
+   "vagas": 20
+  },
+  "sugeridas": [],
+  "aceitas": [],
+  "descartadas": [],
+  "enviadas": [],
+  "excluidas": []
+ }
+}

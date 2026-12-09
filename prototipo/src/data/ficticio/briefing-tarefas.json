@@ -1,0 +1,134 @@
+{
+ "data": {
+  "domain": "briefing",
+  "label": "Briefing",
+  "tasks": [
+   {
+    "task": "contato",
+    "label": "Dados de contato",
+    "description": "Varre as páginas de contato e extrai telefone, e-mail, endereço e redes sociais.",
+    "fields": [
+     {
+      "name": "phones",
+      "type": "registros",
+      "description": "Telefones encontrados. Um item por número, com o tipo (fixo, celular ou whatsapp)."
+     },
+     {
+      "name": "emails",
+      "type": "registros",
+      "description": "E-mails de contato. Um item por endereço, com o tipo (comercial, financeiro ou contato)."
+     },
+     {
+      "name": "addresses",
+      "type": "registros",
+      "description": "Endereços completos encontrados, um item por endereço."
+     },
+     {
+      "name": "social_links",
+      "type": "registros",
+      "description": "Um único item com as URLs de Facebook, Instagram e LinkedIn — null nas redes que a empresa não tem."
+     },
+     {
+      "name": "current_website",
+      "type": "texto",
+      "description": "Endereço do site institucional."
+     }
+    ],
+    "flow": {
+     "id": 1,
+     "slug": "extrair-dados-de-contato",
+     "name": "Extrair dados de Contato",
+     "active": true
+    },
+    "active": true,
+    "notes": null,
+    "updated_by": null,
+    "updated_at": "2026-08-21T21:10:51+00:00"
+   },
+   {
+    "task": "empresa",
+    "label": "Dados da empresa",
+    "description": "Varre as páginas institucionais e extrai história, público, segmentos e certificações.",
+    "fields": [
+     {
+      "name": "company_overview",
+      "type": "texto",
+      "description": "Resumo do que a empresa faz, em um parágrafo."
+     },
+     {
+      "name": "company_history",
+      "type": "texto",
+      "description": "História da empresa: fundação, trajetória, marcos."
+     },
+     {
+      "name": "years_in_business",
+      "type": "numero",
+      "description": "Tempo de mercado em anos, só o número inteiro (de \"fundada em 1997\" calcule os anos completos)."
+     },
+     {
+      "name": "target_audience",
+      "type": "texto",
+      "description": "Público que a empresa atende."
+     },
+     {
+      "name": "business_segments",
+      "type": "lista",
+      "description": "Segmentos de atuação."
+     },
+     {
+      "name": "company_types",
+      "type": "lista",
+      "description": "Tipos de negócio (indústria, comércio, serviço...)."
+     },
+     {
+      "name": "certifications",
+      "type": "texto",
+      "description": "Certificações e selos declarados, em texto corrido (separe por vírgula se houver várias)."
+     },
+     {
+      "name": "partner_brands",
+      "type": "texto",
+      "description": "Marcas parceiras ou representadas, em texto corrido (separe por vírgula se houver várias)."
+     },
+     {
+      "name": "additional_info",
+      "type": "texto",
+      "description": "Informação relevante que não coube nos demais campos."
+     }
+    ],
+    "flow": {
+     "id": 2,
+     "slug": "extrair-dados-da-empresa",
+     "name": "Extrair dados da Empresa",
+     "active": true
+    },
+    "active": true,
+    "notes": null,
+    "updated_by": null,
+    "updated_at": "2026-08-21T21:10:51+00:00"
+   },
+   {
+    "task": "produtos",
+    "label": "Produtos e serviços",
+    "description": "Recebe as palavras contratadas e devolve as categorias em cauda curta que viram categoria no briefing.",
+    "fields": [
+     {
+      "name": "short_tail_keywords",
+      "type": "lista",
+      "description": "Categorias de produto ou serviço, em cauda curta. Cada item vira uma categoria no briefing."
+     }
+    ],
+    "flow": {
+     "id": 3,
+     "slug": "categorizacao-de-produtos-e-servicos",
+     "name": "Categorização de Produtos e Serviços",
+     "active": true
+    },
+    "active": true,
+    "notes": null,
+    "updated_by": null,
+    "updated_at": "2026-08-21T21:10:51+00:00"
+   }
+  ]
+ }
+}

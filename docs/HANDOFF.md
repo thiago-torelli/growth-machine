@@ -4,6 +4,9 @@ _Atualizado em 25/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 
 ## ▶ Começar aqui
 
+**Onde paramos (09/12/2026):** aba **Briefing & Estudo** montada (`prototipo/src/components/briefing/Briefing.jsx`), página corrida como no homolog: Validação com o cliente → Varredura do site (3 campos, um botão "Varrer" em cada) → **Revisão da varredura** (o "Resultado a aplicar" do homolog) → Versões do briefing (abertas mostram todos os campos). Bonificação e Histórico de Evolução saíram da aba. Fluxo explicado pelo PO, decisões e perguntas em aberto: `docs/briefing-inventario.md`. Botão flutuante "Situação:" (Varrida / Sem varredura).
+- **Próximo passo:** levar a seção **"Sugestões de bonificação"** para o Prontuário.
+
 **Onde paramos (02/12/2026, fim do dia):** **Fila Front-end** (menu lateral → "Fila Front-end"), com **3 variações** para o Thiago escolher (botão flutuante: Variação A/B/C e Logado como Dev/Gestor):
 - **A · Comigo + backlog:** seções empilhadas (Comigo · Sem responsável por cliente · Com a equipe · Concluídas); o gestor vê uma seção por dev.
 - **B · Tabela com filtros:** uma tabela com a coluna Responsável; o gestor marca várias e atribui em lote.

@@ -1,0 +1,23 @@
+{
+ "data": {
+  "validation_status": "pending",
+  "mpi_plus_status": "draft",
+  "sent_count": 0,
+  "limite_envios": 2,
+  "deadline_at": null,
+  "dias_restantes": null,
+  "last_sent_at": null,
+  "escalated_at": null,
+  "prazo_vencido": false,
+  "dias_vencidos": 0,
+  "expired_at": null,
+  "validated_at": null,
+  "em_tratativa": true,
+  "com_cliente": false,
+  "pode_seguir": false,
+  "motivo_bloqueio": "aguardando_validacao",
+  "avanco_parametrizado": false,
+  "exige_aprovacao_admin": true,
+  "aprovacao_avanco": null
+ }
+}

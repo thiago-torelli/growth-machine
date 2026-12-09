@@ -1,0 +1,220 @@
+{
+ "data": {
+  "company_profile": {
+   "business_segments": [
+    "Construção Civil",
+    "Indústria Automotiva",
+    "Indústria Química",
+    "Eventos"
+   ],
+   "company_types": [
+    "Fabricante"
+   ],
+   "years_in_business": 31,
+   "target_audience": "Canteiros de obras, indústrias e empresas que necessitam de soluções habitacionais e de armazenagem.",
+   "current_website": "https://www.modularcontainers.com.br",
+   "social_links": null,
+   "addresses": [
+    {
+     "uf": "SP",
+     "cep": "09400-000",
+     "bairro": null,
+     "cidade": "Ribeirão Pires",
+     "numero": "1600",
+     "logradouro": "Av. das Indústrias",
+     "complemento": null
+    }
+   ],
+   "phones": [
+    {
+     "tipo": "telefone",
+     "numero": "(11) 3000-0000"
+    },
+    {
+     "tipo": "telefone",
+     "numero": "(11) 3000-0000"
+    },
+    {
+     "tipo": "celular",
+     "numero": "(11) 90000-0000"
+    },
+    {
+     "tipo": "celular",
+     "numero": "(11) 90000-0000"
+    },
+    {
+     "tipo": "celular",
+     "numero": "(11) 90000-0000"
+    },
+    {
+     "tipo": "celular",
+     "numero": "(11) 90000-0000"
+    }
+   ],
+   "emails": [
+    {
+     "tipo": "comercial",
+     "email": "atendimento@modularcontainers.com.br",
+     "principal": true
+    }
+   ],
+   "company_overview": "A Modular Containers é especializada na fabricação de módulos metálicos habitacionais, oferecendo soluções inovadoras para canteiros de obras, alojamentos e armazenagem de materiais da construção civil, indústria automotiva e química, além de eventos.",
+   "company_history": "Desde 1992, a Modular Containers opera no mercado, fundada a partir da experiência e do espírito empreendedor de seus sócios.",
+   "certifications": "Atende as Normas Regulamentadoras NR18, NR24 e NR35.",
+   "partner_brands": null,
+   "additional_info": "Todos os produtos são fabricados com materiais 100% recicláveis e a empresa está presente em todo o território nacional e na América Latina."
+  },
+  "keyword_categories": [
+   {
+    "name": "container",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "venda de container",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "fábrica de containers",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container habitável",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "módulo habitacional",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container escritório",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container adaptado",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container acoplado",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container obra",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container alojamento",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container dormitório",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container banheiro",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container chuveiro",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container vestiário",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container cozinha",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container refeitório",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container lanchonete",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container almoxarifado",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container para arquivo morto",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container bilheteria",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container guarita",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container para stand de vendas",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container sala de aula",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container refrigerado",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container frigorífico",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container com sobreteto",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container em painel sandwich",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container revestido",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "container termo acústico",
+    "type": null,
+    "removable": true
+   },
+   {
+    "name": "aluguel de container",
+    "type": null,
+    "removable": true
+   }
+  ]
+ }
+}

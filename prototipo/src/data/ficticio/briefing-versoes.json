@@ -1,0 +1,153 @@
+{
+ "data": [
+  {
+   "id": 10,
+   "version": 2,
+   "kind": "applied",
+   "label": "Varredura aplicada",
+   "mpi_plus_briefing_id": 81,
+   "restored_from_id": null,
+   "restored_from_version": null,
+   "flow_run_id": null,
+   "created_by": {
+    "id": 1,
+    "name": "Helena Costa"
+   },
+   "created_at": "2026-08-26T14:39:11+00:00",
+   "contents": {
+    "fields": [
+     "emails",
+     "phones",
+     "addresses",
+     "company_types",
+     "certifications",
+     "additional_info",
+     "company_history",
+     "current_website",
+     "target_audience",
+     "company_overview",
+     "business_segments",
+     "years_in_business"
+    ],
+    "categories": [
+     "Sem Categoria",
+     "container",
+     "venda de container",
+     "fábrica de containers",
+     "container habitável",
+     "módulo habitacional",
+     "container escritório",
+     "container adaptado",
+     "container acoplado",
+     "container obra",
+     "container alojamento",
+     "container dormitório",
+     "container banheiro",
+     "container chuveiro",
+     "container vestiário",
+     "container cozinha",
+     "container refeitório",
+     "container lanchonete",
+     "container almoxarifado",
+     "container para arquivo morto",
+     "container bilheteria",
+     "container guarita",
+     "container para stand de vendas",
+     "container sala de aula",
+     "container refrigerado",
+     "container frigorífico",
+     "container com sobreteto",
+     "container em painel sandwich",
+     "container revestido",
+     "container termo acústico",
+     "aluguel de container"
+    ],
+    "field_count": 12,
+    "category_count": 31
+   },
+   "same_as_version": null,
+   "is_current": true,
+   "same_content_as_current": true
+  },
+  {
+   "id": 9,
+   "version": 1,
+   "kind": "pre_apply",
+   "label": "Antes da varredura",
+   "mpi_plus_briefing_id": 81,
+   "restored_from_id": null,
+   "restored_from_version": null,
+   "flow_run_id": null,
+   "created_by": {
+    "id": 1,
+    "name": "Helena Costa"
+   },
+   "created_at": "2026-08-26T14:39:11+00:00",
+   "contents": {
+    "fields": [
+     "emails",
+     "phones",
+     "addresses",
+     "company_types",
+     "certifications",
+     "additional_info",
+     "company_history",
+     "current_website",
+     "target_audience",
+     "company_overview",
+     "business_segments",
+     "years_in_business"
+    ],
+    "categories": [
+     "Sem Categoria",
+     "container",
+     "locação de container",
+     "venda de container",
+     "fábrica de containers",
+     "container habitável",
+     "módulo habitacional",
+     "container escritório",
+     "container adaptado",
+     "container acoplado",
+     "container obra",
+     "container alojamento",
+     "container dormitório",
+     "container banheiro",
+     "container chuveiro",
+     "container vestiário",
+     "container cozinha",
+     "container refeitório",
+     "container lanchonete",
+     "container almoxarifado",
+     "container para arquivo morto",
+     "container bilheteria",
+     "container guarita",
+     "container stand",
+     "container para stand de vendas",
+     "container sala de aula",
+     "container refrigerado",
+     "container frigorífico",
+     "container com sobreteto",
+     "container em painel sandwich",
+     "container revestido",
+     "container termo acústico"
+    ],
+    "field_count": 12,
+    "category_count": 32
+   },
+   "same_as_version": null,
+   "is_current": false,
+   "same_content_as_current": false
+  }
+ ],
+ "meta": {
+  "current_known": true,
+  "current_page": 1,
+  "per_page": 10,
+  "total": 2,
+  "last_page": 1,
+  "current_versions": [
+   2
+  ]
+ }
+}
