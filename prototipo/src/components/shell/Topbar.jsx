@@ -1,4 +1,4 @@
-import { Box, Flex, Text, chakra } from '@chakra-ui/react'
+import { Box, Flex, Text } from '@chakra-ui/react'
 import { Icon } from '../Icon.jsx'
 
 // Barra do topo — mesmos estilos do homolog.
@@ -22,52 +22,14 @@ const squareButton = {
   _hover: { bg: 'bg.subtle', color: 'fg.heading' },
 }
 
-export function Topbar({ user, notificacoes = 0, navColapsada = false, onToggleNav, onOpenNav }) {
+export function Topbar({ user, notificacoes = 0, onOpenNav }) {
   return (
     <Flex as="header" h="56px" flexShrink={0} bg="bg.topbar" align="center" gap="2" px={{ base: '3', md: '4' }} borderBottomWidth="1px" borderColor="border">
-      {/* Igual ao homolog: de 1024px para cima recolhe/expande o menu; abaixo, abre o menu em gaveta */}
-      <Box {...squareButton} display={{ base: 'none', lg: 'flex' }} onClick={onToggleNav} aria-label={navColapsada ? 'Expandir menu' : 'Recolher menu'} title={navColapsada ? 'Expandir menu' : 'Recolher menu'}>
-        <Icon name="menu" size={17} />
-      </Box>
+      {/* Recolher/expandir o menu (≥1024px) passou para dentro do menu lateral; a busca saiu (Thiago, 09/12/2026).
+          Abaixo de 1024px o menu é gaveta: este botão continua sendo o único jeito de abri-la. */}
       <Box {...squareButton} display={{ base: 'flex', lg: 'none' }} onClick={onOpenNav} aria-label="Abrir menu">
         <Icon name="menu" size={17} />
       </Box>
-
-      <Flex
-        as="form"
-        role="search"
-        onSubmit={(e) => e.preventDefault()}
-        align="center"
-        gap="2"
-        h="34px"
-        flex="1"
-        maxW="420px"
-        minW="0"
-        px="3"
-        borderRadius="l2"
-        bg="bg.subtle"
-        borderWidth="1px"
-        borderColor="transparent"
-        color="fg.muted"
-        transitionProperty="background-color, border-color"
-        transitionDuration="fast"
-        _focusWithin={{ bg: 'bg.panel', borderColor: 'border.focus' }}
-      >
-        <Icon name="search" size={15} />
-        <chakra.input
-          type="search"
-          placeholder="Buscar projeto, cliente ou domínio…"
-          aria-label="Buscar projeto, cliente ou domínio"
-          flex="1"
-          minW={0}
-          bg="transparent"
-          border="none"
-          outline="none"
-          color="fg"
-          textStyle="bodySm"
-          _placeholder={{ color: 'fg.placeholder' }}
-        />
-      </Flex>
 
       <Box ml="auto" />
 

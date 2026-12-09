@@ -29,7 +29,36 @@ export const LARGURA_MENU_RECOLHIDO = '60px'
 // sem quebra de linha — e o título de grupo e a linha divisória ocupam a mesma altura.
 const textoSome = (c) => ({ opacity: c ? 0 : 1, transitionProperty: 'opacity', transitionDuration: 'moderate', whiteSpace: 'nowrap', overflow: 'hidden', 'aria-hidden': c || undefined })
 
-export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
+// Botão de recolher/expandir (Thiago, 09/12/2026 — saiu do topo): aberto, à direita do logo;
+// recolhido, embaixo do GM. 28px, igual ao logo, para ficar centrado na faixa de 60px.
+function BotaoRecolher({ colapsada, onToggle, ...props }) {
+  const rotulo = colapsada ? 'Expandir menu' : 'Recolher menu'
+  return (
+    <Flex
+      as="button"
+      type="button"
+      onClick={onToggle}
+      aria-label={rotulo}
+      title={rotulo}
+      w="28px"
+      h="28px"
+      flexShrink={0}
+      align="center"
+      justify="center"
+      borderRadius="l2"
+      color="fg.onSidebarMuted"
+      transitionProperty="background-color, color"
+      transitionDuration="fast"
+      _hover={{ bg: 'bg.sidebarHover', color: 'fg.onSidebarStrong' }}
+      {...props}
+    >
+      <Icon name={colapsada ? 'panel-left-open' : 'panel-left-close'} size={17} />
+    </Flex>
+  )
+}
+
+// onToggle ausente (gaveta abaixo de 1024px): sem botão de recolher.
+export function Sidebar({ activeId = null, colapsada = false, onNavigate, onToggle }) {
   const c = colapsada
   return (
     <Flex as="aside" direction="column" w={c ? LARGURA_MENU_RECOLHIDO : LARGURA_MENU} h="100%" flexShrink={0} bg="bg.sidebar" color="fg.onSidebar" transitionProperty="width" transitionDuration="moderate" overflow="hidden">
@@ -50,7 +79,7 @@ export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
         >
           GM
         </Flex>
-        <Box minW={0} {...textoSome(c)}>
+        <Box flex="1" minW={0} {...textoSome(c)}>
           <Text textStyle="cardTitle" color="fg.onSidebarStrong" lineHeight="1.2" truncate>
             Growth Machine
           </Text>
@@ -58,7 +87,13 @@ export function Sidebar({ activeId = null, colapsada = false, onNavigate }) {
             Método MPI
           </Text>
         </Box>
+        {onToggle && !c && <BotaoRecolher colapsada={false} onToggle={onToggle} ml="auto" />}
       </Flex>
+      {onToggle && c && (
+        <Flex px="4" pb="1" flexShrink={0}>
+          <BotaoRecolher colapsada onToggle={onToggle} />
+        </Flex>
+      )}
 
       {/* px 12px (homolog: 8px) + item 10px: ícone de 17px centrado na faixa de 60px */}
       <Box as="nav" aria-label="Navegação principal" flex="1" overflowY="auto" overflowX="hidden" px="3" pb="4">

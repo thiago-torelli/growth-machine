@@ -89,7 +89,7 @@ export default function App() {
   return (
     <Flex h="100dvh" w="100%" overflow="hidden" bg="bg.canvas">
       <Box display={{ base: 'none', lg: 'block' }} h="100%">
-        <Sidebar colapsada={navColapsada} activeId={pagina === 'frontend' ? 'frontend' : 'carteira'} onNavigate={navegar} />
+        <Sidebar colapsada={navColapsada} activeId={pagina === 'frontend' ? 'frontend' : 'carteira'} onNavigate={navegar} onToggle={() => setNavColapsada((v) => !v)} />
       </Box>
       <Drawer.Root open={navGaveta} onOpenChange={(e) => setNavGaveta(e.open)} placement="start" size="xs">
         <Portal>
@@ -102,7 +102,7 @@ export default function App() {
         </Portal>
       </Drawer.Root>
       <Flex flex="1" direction="column" minW={0}>
-        <Topbar user={user} notificacoes={notificacoesTotal} navColapsada={navColapsada} onToggleNav={() => setNavColapsada((v) => !v)} onOpenNav={() => setNavGaveta(true)} />
+        <Topbar user={user} notificacoes={notificacoesTotal} onOpenNav={() => setNavGaveta(true)} />
         {pagina === 'frontend' && (
           <Box flex="1" overflowY="auto">
             <FilaExecucao key={perfilFila} perfil={PERFIS[perfilFila]} />
