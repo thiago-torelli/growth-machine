@@ -18,6 +18,11 @@ export const DEVS = [
   { id: 'dev-bruna', nome: 'Bruna Teixeira' },
   { id: 'dev-rafael', nome: 'Rafael Gomes' },
 ]
+// Analistas (FICTÍCIOS): os mesmos que aparecem como "Aprovada por". Usados no Painel de Tarefas.
+export const ANALISTAS = [
+  { id: 'analista-ana', nome: 'Ana Ribeiro' },
+  { id: 'analista-marcos', nome: 'Marcos Lima' },
+]
 // Quem está logado (botão "Logado como" do protótipo)
 export const PERFIS = {
   dev: { id: 'dev-lucas', nome: 'Lucas Martins', papel: 'dev' },
@@ -25,13 +30,13 @@ export const PERFIS = {
   devMuitas: { id: 'dev-lucas', nome: 'Lucas Martins', papel: 'dev', cenario: 'muitas' },
   gestor: { id: 'gestor-helena', nome: 'Helena Costa', papel: 'gestor' },
 }
-export const nomeDe = (id) => DEVS.find((d) => d.id === id)?.nome ?? (id === PERFIS.gestor.id ? PERFIS.gestor.nome : null)
+export const nomeDe = (id) => [...DEVS, ...ANALISTAS].find((d) => d.id === id)?.nome ?? (id === PERFIS.gestor.id ? PERFIS.gestor.nome : null)
 
 const CICLO = '2026-11-01'
-const todas = (acoesDados?.secoes ?? []).flatMap((s) => (s.blocos ?? []).flatMap((b) => b.acoes ?? []))
+export const todas = (acoesDados?.secoes ?? []).flatMap((s) => (s.blocos ?? []).flatMap((b) => b.acoes ?? []))
 const porId = (id) => todas.find((a) => a.id === id)
 
-const CLIENTES = {
+export const CLIENTES = {
   modular: { id: 30, nome: 'Modular Containers', site: 'www.modularcontainers.com.br' },
   aco: { id: 412, nome: 'Aço Forte Estruturas', site: 'www.acoforteestruturas.com.br', dominio: 'acoforteestruturas', palavra: 'galpao', Palavra: 'Galpão' },
   hidro: { id: 518, nome: 'Hidrobombas Vale', site: 'www.hidrobombasvale.com.br', dominio: 'hidrobombasvale', palavra: 'bomba', Palavra: 'Bomba' },
@@ -39,7 +44,7 @@ const CLIENTES = {
 }
 
 // Cópia de uma ação da Modular Containers para outro cliente (troca domínio, nome e palavra principal)
-function copiarPara(a, c) {
+export function copiarPara(a, c) {
   const texto = JSON.stringify(a)
     .replaceAll('modularcontainers', c.dominio)
     .replaceAll('Modular Containers', c.nome)

@@ -50,6 +50,10 @@ import {
   LuListFilter,
   LuGripVertical,
   LuTrash2,
+  LuClipboardCheck,
+  LuPause,
+  LuCalendar,
+  LuBuilding2,
 } from 'react-icons/lu'
 
 // Espelha o <Icon name size color> do homolog: nome curto → ícone Lucide (react-icons/lu).
@@ -114,6 +118,11 @@ const ICONS = {
   filter: LuListFilter,
   grip: LuGripVertical,
   trash: LuTrash2,
+  // Painel de Tarefas (Thiago, 16/12/2026)
+  'list-checks': LuClipboardCheck,
+  pause: LuPause,
+  calendar: LuCalendar,
+  building: LuBuilding2,
 }
 
 export function Icon({ name, size = 16, color = 'currentColor', ...rest }) {

@@ -15,7 +15,10 @@ import { Briefing } from './components/briefing/Briefing.jsx'
 import { useConteudo } from './components/conteudo/useConteudo.js'
 import { DetalhesTecnicos } from './components/prontuario/DetalhesTecnicos.jsx'
 import { FilaExecucao } from './components/execucao/FilaExecucao.jsx'
+import { PainelTarefas } from './components/painel/PainelTarefas.jsx'
+import { OPCOES_TERMINOU } from './components/painel/Terminou.jsx'
 import { PERFIS } from './data/fila-execucao.js'
+import { PERFIS_PAINEL } from './data/painel-tarefas.js'
 import { rastreamentos } from './data/rastreamentos.js'
 import {
   filaPorCiclo,
@@ -36,12 +39,15 @@ export default function App() {
   // "Painel de Carteira" volta para o projeto; os outros itens do menu ainda não existem no protótipo.
   const [pagina, setPagina] = useState('projeto')
   const navegar = (id) => {
-    if (id === 'frontend') setPagina('frontend')
+    if (id === 'frontend' || id === 'tarefas') setPagina(id)
     if (id === 'carteira') setPagina('projeto')
     setNavGaveta(false)
   }
   // Fila de Execução: variação A/B/C e quem está logado (dev ou gestor) — ferramentas do protótipo
   const [perfilFila, setPerfilFila] = useState('dev')
+  // Painel de Tarefas (Thiago, 16/12/2026): quem está logado (analista, dev ou gestor)
+  const [perfilPainel, setPerfilPainel] = useState('analista')
+  const [terminou, setTerminou] = useState('resumo') // opção do gráfico "O que terminou"
   // Decisão do Thiago: o projeto abre no Prontuário.
   const [aba, setAba] = useState('prontuario')
   // VISÃO (Thiago, 23/11/2026): a mesma empresa fictícia em situações diferentes — típico, tudo com
@@ -93,14 +99,14 @@ export default function App() {
   return (
     <Flex h="100dvh" w="100%" overflow="hidden" bg="bg.canvas">
       <Box display={{ base: 'none', lg: 'block' }} h="100%">
-        <Sidebar colapsada={navColapsada} activeId={pagina === 'frontend' ? 'frontend' : 'carteira'} onNavigate={navegar} onToggle={() => setNavColapsada((v) => !v)} />
+        <Sidebar colapsada={navColapsada} activeId={pagina === 'projeto' ? 'carteira' : pagina} onNavigate={navegar} onToggle={() => setNavColapsada((v) => !v)} />
       </Box>
       <Drawer.Root open={navGaveta} onOpenChange={(e) => setNavGaveta(e.open)} placement="start" size="xs">
         <Portal>
           <Drawer.Backdrop />
           <Drawer.Positioner>
             <Drawer.Content bg="bg.sidebar">
-              <Sidebar activeId={pagina === 'frontend' ? 'frontend' : 'carteira'} onNavigate={navegar} />
+              <Sidebar activeId={pagina === 'projeto' ? 'carteira' : pagina} onNavigate={navegar} />
             </Drawer.Content>
           </Drawer.Positioner>
         </Portal>
@@ -110,6 +116,11 @@ export default function App() {
         {pagina === 'frontend' && (
           <Box flex="1" overflowY="auto">
             <FilaExecucao key={perfilFila} perfil={PERFIS[perfilFila]} />
+          </Box>
+        )}
+        {pagina === 'tarefas' && (
+          <Box flex="1" overflowY="auto">
+            <PainelTarefas key={perfilPainel} perfil={PERFIS_PAINEL[perfilPainel]} terminou={terminou} />
           </Box>
         )}
         <Box flex="1" overflowY="auto" display={pagina === 'projeto' ? 'block' : 'none'}>
@@ -163,6 +174,23 @@ export default function App() {
                 { valor: 'dev', rotulo: 'Dev', descricao: 'Lucas Martins (dev) com poucas tarefas: pega tarefas para ele' },
                 { valor: 'devMuitas', rotulo: 'Dev com muitas', descricao: 'Lucas Martins (dev) com 16 tarefas: "Atribuídas a mim" já pagina' },
                 { valor: 'gestor', rotulo: 'Gestor', descricao: 'Helena Costa (gestora): atribui tarefas aos devs' },
+              ],
+            },
+          ]}
+        />
+      )}
+      {pagina === 'tarefas' && (
+        <ComparadorVariantes
+          grupos={[
+            { titulo: 'O que terminou:', valor: terminou, onChange: setTerminou, opcoes: OPCOES_TERMINOU },
+            {
+              titulo: 'Logado como:',
+              valor: perfilPainel,
+              onChange: setPerfilPainel,
+              opcoes: [
+                { valor: 'analista', rotulo: 'Analista', descricao: 'Ana Ribeiro (analista): decide ações, revisa textos e valida entregas' },
+                { valor: 'dev', rotulo: 'Dev', descricao: 'Lucas Martins (dev): executa as tarefas' },
+                { valor: 'gestor', rotulo: 'Gestor', descricao: 'Helena Costa (gestora): vê todo mundo, por BU ou por pessoa' },
               ],
             },
           ]}

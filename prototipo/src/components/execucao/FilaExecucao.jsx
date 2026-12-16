@@ -45,7 +45,7 @@ function useFila(cenario) {
 const ordemPadrao = (a, b) => ORDEM_SEVERIDADE.indexOf(a.severidade) - ORDEM_SEVERIDADE.indexOf(b.severidade) || String(a.aprovada_em).localeCompare(String(b.aprovada_em))
 
 // ── peças em comum ───────────────────────────────────────────────────────────
-function Avatar({ nome, size = 28 }) {
+export function Avatar({ nome, size = 28 }) {
   const iniciais = nome.split(' ').map((p) => p[0]).slice(0, 2).join('')
   return (
     <Flex w={`${size}px`} h={`${size}px`} borderRadius="full" bg="accent.500" color="white" align="center" justify="center" flexShrink={0} textStyle="micro" fontWeight="700" title={nome}>
@@ -54,7 +54,7 @@ function Avatar({ nome, size = 28 }) {
   )
 }
 
-function Responsavel({ s, perfil, soAvatar = false }) {
+export function Responsavel({ s, perfil, soAvatar = false }) {
   if (!s.responsavel)
     return (
       <Flex align="center" gap="1.5" color="fg.muted" title="Sem responsável">
@@ -75,13 +75,13 @@ function Responsavel({ s, perfil, soAvatar = false }) {
   )
 }
 
-function Severidade({ t }) {
+export function Severidade({ t }) {
   const s = SEVERIDADE[t.severidade] ?? SEVERIDADE.low
   return <Tag tone={s.tone} label={s.rotulo} dot size="sm" />
 }
 
 // Faixa de devolução (homolog: "Devolvida: motivo — por X em dd/mm")
-function Devolvida({ s }) {
+export function Devolvida({ s }) {
   const d = s.devolucao
   if (!d || s.concluida) return null
   return (
@@ -113,7 +113,7 @@ function BotaoCopiar({ texto, rotulo }) {
 }
 
 // Texto aprovado na aba Conteúdo, pronto para copiar (homolog: componente do "Ver ação")
-function ConteudoAprovado({ t }) {
+export function ConteudoAprovado({ t }) {
   const c = t.conteudo
   if (!c)
     return (
@@ -178,7 +178,7 @@ function Historico({ t, s }) {
 }
 
 // Modal "Concluir ação" — textos e regras do homolog (URL obrigatória, observação até 2.000)
-function ConcluirDialog({ alvo, onClose, onConfirmar }) {
+export function ConcluirDialog({ alvo, onClose, onConfirmar }) {
   const [url, setUrl] = useState('')
   const [obs, setObs] = useState('')
   useEffect(() => {
@@ -240,7 +240,7 @@ function ConcluirDialog({ alvo, onClose, onConfirmar }) {
   )
 }
 
-function Vazio({ texto }) {
+export function Vazio({ texto }) {
   return (
     <Text textStyle="bodySm" color="fg.muted" px="4" py="5">
       {texto}
@@ -248,7 +248,7 @@ function Vazio({ texto }) {
   )
 }
 
-function SelectSimples({ rotulo, valor, onChange, opcoes, w = '200px' }) {
+export function SelectSimples({ rotulo, valor, onChange, opcoes, w = '200px' }) {
   return (
     <NativeSelect.Root size="sm" w={w}>
       <NativeSelect.Field aria-label={rotulo} value={valor} onChange={(e) => onChange(e.target.value)}>
@@ -352,7 +352,7 @@ function colunasDaTabela(lista, fila, campos = {}) {
 
 // GESTOR — seletor de responsável no MESMO desenho do botão "Analista" do cabeçalho do projeto:
 // círculo tracejado + "Atribuir" quando vazio; menu com "Sem responsável", os devs e um rodapé.
-function EscolherResponsavel({ valor, onChange }) {
+export function EscolherResponsavel({ valor, onChange }) {
   const nome = valor ? nomeDe(valor) : null
   return (
     <Menu.Root positioning={{ placement: 'bottom-start' }} onSelect={(d) => onChange(d.value === 'sem' || d.value === valor ? null : d.value)}>
@@ -402,27 +402,8 @@ function EscolherResponsavel({ valor, onChange }) {
   )
 }
 
-// `base`: as tarefas da tabela antes dos filtros. Filtros: `filtrosDeFora` + `setFiltrosDeFora` (gestor: o estado fica em
-// Tabelas, porque a seleção em lote depende dele) ou o estado próprio da tabela (dev), com os campos de `campos`.
-// A barra fica sempre logo abaixo do título da tabela, nos dois perfis (Thiago, 08/12/2026).
-function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, setFiltrosDeFora, colunasDeFora, campos, selecao }) {
-  const [filtrosProprios, setFiltrosProprios] = useState(estadoInicial)
-  const filtros = filtrosDeFora ?? filtrosProprios
-  const colunas_ = colunasDeFora ?? colunasDaTabela(base, fila, campos)
-  const [pagina, setPagina] = useState(1)
-  // Volta para a página 1 só quando o resultado muda: um chip ainda vazio (sem nada marcado) não conta
-  // (Thiago, 08/12/2026)
-  const chaveFiltros = JSON.stringify({ ...filtros, regras: filtros.regras.filter((r) => r.valores.length) })
-  useEffect(() => setPagina(1), [chaveFiltros])
-  const ordenadas = ordenar(filtrar(base, filtros, colunas_.filtro, textoDaBusca), filtros.ordens, colunas_.ordem, ordemPadrao)
-  const ultima = Math.max(1, Math.ceil(ordenadas.length / POR_PAGINA))
-  const atual = Math.min(pagina, ultima)
-  const daPagina = ordenadas.slice((atual - 1) * POR_PAGINA, atual * POR_PAGINA)
-  const minhas = modo === 'minhas'
-  const dev = perfil.papel === 'dev' // coluna de botões só na visão do dev
-  const colunas = 6 + (dev ? 1 : 0) + (selecao ? 1 : 0)
-  const todasMarcadas = selecao && daPagina.length > 0 && daPagina.every((t) => selecao.marcadas.has(t.id))
-
+// Coluna de ações fixa à direita — também usada no Painel de Tarefas (components/painel)
+export function useColunaFixa() {
   // Telas menores: a tabela rola na horizontal e a coluna de ações fica FIXA à direita.
   // Enquanto houver conteúdo escondido atrás dela, aparece um esmaecido na borda esquerda da coluna.
   const rolagemRef = useRef(null)
@@ -456,6 +437,31 @@ function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onCon
     _before: { content: '""', position: 'absolute', top: 0, bottom: 0, left: '-12px', w: '12px', pointerEvents: 'none', bgGradient: 'to-r', gradientFrom: 'transparent', gradientTo: 'rgba(5, 25, 55, 0.12)', opacity: Math.min(1, restante / 24) },
     ...(escondeConteudo ? { borderLeftWidth: '1px', borderLeftColor: 'border' } : {}),
   }
+  return { rolagemRef, fixa }
+}
+
+// `base`: as tarefas da tabela antes dos filtros. Filtros: `filtrosDeFora` + `setFiltrosDeFora` (gestor: o estado fica em
+// Tabelas, porque a seleção em lote depende dele) ou o estado próprio da tabela (dev), com os campos de `campos`.
+// A barra fica sempre logo abaixo do título da tabela, nos dois perfis (Thiago, 08/12/2026).
+function TabelaTarefas({ titulo, ajuda, base, perfil, fila, modo, onAbrir, onConcluir, vazio, filtrosDeFora, setFiltrosDeFora, colunasDeFora, campos, selecao }) {
+  const [filtrosProprios, setFiltrosProprios] = useState(estadoInicial)
+  const filtros = filtrosDeFora ?? filtrosProprios
+  const colunas_ = colunasDeFora ?? colunasDaTabela(base, fila, campos)
+  const [pagina, setPagina] = useState(1)
+  // Volta para a página 1 só quando o resultado muda: um chip ainda vazio (sem nada marcado) não conta
+  // (Thiago, 08/12/2026)
+  const chaveFiltros = JSON.stringify({ ...filtros, regras: filtros.regras.filter((r) => r.valores.length) })
+  useEffect(() => setPagina(1), [chaveFiltros])
+  const ordenadas = ordenar(filtrar(base, filtros, colunas_.filtro, textoDaBusca), filtros.ordens, colunas_.ordem, ordemPadrao)
+  const ultima = Math.max(1, Math.ceil(ordenadas.length / POR_PAGINA))
+  const atual = Math.min(pagina, ultima)
+  const daPagina = ordenadas.slice((atual - 1) * POR_PAGINA, atual * POR_PAGINA)
+  const minhas = modo === 'minhas'
+  const dev = perfil.papel === 'dev' // coluna de botões só na visão do dev
+  const colunas = 6 + (dev ? 1 : 0) + (selecao ? 1 : 0)
+  const todasMarcadas = selecao && daPagina.length > 0 && daPagina.every((t) => selecao.marcadas.has(t.id))
+
+  const { rolagemRef, fixa } = useColunaFixa()
 
   return (
     <Box as="section" aria-label={titulo}>

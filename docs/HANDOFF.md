@@ -4,6 +4,8 @@ _Atualizado em 25/11/2026. Sessão de 16/11 rodou no **Maestri**; daqui pra fren
 
 ## ▶ Começar aqui
 
+**Onde paramos (16/12/2026):** tela nova **Painel de Tarefas** (menu lateral), 1ª versão para o Thiago revisar: números, gráficos e a tabela da Fila de Execução com o status novo "Em progresso". Botão flutuante "Logado como" (Analista / Dev / Gestor). Decisões e perguntas em aberto: `docs/painel-de-tarefas.md`. Na 2ª rodada entrou a pizza "Em aberto" e saiu o gráfico por semana. **Próximo passo:** o Thiago escolhe entre as 3 opções de "O que terminou" (botão flutuante: A · Resumo, B · Calendário, C · Ritmo); depois, apagar as outras duas e continuar a revisão da tela. Se a tela for aprovada, a Fila de Execução sai do menu (perguntar antes). Para abrir: `npm run dev` em `prototipo/`, http://localhost:5180.
+
 **Onde paramos (09/12/2026):** aba **Briefing & Estudo** montada (`prototipo/src/components/briefing/Briefing.jsx`), página corrida como no homolog: Validação com o cliente → Varredura do site (3 campos, um botão "Varrer" em cada) → **Revisão da varredura** (o "Resultado a aplicar" do homolog) → Versões do briefing (abertas mostram todos os campos). Bonificação e Histórico de Evolução saíram da aba. Fluxo explicado pelo PO, decisões e perguntas em aberto: `docs/briefing-inventario.md`. Botão flutuante "Situação:" (Varrida / Sem varredura).
 - **Também em 09/12:** **"Sugestões de bonificação"** foi para o Prontuário, abaixo da Poda (`prototipo/src/components/prontuario/Bonificacao.jsx`), recolhível como ela. Textos e regras do código do homolog; palavras fictícias (`data/bonificacao-exemplo.js`). **Em aberto (dev + PO):** o nível de qualidade a partir do qual o bloco aparece.
 
