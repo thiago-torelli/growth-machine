@@ -415,34 +415,59 @@ function Bloco({ b, emRegeracao, ocupado, podeDecidir, onAprovar, onDesaprovar, 
       _hover={podeDecidir ? { bg: 'bg.subtle' } : undefined}
       _focusWithin={podeDecidir ? { bg: 'bg.subtle' } : undefined}
     >
-      <Flex align="flex-start" gap="3">
-        <Text {...estilo} flex="1" minW={0} whiteSpace="pre-line" opacity={emRegeracao ? 0.5 : 1}>
+      {/* Texto com a MESMA LARGURA da coluna "Title" acima (grade de 2 colunas iguais, espaço de 12px), e o ✓ e os
+          botões começando logo depois dele (Thiago, 16/12/2026) */}
+      <Grid templateColumns={{ base: '1fr', md: '1fr 1fr' }} columnGap="3" rowGap="1" alignItems="start">
+        <Text {...estilo} minW={0} whiteSpace="pre-line" opacity={emRegeracao ? 0.5 : 1}>
           {b.nivel === 'li' ? `• ${b.texto}` : b.texto}
         </Text>
-        <Flex align="center" gap="1" flexShrink={0} minH="24px">
-          {emRegeracao && (
-            <Flex align="center" gap="1" color="fg.muted">
+        {/* Coluna da direita com largura estável (Thiago, 16/12/2026): antes ela mudava de largura conforme o estado
+            ("Aprovar" → "Desfazer aprovação", etiqueta, ✓) e o texto encolhia, desalinhando dos outros blocos.
+            Agora cada lugar empilha todas as versões possíveis na mesma célula (gridArea "1 / 1") e mostra só a
+            da vez (visibility): a largura é sempre a da maior. Os botões só aparecem com o mouse ou o foco. */}
+        <Flex align="center" gap="1" minH="24px">
+          <Grid justifyItems="start" alignItems="center">
+            <Flex gridArea="1 / 1" align="center" gap="1" color="fg.muted" visibility={emRegeracao ? 'visible' : 'hidden'} aria-hidden={!emRegeracao}>
               <Spinner size="xs" />
               <Text textStyle="caption">Regerando…</Text>
             </Flex>
-          )}
-          {!emRegeracao && (b.editado || b.regerado) && !b.aprovado && <Tag tone="info" label={b.editado ? 'Editado' : 'Regerado'} size="sm" />}
-          {b.aprovado && <Icon name="check" size={14} color="intent.success.fg" title="Bloco aprovado" />}
-          {/* botões do bloco: aparecem ao passar o mouse ou com o foco do teclado */}
-          {podeDecidir && !modo && !emRegeracao && (
-            <Flex gap="0.5" opacity="0" _groupHover={{ opacity: 1 }} _groupFocusWithin={{ opacity: 1 }} transition="opacity 0.1s">
-              {!b.aprovado ? (
-                <Button size="xs" variant="ghost" disabled={ocupado} onClick={onAprovar} aria-label="Aprovar o bloco">
+            {['Editado', 'Regerado'].map((rotulo) => {
+              const ve = !emRegeracao && !b.aprovado && (b.editado ? 'Editado' : b.regerado ? 'Regerado' : null) === rotulo
+              return (
+                <Box key={rotulo} gridArea="1 / 1" visibility={ve ? 'visible' : 'hidden'} aria-hidden={!ve}>
+                  <Tag tone="info" label={rotulo} size="sm" />
+                </Box>
+              )
+            })}
+            <Box gridArea="1 / 1" display="inline-flex" visibility={b.aprovado && !emRegeracao ? 'visible' : 'hidden'}>
+              <Icon name="check" size={14} color="intent.success.fg" title="Bloco aprovado" />
+            </Box>
+          </Grid>
+          {podeDecidir && (
+            // Botões presos no canto direito do bloco (não ocupam lugar na coluna): a coluna tem a largura do "Title"
+            // e os 3 botões não caberiam ao lado do ✓ sem quebrar linha
+            <Flex
+              position="absolute"
+              top="2"
+              right="2"
+              gap="0.5"
+              opacity="0"
+              visibility={modo || emRegeracao ? 'hidden' : 'visible'}
+              _groupHover={{ opacity: 1 }}
+              _groupFocusWithin={{ opacity: 1 }}
+              transition="opacity 0.1s"
+            >
+              <Grid>
+                <Button gridArea="1 / 1" size="xs" variant="ghost" disabled={ocupado} onClick={onAprovar} aria-label="Aprovar o bloco" visibility={b.aprovado ? 'hidden' : 'visible'} tabIndex={b.aprovado ? -1 : undefined}>
                   <Icon name="check" size={12} />
                   Aprovar
                 </Button>
-              ) : (
-                // NOVO (não existe no homolog): desfazer uma aprovação feita por engano (Thiago, 02/12/2026)
-                <Button size="xs" variant="ghost" disabled={ocupado} onClick={onDesaprovar} aria-label="Desfazer a aprovação do bloco">
+                {/* NOVO (não existe no homolog): desfazer uma aprovação feita por engano (Thiago, 02/12/2026) */}
+                <Button gridArea="1 / 1" size="xs" variant="ghost" disabled={ocupado} onClick={onDesaprovar} aria-label="Desfazer a aprovação do bloco" visibility={b.aprovado ? 'visible' : 'hidden'} tabIndex={b.aprovado ? undefined : -1}>
                   <Icon name="arrow-left" size={12} />
                   Desfazer aprovação
                 </Button>
-              )}
+              </Grid>
               <Button size="xs" variant="ghost" disabled={ocupado} onClick={() => abrir('editar')} aria-label="Editar o bloco">
                 <Icon name="pencil" size={12} />
                 Editar
@@ -454,7 +479,7 @@ function Bloco({ b, emRegeracao, ocupado, podeDecidir, onAprovar, onDesaprovar, 
             </Flex>
           )}
         </Flex>
-      </Flex>
+      </Grid>
       {modo && (
         <Flex direction="column" gap="2" mt="2">
           <Text as="label" textStyle="caption" color="fg.muted">
